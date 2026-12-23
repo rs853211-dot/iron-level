@@ -33,12 +33,12 @@ def field(sex, view, b):
     ww = np.exp(-near / .04)
     num = np.zeros((h, w, 2)); den = np.zeros((h, w))
     np.add.at(num, (iy, ix), d * ww[:, None]); np.add.at(den, (iy, ix), ww)
-    num /= max(den.max(), 1e-9); den = den / den.max()
+    num /= np.maximum(den, 1e-30)[..., None]; den = (den > 0).astype(float)    # one say per cell: hands have far more points than arms
     out, have = np.zeros((h, w, 2)), np.zeros((h, w))
     for s in (1.2, 2.5, 5, 10, 25, 60):                                     # close by where there is skin, from further away outside
         g = nd.gaussian_filter(den, s)
         f = np.stack([nd.gaussian_filter(num[..., i], s) for i in range(2)], 2) / np.maximum(g, 1e-30)[..., None]
-        k = np.clip(g / 1e-4, 0, 1) * (1 - have)
+        k = np.clip(g / .02, 0, 1) * (1 - have)
         out += f * k[..., None]; have += k
     out /= np.maximum(have, 1e-9)[..., None]
     return np.stack([nd.gaussian_filter(out[..., i], 1.0) for i in range(2)], 2)

@@ -1657,7 +1657,7 @@ ACH.forEach(a=>a.test=c=>{const [h,n]=a.p(c);return h>=n});
 const FIG = {w:400, h:1000, tw:300, th:750, top:3};   // picture, tile of the map picture, highest level
 const FIG_ORDER = ["chest","back","legs","shoulders","arms","core"];
 /* what the rendered bodies weigh: kg per cubic metre of height, per build and strength level (printed by tools/body/flow.py) */
-const FIG_KG = {m:[[10.32,11.97,12.11,12.26],[12.95,12.97,13.12,13.43],[16.66,16.66,16.66,16.66],[21.46,21.46,21.46,21.46]], f:[[11.31,11.43,11.70,11.98],[14.68,14.68,14.68,14.68],[18.43,18.43,18.43,18.42],[23.11,23.11,23.11,23.11]]};
+const FIG_KG = {m:[[10.28,10.73,11.18,11.63],[12.95,12.97,13.12,13.43],[16.66,16.66,16.66,16.66],[21.46,21.46,21.46,21.46]], f:[[11.31,11.43,11.70,11.98],[14.68,14.68,14.68,14.68],[18.43,18.43,18.43,18.42],[23.11,23.11,23.11,23.11]]};
 const FIG_BODY = {m:[78,178], f:[62,166]};   // weight and height as long as the user has not given them
 /* strength 0..1 -> the level below it and the share of the next one */
 function figMix(v){
@@ -1695,9 +1695,11 @@ function figPic(n){
 function figCanvas(){const c=document.createElement("canvas"); c.width=FIG.w; c.height=FIG.h; return c}
 /* one finished person, or null while its pictures are still on their way */
 function figDraw(k){
-  const {i,f}=k.b, a=figOne(k,i), b=f>0?figOne(k,i+1):null, flow=f>0?figPic(k.s+"-"+k.v+"-flow"):null;
-  if(f>0) figPic(k.s+"-"+(k.v==="back"?"front":"back")+"-flow");
-  return f>0?(a&&b&&flow?figMorph(a,b,flow,i,f):null):a;
+  const {i,f}=k.b;
+  if(!f||f===1) return figOne(k,i+f);
+  const a=figOne(k,i), b=figOne(k,i+1), flow=figPic(k.s+"-"+k.v+"-flow");
+  figPic(k.s+"-"+(k.v==="back"?"front":"back")+"-flow");
+  return a&&b&&flow?figMorph(a,b,flow,i,f):null;
 }
 /* bends build i towards the next one by the share f: every point of the result is looked up in both pictures along the way the body
    takes from one to the other (tools/body/flow.py), so the outline stays sharp */
@@ -1709,23 +1711,24 @@ function figMorph(a,b,flow,step,f){
     const c=document.createElement("canvas"); c.width=fw; c.height=fh; const x=c.getContext("2d");
     x.drawImage(flow,step*fw,0,fw,fh,0,0,fw,fh); F=x.getImageData(0,0,fw,fh).data;
   }catch(e){return f<.5?a:b}                       // pixels not readable (opened as a file): the nearer build
-  const img=o.createImageData(w,h), R=img.data, sum=[0,0,0,0];
+  const img=o.createImageData(w,h), R=img.data;
+  let r0=0, g0=0, b0=0, a0=0;
   const add=(S,x,y,k)=>{                            // one point between four pixels, colours weighted by their opacity
-    const x0=Math.floor(x), y0=Math.floor(y), u=x-x0, v=y-y0;
-    for(let q=0;q<4;q++){
-      const X=x0+(q&1), Y=y0+(q>>1); if(X<0||Y<0||X>=w||Y>=h) continue;
-      const n=(Y*w+X)*4, al=S[n+3]*k*(q&1?u:1-u)*(q>>1?v:1-v); if(!al) continue;
-      sum[0]+=S[n]*al; sum[1]+=S[n+1]*al; sum[2]+=S[n+2]*al; sum[3]+=al;
-    }
+    const X=Math.floor(x), Y=Math.floor(y); if(X<0||Y<0||X>=w-1||Y>=h-1) return;
+    const u=x-X, v=y-Y; let n=(Y*w+X)*4, q=S[n+3]*k*(1-u)*(1-v);
+    if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
+    n+=4; q=S[n+3]*k*u*(1-v); if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
+    n+=w*4; q=S[n+3]*k*u*v; if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
+    n-=4; q=S[n+3]*k*(1-u)*v; if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
   };
   for(let y=0;y<h;y++){
     const gy=Math.max(0,Math.min(fh-1.001,(y+.5)/4-.5)), y0=Math.floor(gy), v=gy-y0;
     for(let x=0;x<w;x++){
       const gx=Math.max(0,Math.min(fw-1.001,(x+.5)/4-.5)), x0=Math.floor(gx), u=gx-x0, n=(y0*fw+x0)*4, m=n+fw*4;
-      const at=c=>((F[n+c]*(1-u)+F[n+4+c]*u)*(1-v)+(F[m+c]*(1-u)+F[m+4+c]*u)*v-128)/4, dx=at(0), dy=at(1);
-      sum[0]=sum[1]=sum[2]=sum[3]=0;
+      const dx=((F[n]*(1-u)+F[n+4]*u)*(1-v)+(F[m]*(1-u)+F[m+4]*u)*v-128)/4, dy=((F[n+1]*(1-u)+F[n+5]*u)*(1-v)+(F[m+1]*(1-u)+F[m+5]*u)*v-128)/4;
+      r0=g0=b0=a0=0;
       add(A,x-f*dx,y-f*dy,1-f); add(B,x+(1-f)*dx,y+(1-f)*dy,f);
-      if(sum[3]>0){const r=(y*w+x)*4; R[r]=sum[0]/sum[3]; R[r+1]=sum[1]/sum[3]; R[r+2]=sum[2]/sum[3]; R[r+3]=sum[3]}
+      if(a0){const r=(y*w+x)*4; R[r]=r0/a0; R[r+1]=g0/a0; R[r+2]=b0/a0; R[r+3]=a0}
     }
   }
   o.putImageData(img,0,0); return out;

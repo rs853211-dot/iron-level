@@ -20,7 +20,7 @@ POSE = {
 
 
 # builds, light to heavy: the body mass index each is shaped for at the height of the model. None: the body as MakeHuman gives it.
-BUILDS = {"m": (18.8, None, 29.5, 38.0), "f": (None, 23.5, 29.5, 37.0)}
+BUILDS = {"m": (18.2, None, 29.5, 38.0), "f": (None, 23.5, 29.5, 37.0)}
 BASE = {"m": 1, "f": 0}
 
 
@@ -46,7 +46,7 @@ def raw(sex, v, dw=0.0, face=0.0):
     return M.morph(sex, mu, we + dw, pos, h)
 
 
-_ref, _fat, _done = {}, {}, {}
+_ref, _fat, _slim, _done = {}, {}, {}, {}
 
 
 def reference(sex):
@@ -79,7 +79,8 @@ def fat(sex):
         T = .13 + 1.0 * front * G(.595, .080) + .80 * side * G(.545, .055) + .62 * side * G(.625, .065) + .42 * back * G(.62, .09) + .36 * front * G(.725, .045) + .28 * back * G(.77, .09) + .80 * back * G(.515, .06)
         L = .22 + .46 * np.clip((z - .30) / .18, 0, 1)
         t = trunk * T + up * .27 + low * .10 + neck * .18 + thigh * L + calf * .18
-    _fat[sex] = M.smooth(np.stack([t] * 3, 1), 14)[:, 0] * (1 - end)
+    t2 = trunk * .75 + up * .55 + low * .30 + neck * .30 + thigh * .80 + calf * .50      # what a light body has less of
+    _fat[sex], _slim[sex] = (M.smooth(np.stack([a] * 3, 1), 14)[:, 0] * (1 - end) for a in (t, t2))
     return _fat[sex]
 
 
@@ -87,13 +88,20 @@ FULL = {"m": .085, "f": .080}     # metres of fat at the thickest place where s 
 
 
 def shaped(sex, v, s):
-    """s: 0 as MakeHuman gives it, below that leaner, above it heavier: first the slider, more and more an own layer of fat"""
-    if s <= 0:
-        return raw(sex, v, .55 * s)
+    """s: 0 as MakeHuman gives it, above it heavier: a little of the slider, more and more an own layer of fat"""
     p = raw(sex, v, .32 * min(s, 1), min(s, 1.2) / 1.2)
     n = M.smooth(M.normals(p), 6)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     return p + n * (fat(sex) * FULL[sex] * 10 * s ** 1.25)[:, None]
+
+
+def slimmed(sex, v, a):
+    """the slider down, then flesh taken off all over, a: metres where it is most"""
+    fat(sex)
+    p = raw(sex, v, -.44)
+    n = M.smooth(M.normals(p), 6)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    return p - n * (_slim[sex] * 10 * a)[:, None]
 
 
 def bmi(p):
@@ -110,7 +118,13 @@ def build(sex, v, b):
         if want is None:
             s = 0.
         elif want < 21:
-            s = -.8                                   # as lean as the slider goes, muscles keep their weight
+            want += 2.4 * v                           # muscles keep some of their weight
+            lo, hi = 0., .016
+            for _ in range(12):
+                s = (lo + hi) / 2
+                lo, hi = (s, hi) if bmi(M.lock(slimmed(sex, v, s), ref)) > want else (lo, s)
+            _done[k] = M.lock(slimmed(sex, v, s), ref), -s
+            return _done[k]
         else:
             lo, hi = 0., 2.6
             for _ in range(14):
