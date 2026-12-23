@@ -196,14 +196,18 @@ button.li{width:100%;text-align:left;border-radius:0;transition:background-color
 button.li:hover{background:var(--raised)}
 
 /* workout */
+.hy{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 .sets{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
 .sets .h{font-size:var(--fs-small);color:var(--faint)}
 .sets input{height:48px;border-radius:var(--radius-inner);border:1px solid var(--control);background:var(--ground);text-align:center;font-size:18px;font-variant-numeric:tabular-nums;width:100%;min-width:0}
 .sets input:focus{border-color:var(--text);outline:none}
 .sets .n{font-size:13px;color:var(--faint);text-align:center;font-variant-numeric:tabular-nums}
 .sets .n.pr{color:var(--accent);font-weight:600}
-.sets .x{height:44px;width:44px;border-radius:999px;color:var(--faint);font-size:20px}
-.sets .x:hover{background:var(--raised);color:var(--text)}
+.sets input::placeholder{color:var(--faint);opacity:1}
+.sets .ok{height:44px;width:44px;border-radius:999px;display:grid;place-items:center;color:var(--faint);box-shadow:inset 0 0 0 1.5px var(--control)}
+.sets .ok svg{width:20px;height:20px}
+.sets .ok:hover{color:var(--text)}
+.sets .ok[aria-pressed="true"]{background:var(--text);color:var(--on-primary);box-shadow:none}
 
 /* sheet */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:40;display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:contain}
@@ -483,8 +487,6 @@ const TR={
  "Спереди | Сзади":["Front | Back","Vorne | Hinten"],
  "переключатель под персонажем":["the switch under the character","der Umschalter unter dem Charakter"],
  "На вкладке «Тренировка» начни запись, добавь упражнения и вводи вес и повторы по подходам.":["On the “Workout” tab start a record, add exercises and enter weight and reps set by set.","Starte im Tab „Training“ einen Eintrag, füge Übungen hinzu und trag Gewicht und Wiederholungen Satz für Satz ein."],
- "Подсказка веса":["Weight hint","Gewichtstipp"],
- "по твоему прошлому разу в этом упражнении":["based on your last time in this exercise","nach deinem letzten Mal in dieser Übung"],
  "номер подхода меняется на PR, если это новый рекорд":["the set number turns into PR when it is a new record","die Satznummer wird zu PR, wenn es ein neuer Rekord ist"],
  "Черновик":["Draft","Entwurf"],
  "запись сохраняется, даже если закрыть приложение":["the record is kept even if you close the app","der Eintrag bleibt erhalten, auch wenn du die App schließt"],
@@ -546,6 +548,40 @@ const TR={
  "Ранг Платина":["Platinum rank","Rang Platin"],
  "пять рангов, от 0 до 100 очков, в каждом, кроме последнего, три ступени":["five ranks from 0 to 100 points, each but the last with three steps","fünf Ränge von 0 bis 100 Punkten, bis auf den letzten mit je drei Stufen"],
  "Группы мышц":["Muscle groups","Muskelgruppen"],
+ "Первый раз":["First time","Zum ersten Mal"],
+ "Возьми вес, с которым сделаешь {0} повторов и ещё 1–2 останутся в запасе. Дальше вес подставится сам.":["Take a weight you can lift for {0} reps with 1–2 left in the tank. After that the weight fills itself in.","Nimm ein Gewicht, mit dem du {0} Wiederholungen schaffst und noch 1–2 übrig hast. Danach trägt sich das Gewicht selbst ein."],
+ "{0}: {1} × {2}.":["{0}: {1} × {2}.","{0}: {1} × {2}."],
+ "свой вес":["bodyweight","Körpergewicht"],
+ "Пора прибавить: {0}":["Time to add weight: {0}","Zeit für mehr: {0}"],
+ "Пора убавить противовес: {0}":["Time for less counterweight: {0}","Zeit für weniger Gegengewicht: {0}"],
+ "Все рабочие подходы дошли до {0} повторов.":["Every working set reached {0} reps.","Alle Arbeitssätze haben {0} Wiederholungen erreicht."],
+ "Начни легче: {0}":["Start lighter: {0}","Starte leichter: {0}"],
+ "Перерыв {0}: за несколько тренировок вернёшься к своему весу.":["A break of {0}: you will be back at your weight in a few workouts.","Pause: {0}. In ein paar Trainings bist du wieder bei deinem Gewicht."],
+ "Возьми полегче: {0}":["Go lighter: {0}","Nimm weniger: {0}"],
+ "Для {0} повторов это слишком тяжело.":["Too heavy for {0} reps.","Für {0} Wiederholungen ist das zu schwer."],
+ "Три тренировки без прогресса":["Three workouts without progress","Drei Trainings ohne Fortschritt"],
+ "Сбрось до {0} и поднимись заново или попробуй ещё раз.":["Drop to {0} and build up again, or give it another try.","Geh auf {0} runter und bau neu auf oder versuch es noch einmal."],
+ "Оставайся: {0}":["Stay at {0}","Bleib bei {0}"],
+ "Добавь повторы":["Add reps","Mehr Wiederholungen"],
+ "Добери до {0} повторов в каждом рабочем подходе, потом прибавим.":["Work up to {0} reps in every working set, then we add weight.","Komm in jedem Arbeitssatz auf {0} Wiederholungen, dann legen wir auf."],
+ "Добери до {0} повторов в каждом подходе.":["Work up to {0} reps in every set.","Komm in jedem Satz auf {0} Wiederholungen."],
+ "пора прибавить":["time to add weight","Zeit für mehr"],
+ "первый раз":["first time","zum ersten Mal"],
+ "Взять {0}":["Take {0}","{0} nehmen"],
+ "Подход {0} сделан":["Set {0} done","Satz {0} erledigt"],
+ "Убрать подход":["Remove set","Satz entfernen"],
+ "В следующий раз":["Next time","Beim nächsten Mal"],
+ "все рабочие подходы на {0}: прибавляй":["every working set at {0}: add weight","alle Arbeitssätze auf {0}: Leg auf"],
+ "три тренировки без прогресса, можно сбросить до {0}":["three workouts without progress, you can drop to {0}","drei Trainings ohne Fortschritt, du kannst auf {0} runtergehen"],
+ "пока слишком тяжело":["too heavy for now","noch zu schwer"],
+ "добери до {0} повторов в каждом подходе":["work up to {0} reps in every set","komm in jedem Satz auf {0} Wiederholungen"],
+ "Вес подставляется сам":["The weight fills itself in","Gewicht trägt sich selbst ein"],
+ "из прошлого раза, а когда пора, приложение прибавит":["from last time, and when you are ready, the app adds some","vom letzten Mal, und wenn du so weit bist, legt die App auf"],
+ "Галочка":["Check mark","Häkchen"],
+ "подход сделан: серые повторы запишутся, другое число можно ввести":["set done: the grey reps are saved, or type another number","Satz erledigt: Die grauen Wiederholungen werden gespeichert, oder du tippst eine andere Zahl"],
+ "Когда прибавлять вес":["When to add weight","Wann mehr Gewicht"],
+ "Когда все рабочие подходы дошли до верхней границы повторов, например 8 из 6–8. Тогда приложение подставит следующий шаг веса, и повторы снова пойдут от нижней границы. Три тренировки без прогресса или перерыв от {0} дней: вес советуется примерно на 10% легче.":["When every working set reaches the top of the rep range, for example 8 of 6–8. The app then fills in the next step of weight, and the reps start again from the bottom. After three workouts without progress or a break of {0} days or more it suggests about 10% less.","Wenn alle Arbeitssätze das obere Ende des Bereichs erreichen, zum Beispiel 8 bei 6–8. Dann trägt die App den nächsten Gewichtsschritt ein, und die Wiederholungen beginnen wieder unten. Nach drei Trainings ohne Fortschritt oder ab {0} Tagen Pause rät sie zu etwa 10 % weniger."],
+ "Добавь первое упражнение: вес подставится из прошлого раза.":["Add your first exercise: the weight comes from last time.","Füge deine erste Übung hinzu: Das Gewicht kommt vom letzten Mal."],
  "Опыт и уровни":["XP and levels","XP und Level"],
  "Бронза → Элита":["Bronze → Elite","Bronze → Elite"],
  "Отдыхает":["Resting","Erholt sich"],
@@ -577,7 +613,7 @@ const TR={
  "Записи хранятся в твоём личном разделе: их видишь только ты, на любом устройстве.":["Your records are kept in your private area: only you see them, on any device.","Deine Einträge liegen in deinem privaten Bereich: Nur du siehst sie, auf jedem Gerät."],
  "Записи хранятся в этом браузере.":["Your records are kept in this browser.","Deine Einträge liegen in diesem Browser."],
  "Запиши первую тренировку, и персонаж начнёт расти.":["Log your first workout and your character will start to grow.","Trag dein erstes Training ein, und dein Charakter beginnt zu wachsen."],
- "Отстаёт {0}: сила {1} из 100, {2} за 30 дней.":["Lagging: {0}. Strength {1} of 100, {2} in 30 days.","Im Rückstand: {0}. Kraft {1} von 100, {2} in 30 Tagen."],
+ "Отстающая группа: {0}. Сила {1} из 100, {2} за 30 дней.":["Lagging: {0}. Strength {1} of 100, {2} in 30 days.","Im Rückstand: {0}. Kraft {1} von 100, {2} in 30 Tagen."],
  "Пн":["Mon","Mo"],
  "Вт":["Tue","Di"],
  "Ср":["Wed","Mi"],
@@ -662,9 +698,6 @@ const TR={
  "Спросить заново":["Ask anew","Neu fragen"],
  "ИИ-тренер":["AI coach","KI-Coach"],
  "через Claude":["via Claude","über Claude"],
- "{0}: противовес {1} кг × {2}. Все подходы на 8+ повторов, попробуй {3} кг × 6–8.":["{0}: counterweight {1} kg × {2}. All sets at 8+ reps, try {3} kg × 6–8.","{0}: Gegengewicht {1} kg × {2}. Alle Sätze mit 8+ Wdh., probier {3} kg × 6–8."],
- "{0}: {1} кг × {2}. Все подходы на 8+ повторов, попробуй {3} кг × 6–8.":["{0}: {1} kg × {2}. All sets at 8+ reps, try {3} kg × 6–8.","{0}: {1} kg × {2}. Alle Sätze mit 8+ Wdh., probier {3} kg × 6–8."],
- "{0}: {1} кг × {2}. Останься на {1} кг и добери до 8 повторов в каждом подходе.":["{0}: {1} kg × {2}. Stay at {1} kg and work up to 8 reps in every set.","{0}: {1} kg × {2}. Bleib bei {1} kg und steigere dich auf 8 Wdh. in jedem Satz."],
  "Сменить":["Change","Wechseln"],
  "День программы":["Program day","Programmtag"],
  "В твоём зале нет тренажёров для этого дня. Включи их в «Мой зал».":["Your gym has no machines for this day. Turn them on in “My gym”.","Dein Studio hat keine Geräte für diesen Tag. Aktiviere sie unter „Mein Studio“."],
@@ -676,7 +709,6 @@ const TR={
  "Карта зала":["Gym map","Studioplan"],
  "Последние":["Recent","Zuletzt"],
  "Вся история":["Full history","Ganzer Verlauf"],
- "Добавь первое упражнение: подскажу вес по прошлому разу.":["Add your first exercise: I will suggest a weight from last time.","Füge deine erste Übung hinzu: Ich schlage ein Gewicht vom letzten Mal vor."],
  "Добавить упражнение":["Add exercise","Neue Übung"],
  "Удалить запись":["Delete record","Eintrag löschen"],
  "Отменить":["Cancel","Abbrechen"],
@@ -690,7 +722,6 @@ const TR={
  "Повторы":["Reps","Wdh."],
  "вес, подход {0}":["weight, set {0}","Gewicht, Satz {0}"],
  "повторы, подход {0}":["reps, set {0}","Wiederholungen, Satz {0}"],
- "Удалить подход {0}":["Delete set {0}","Satz {0} löschen"],
  "Ещё подход":["Add set","Weiterer Satz"],
  "Упражнения":["Exercises","Übungen"],
  "{0} в этом фильтре":["{0} in this filter","{0} in diesem Filter"],
@@ -821,7 +852,7 @@ const TR={
  "Задание: {0}":["Quest: {0}","Aufgabe: {0}"],
  "Итого":["Total","Gesamt"],
  "Новые достижения":["New achievements","Neue Erfolge"],
- "Отстаёт {0}. Начни с неё следующую тренировку, это ещё +{1} XP.":["Lagging: {0}. Start your next workout with it for another +{1} XP.","Im Rückstand: {0}. Beginne dein nächstes Training damit, das bringt weitere +{1} XP."],
+ "Отстающая группа: {0}. Начни с неё следующую тренировку, это ещё +{1} XP.":["Lagging: {0}. Start your next workout with it for another +{1} XP.","Im Rückstand: {0}. Beginne dein nächstes Training damit, das bringt weitere +{1} XP."],
  "К персонажу":["To the character","Zum Charakter"],
  "Получено: {0}":["Earned: {0}","Erhalten: {0}"],
  "Подтвердить удаление":["Confirm deletion","Löschen bestätigen"],
@@ -1742,7 +1773,7 @@ const INTRO = [
  {t:"Это твой персонаж",p:"Он растёт вместе с рабочими весами. Чем сильнее группа мышц, тем она крупнее и рельефнее.",fig:true,
   rows:[["Жёлтым","группы, которые ты проработал сегодня"],["Белым контуром","группа, которая отстаёт сильнее всего"],["Спереди | Сзади","переключатель под персонажем"]]},
  {t:"Тренировка",p:"На вкладке «Тренировка» начни запись, добавь упражнения и вводи вес и повторы по подходам.",
-  rows:[["Подсказка веса","по твоему прошлому разу в этом упражнении"],["PR","номер подхода меняется на PR, если это новый рекорд"],["Черновик","запись сохраняется, даже если закрыть приложение"]]},
+  rows:[["Вес подставляется сам","из прошлого раза, а когда пора, приложение прибавит"],["Галочка","подход сделан: серые повторы запишутся, другое число можно ввести"],["PR","номер подхода меняется на PR, если это новый рекорд"],["Черновик","запись сохраняется, даже если закрыть приложение"]]},
  {t:"Программы",p:"В профиле выбери программу. Тогда на вкладке «Тренировка» появится день с готовыми упражнениями, подходами и повторами.",
   rows:[["Фулбади","3 раза в неделю, для начала"],["Верх-низ","4 раза в неделю"],["Пуш-пул-ноги","3 или 6 раз в неделю"],["Следующий день","программа сама знает, какой день дальше"],["Своя программа","«Профиль → Программа»: измени любую или собери свою, с днями, упражнениями, подходами и повторами"]]},
  {t:"Календарь",p:"Вкладка «Календарь» показывает, что уже сделано, что ждёт тебя в ближайшие дни и когда отдых.",
@@ -1795,7 +1826,7 @@ function viewOnboard(){
 function finding(d){
   if(!d.ws.length) return T("Запиши первую тренировку, и персонаж начнёт расти.");
   const n=d.load30[d.lag]||0;
-  return T("Отстаёт {0}: сила {1} из 100, {2} за 30 дней.",low(GROUPS[d.lag]),pts(d.g[d.lag]),n+" "+plural(n,"подход","подхода","подходов"));
+  return T("Отстающая группа: {0}. Сила {1} из 100, {2} за 30 дней.",low(GROUPS[d.lag]),pts(d.g[d.lag]),n+" "+plural(n,"подход","подхода","подходов"));
 }
 /* ---------- calendar: what was done, what the program puts on the next days, and the rest days in between ---------- */
 const WD = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
@@ -1991,23 +2022,101 @@ function viewCoachCard(){
   return `<div class="card" id="coach" aria-live="polite"><div class="row between"><h2>${T("ИИ-тренер")}</h2><span class="meta">${T("через Claude")}</span></div>${body}</div>`;
 }
 
-function lastSetsFor(exId){
-  for(let i=D.ws.length-1;i>=0;i--){const w=D.ws[i];const ex=(w.exercises||[]).find(e=>e.ex===exId);if(ex&&ex.sets&&ex.sets.length)return {date:w.date,sets:ex.sets}}
-  return null;
+/* ---------- when to add weight ----------
+   Double progression: stay on a weight until every working set reaches the top of the rep range, then take one step more and start again at the bottom.
+   Nothing is stored: the plan for an exercise comes from its last sessions, and the weights it fills in can be changed by hand. */
+const BREAK_DAYS=28, STALL=3, LIGHTER=.1;
+/* "6–8" → [6,8], "5" → [5,5], "12+" → [12,15] */
+const repRange = t => {const m=String(t||"").match(/\d+/g); if(!m) return null; const a=+m[0], b=m[1]?+m[1]:/\+/.test(t)?a+3:a; return [Math.min(a,b),Math.max(a,b)]};
+/* the range of the program day, else of this exercise anywhere in the own program, else by the kind of exercise */
+function rangeFor(id,reps){
+  const own=repRange(reps); if(own) return own;
+  const pr=S.profile&&PRM[S.profile.program];
+  if(pr) for(const d of pr.days) for(const x of d.sl) if(x.o.includes(id)){const r=repRange(x.r); if(r) return r}
+  const e=EXM[id]; return e.iso||e.g==="arms"||e.g==="core"?[10,15]:[6,10];
+}
+function sessionsOf(id,n){
+  const out=[];
+  for(let i=D.ws.length-1;i>=0&&out.length<n;i--){
+    const sets=(D.ws[i].exercises||[]).filter(e=>e.ex===id).flatMap(e=>e.sets||[]).filter(s=>+s.r>0);
+    if(sets.length) out.push({date:D.ws[i].date,sets});
+  }
+  return out;
+}
+const lastSetsFor = id => sessionsOf(id,1)[0]||null;
+/* the working weight of a session and its sets from there on; what came before was the warm-up */
+function workSets(e,sets){
+  const w=sets.map(s=>+s.w||0), top=e.assist?Math.min(...w):Math.max(...w), from=w.indexOf(top);
+  return {top,from,sets:sets.slice(from)};
+}
+/* the smallest change of weight: usual for the equipment, or finer or coarser if the log shows so (stacks differ) */
+function stepFor(id){
+  const e=EXM[id], big=e.g==="legs"||id==="dead", small=e.g==="arms"||e.g==="shoulders";
+  const def=e.per?2:e.plates?(big?10:5):e.bw?2.5:e.assist||e.z==="lf"?5:e.z==="func"?4:e.z==="free"?(big?5:2.5):small?2.5:5;
+  const used=[...new Set(D.ws.flatMap(w=>(w.exercises||[]).filter(x=>x.ex===id).flatMap(x=>(x.sets||[]).map(s=>+s.w||0))))].filter(x=>x>0).sort((a,b)=>a-b);
+  const d=used.slice(1).reduce((a,x,i)=>x-used[i]>=1?Math.min(a,x-used[i]):a,Infinity);
+  return d<=def*1.5?d:def;
+}
+/* kind: new · up (add weight) · hold · stall (no progress STALL times in a row) · back (after a long break) · heavy (far below the range).
+   w is filled in, alt is the other sensible weight, need the reps every working set has to reach */
+function nextPlan(id,reps){
+  const e=EXM[id], [lo,hi]=rangeFor(id,reps), ss=sessionsOf(id,STALL);
+  if(!ss.length) return {id,kind:"new",lo,hi,need:hi,last:null};
+  const {top,from,sets}=workSets(e,ss[0].sets), step=stepFor(id), dir=e.assist?-1:1, bw=D.bw, load=loadW(id,{w:top},bw);
+  const at=n=>Math.max(0,Math.round((top+dir*n*step)*100)/100), rs=sets.map(s=>+s.r);
+  const lighter=()=>at(-Math.max(1,Math.round(load*LIGHTER/step)));
+  /* where one step is a big jump (10 → 12 kg dumbbells) and would throw the reps well below the range, collect two more reps first */
+  const after=load>0?load*(30+hi)/(load+step)-30:hi, need=after<Math.min(lo,hi-2)-1?hi+2:hi, days=dayDiff(today(),ss[0].date);
+  const all=rs.every(r=>r>=need), canMore=e.bw||top>0, canLess=e.assist||at(-1)<top;
+  /* nothing to add (no counterweight left, an exercise logged without weight): only more reps */
+  const p={id,lo,hi,need:all&&!canMore?Math.min(...rs)+1:need,top,from,step,days,last:ss[0],reps:rs,kind:"hold",w:top,alt:null};
+  const same=ss.length===STALL&&ss.every(x=>workSets(e,x.sets).top===top);
+  const sum=x=>{const k=workSets(e,x.sets).sets; return k.slice(0,Math.min(...ss.map(y=>workSets(e,y.sets).sets.length))).reduce((a,s)=>a+ +s.r,0)};
+  if(days>=BREAK_DAYS&&canLess) return {...p,kind:"back",w:lighter(),alt:top};
+  if(canMore&&all) return {...p,kind:"up",w:at(1),alt:top};
+  if(canLess&&Math.max(...rs)<=lo-3){
+    /* the weight for the middle of the range by the best set, rounded to a step below */
+    const max=Math.max(...sets.map(s=>e1rm(loadW(id,s,bw),+s.r))), fit=max/(1+Math.min((lo+hi)/2,REP_CAP)/30);
+    const w=at(-Math.max(1,Math.ceil((load-fit)/step-1e-9))); return {...p,kind:"heavy",w,alt:top};
+  }
+  if(same&&canLess&&sum(ss[0])<=sum(ss[2])&&sum(ss[1])<=sum(ss[2])) return {...p,kind:"stall",alt:lighter()};
+  return p;
+}
+/* the weights of n sets when the working weight is w: warm-up sets stay, lighter back-off sets move along */
+function rowsAt(p,w,n){
+  if(!p.last) return Array(n).fill("");
+  const ls=p.last.sets, dw=w-p.top;
+  return Array.from({length:n},(_,j)=>{const x=ls[Math.min(j,ls.length-1)].w; return j<p.from||!dw?x:String(Math.max(0,Math.round(((+x||0)+dw)*100)/100))});
+}
+/* the grey reps of set j at weight w: last time's at the same weight (not one more, or a careless tap would log progress that never was),
+   at another weight as many as last time's result allows */
+function repsAt(p,j,w){
+  if(!p.last||!isFinite(+w)||(w===""&&!EXM[p.id].bw)) return "";
+  const s=p.last.sets[Math.min(j,p.last.sets.length-1)], r=+s.r, a=loadW(p.id,s,D.bw), b=loadW(p.id,{w},D.bw);
+  if((+w||0)===(+s.w||0)||!(a>0)||!(b>0)) return r;
+  return Math.max(1,Math.min(Math.max(p.hi,r),Math.floor(a*(30+r)/b-30+1e-9)));
+}
+/* a fresh exercise for the running workout, weights filled in, reps left open: a set counts once its reps are there */
+function planSets(id,reps,n){
+  const p=nextPlan(id,reps); return rowsAt(p,p.w,Math.max(n||1,p.last?p.last.sets.length:0)).map(w=>({w,r:""}));
+}
+const wText = (id,w) => {const x=new Intl.NumberFormat(LOCALE[LANG],{maximumFractionDigits:2}).format(+w||0)+"\u00a0"+T("кг"); return EXM[id].bw?(+w?"+"+x:T("свой вес")):x};
+/* a weight in an input: decimal comma where the keyboard has one */
+const wInput = w => LANG==="en"?String(w):String(w).replace(".",",");
+const rangeText = p => p.lo===p.hi?String(p.lo):p.lo+"–"+p.hi;
+/* [headline, why] for the exercise card */
+function planText(p){
+  if(p.kind==="new") return [T("Первый раз"),T("Возьми вес, с которым сделаешь {0} повторов и ещё 1–2 останутся в запасе. Дальше вес подставится сам.",rangeText(p))];
+  const e=EXM[p.id], x=wText(p.id,p.w), y=p.alt!=null?wText(p.id,p.alt):"";
+  const was=T("{0}: {1} × {2}.",cap(relDate(p.last.date)),wText(p.id,p.top),p.reps.join(", "))+" ";
+  if(p.kind==="up") return [e.assist?T("Пора убавить противовес: {0}",x):T("Пора прибавить: {0}",x), was+T("Все рабочие подходы дошли до {0} повторов.",p.need)];
+  if(p.kind==="back") return [T("Начни легче: {0}",x), was+T("Перерыв {0}: за несколько тренировок вернёшься к своему весу.",p.days+" "+plural(p.days,"день","дня","дней"))];
+  if(p.kind==="heavy") return [T("Возьми полегче: {0}",x), was+T("Для {0} повторов это слишком тяжело.",rangeText(p))];
+  if(p.kind==="stall") return [T("Три тренировки без прогресса"), was+T("Сбрось до {0} и поднимись заново или попробуй ещё раз.",y)];
+  return [p.top>0||e.assist?T("Оставайся: {0}",x):T("Добавь повторы"), was+(p.top>0||e.bw?T("Добери до {0} повторов в каждом рабочем подходе, потом прибавим.",p.need):T("Добери до {0} повторов в каждом подходе.",p.need))];
 }
 function topSet(sets){return sets.reduce((a,s)=>(+s.w>+a.w?s:a),sets[0])}
 function cap(s){return s[0].toUpperCase()+s.slice(1)}
-function suggestion(exId){
-  const last=lastSetsFor(exId); if(!last) return null;
-  const sets=last.sets.filter(s=>+s.r>0); if(!sets.length) return null;
-  const top=EXM[exId].assist?sets.reduce((a,s)=>(+s.w<+a.w?s:a),sets[0]):topSet(sets); const allHit = sets.every(s=>+s.r>=8);
-  const e=EXM[exId]; const step = e.per||e.g==="arms"||(e.g==="shoulders"&&!e.plates)?1:(e.plates||e.z==="lf")?5:2.5;
-  const when=cap(relDate(last.date));
-  if(allHit) return e.assist
-    ? T("{0}: противовес {1} кг × {2}. Все подходы на 8+ повторов, попробуй {3} кг × 6–8.",when,fmtW(+top.w),top.r,fmtW(Math.max(0,+top.w-step)))
-    : T("{0}: {1} кг × {2}. Все подходы на 8+ повторов, попробуй {3} кг × 6–8.",when,fmtW(+top.w),top.r,fmtW(+top.w+step));
-  return T("{0}: {1} кг × {2}. Останься на {1} кг и добери до 8 повторов в каждом подходе.",when,fmtW(+top.w),top.r);
-}
 /* today's program day: the one picked on screen, else the next one after the log */
 function planToday(){
   const pid=S.profile&&S.profile.program; if(!PRM[pid]) return null;
@@ -2018,7 +2127,7 @@ function progCard(pl){
   const p=PRM[pl.pid], d=progDay(pl.pid,pl.day);
   return `<div class="card"><div class="row between"><h2>${esc(p.n)}</h2><button class="link" data-tab="profile">${T("Сменить")}</button></div>
     <div class="${p.days.length>3?"chips":"seg"}" role="group" aria-label="${T("День программы")}">${p.days.map(x=>`<button data-pday="${esc(x.id)}" aria-pressed="${x.id===pl.day}">${esc(x.n)}</button>`).join("")}</div>
-    <div class="list">${pl.list.map(x=>`<div class="li g">${exGear(x.ex)}<span class="grow">${esc(EXM[x.ex].n)}</span><span class="fig">${x.s} × ${esc(x.r)}</span></div>`).join("")||(d.sl.length?`<p class="sub">${T("В твоём зале нет тренажёров для этого дня. Включи их в «Мой зал».")}</p>`:`<p class="sub">${T("В этом дне пока нет упражнений. Добавь их в «Профиль → Программа → Изменить».")}</p>`)}</div>
+    <div class="list">${pl.list.map(x=>{const q=nextPlan(x.ex,x.r); return `<div class="li g">${exGear(x.ex)}<span class="grow"><span class="t">${esc(EXM[x.ex].n)}</span><span class="s num">${q.last?wText(x.ex,q.w)+(q.kind==="up"?`, <span style="color:var(--text)">${T("пора прибавить")}</span>`:""):T("первый раз")}</span></span><span class="fig">${x.s} × ${esc(x.r)}</span></div>`}).join("")||(d.sl.length?`<p class="sub">${T("В твоём зале нет тренажёров для этого дня. Включи их в «Мой зал».")}</p>`:`<p class="sub">${T("В этом дне пока нет упражнений. Добавь их в «Профиль → Программа → Изменить».")}</p>`)}</div>
     <button class="btn primary block" data-act="start-prog" ${pl.list.length?"":"disabled"}>${T("Начать: {0}",esc(d.n))}</button></div>`;
 }
 /* what gives XP: [what, how much, when] */
@@ -2049,7 +2158,7 @@ function viewWorkout(){
   const nSets=a.exercises.reduce((s,e)=>s+e.sets.filter(x=>+x.r>0).length,0);
   return `<div class="stack">
     <div class="titlerow"><div class="grow"><h1>${T("Тренировка")}</h1><p class="sub" style="font-size:13px">${relDate(a.date)} · ${esc(gymName())} · ${T("идёт запись")}</p></div><span class="num" style="font-weight:600" id="xp-now">+${liveXp()} XP</span></div>
-    ${a.exercises.length?"":`<div class="card"><p class="sub">${T("Добавь первое упражнение: подскажу вес по прошлому разу.")}</p></div>`}
+    ${a.exercises.length?"":`<div class="card"><p class="sub">${T("Добавь первое упражнение: вес подставится из прошлого раза.")}</p></div>`}
     ${a.exercises.map((ex,i)=>EXM[ex.ex]?exCard(ex,i):"").join("")}
     <div class="grid2"><button class="btn" data-act="open-lib">${T("Добавить упражнение")}</button><button class="btn" data-act="open-map">${T("Карта зала")}</button></div>
     <div class="grid2">
@@ -2059,21 +2168,29 @@ function viewWorkout(){
     ${S.confirm==="cancel"?`<p class="meta">${T("Все подходы этой тренировки пропадут. Нажми ещё раз, чтобы удалить.")}</p>`:""}
   </div>`;
 }
+const goalReps = ex => ex.goal?ex.goal.split("×")[1]:"";
+/* the weight the button offers: the one of the plan's two that the open sets do not have yet */
+function otherWeight(ex,p){
+  if(p.alt==null||!ex.sets.some(s=>!(+s.r>0))) return null;
+  const s=ex.sets.find((s,j)=>j>=p.from&&!(+s.r>0)); if(!s) return null;
+  return (+s.w||0)===p.w?p.alt:p.w;
+}
 function exCard(ex,i){
-  const e=EXM[ex.ex]; const sug=suggestion(ex.ex); const prev=D.best[ex.ex];
+  const e=EXM[ex.ex], prev=D.best[ex.ex], p=nextPlan(ex.ex,goalReps(ex)), [head,why]=planText(p), other=otherWeight(ex,p);
   return `<div class="card">
-    <div class="row between" style="align-items:flex-start">${exGear(ex.ex,"lg")}<div class="grow"><h2>${esc(e.n)}</h2><p class="meta">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}${exHint(e)?" · "+exHint(e):""}${ex.goal?" · "+T("цель")+" "+esc(ex.goal):""}</p></div>
+    <div class="row between" style="align-items:flex-start">${exGear(ex.ex,"lg")}<div class="grow"><h2 class="hy">${esc(e.n)}</h2><p class="meta">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}${exHint(e)?" · "+exHint(e):""}${ex.goal?" · "+T("цель")+` <span style="white-space:nowrap">${esc(ex.goal)}</span>`:""}</p></div>
       <button class="link" data-act="rm-ex" data-i="${i}" style="color:var(--faint)">${T("Убрать")}</button></div>
-    ${sug?`<div class="well sub" style="font-size:13px">${esc(sug)}</div>`:""}
+    <div class="well tight"><span style="font-weight:600">${head}</span><span class="sub num" style="font-size:13px">${why}</span>
+      ${other!=null?`<button class="btn small" data-act="use-w" data-i="${i}" style="align-self:flex-start;background:var(--active)">${T("Взять {0}",wText(ex.ex,other))}</button>`:""}</div>
     <div class="sets">
-      <span class="h"></span><span class="h">${e.bw?T("Доп. вес, кг"):e.assist?T("Противовес, кг"):e.plates?T("Блины, кг"):T("Вес, кг")}</span><span class="h">${T("Повторы")}</span><span></span>
+      <span class="h"></span><span class="h">${e.bw?T("Доп. вес, кг"):e.assist?T("Противовес, кг"):e.plates?T("Блины, кг"):T("Вес, кг")}</span><span class="h">${T("Повторы")}</span><span class="h" style="text-align:center">${T("Готово")}</span>
       ${ex.sets.map((s,j)=>{const isPR=+s.r>0&&beats(e1rm(loadW(ex.ex,s,D.bw),+s.r),prev);
         return `<span class="n${isPR?" pr":""}" id="n-${i}-${j}">${isPR?"PR":j+1}</span>
-        <input id="w-${i}-${j}" name="w-${i}-${j}" inputmode="decimal" autocomplete="off" value="${esc(s.w)}" data-set="${i}.${j}.w" aria-label="${esc(e.n)}: ${T("вес, подход {0}",j+1)}">
-        <input id="r-${i}-${j}" name="r-${i}-${j}" inputmode="numeric" autocomplete="off" value="${esc(s.r)}" data-set="${i}.${j}.r" aria-label="${esc(e.n)}: ${T("повторы, подход {0}",j+1)}">
-        <button class="x" data-act="rm-set" data-i="${i}" data-j="${j}" aria-label="${T("Удалить подход {0}",j+1)}">×</button>`}).join("")}
+        <input id="w-${i}-${j}" name="w-${i}-${j}" inputmode="decimal" autocomplete="off" value="${esc(wInput(s.w))}" data-set="${i}.${j}.w" aria-label="${esc(e.n)}: ${T("вес, подход {0}",j+1)}">
+        <input id="r-${i}-${j}" name="r-${i}-${j}" inputmode="numeric" autocomplete="off" value="${esc(s.r)}" placeholder="${repsAt(p,j,s.w)}" data-set="${i}.${j}.r" aria-label="${esc(e.n)}: ${T("повторы, подход {0}",j+1)}">
+        <button class="ok" id="ok-${i}-${j}" data-act="set-ok" data-i="${i}" data-j="${j}" aria-pressed="${+s.r>0}" aria-label="${T("Подход {0} сделан",j+1)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}).join("")}
     </div>
-    <button class="btn small" data-act="add-set" data-i="${i}" style="align-self:flex-start">${T("Ещё подход")}</button>
+    <div class="row"><button class="btn small" data-act="add-set" data-i="${i}">${T("Ещё подход")}</button><button class="btn small ghost" data-act="rm-set" data-i="${i}" ${ex.sets.length>1?"":"disabled"}>${T("Убрать подход")}</button></div>
   </div>`;
 }
 function viewSheet(){
@@ -2676,6 +2793,14 @@ function viewGymSheet(){
       ${e.z==="custom"?`<button class="btn small ghost" data-act="rm-custom" data-id="${esc(e.id)}" aria-label="${T("Удалить {0}",esc(e.n))}">${T("Удалить")}</button>`:""}</label>`).join("")}</div></section>`).join("")}
   </div></div>`;
 }
+/* what the finished workout means for the next one */
+function viewNext(w){
+  const day=w.prog&&progDay(w.prog,w.day)?buildDay(w.prog,w.day,new Set(S.profile.hidden||[]),ALL):[];
+  const rows=[...new Set((w.exercises||[]).map(e=>e.ex))].filter(id=>EXM[id]).map(id=>nextPlan(id,(day.find(x=>x.ex===id)||{}).r)).filter(p=>p.last);
+  if(!rows.length) return "";
+  const why=p=>p.kind==="up"?T("все рабочие подходы на {0}: прибавляй",p.need):p.kind==="stall"?T("три тренировки без прогресса, можно сбросить до {0}",wText(p.id,p.alt)):p.kind==="heavy"?T("пока слишком тяжело"):T("добери до {0} повторов в каждом подходе",p.need);
+  return `<div class="card"><h2>${T("В следующий раз")}</h2><div class="list">${rows.sort((a,b)=>(b.kind==="up")-(a.kind==="up")).map(p=>`<div class="li g">${exGear(p.id)}<span class="grow"><span class="t">${esc(EXM[p.id].n)}</span><span class="s">${why(p)}</span></span><span class="fig num" style="${p.kind==="up"?"font-weight:600":""}">${wText(p.id,p.w)}</span></div>`).join("")}</div></div>`;
+}
 function viewSummary(){
   const w=S.workouts.find(x=>x.id===S.summary); const r=w&&D.perW[w.id];
   if(!w||!r){S.summary=null;return viewHome()}
@@ -2709,8 +2834,9 @@ function viewSummary(){
         <div class="li" style="min-height:44px"><span class="grow" style="font-weight:600">${T("Итого")}</span><span class="fig" style="font-weight:600">+${fmt(r.xp)}</span></div>
       </div>
     </div>
+    ${viewNext(w)}
     ${r.newAch.length?`<div class="card"><h2>${T("Новые достижения")}</h2><div class="list">${r.newAch.map(id=>achRow(ACH.find(a=>a.id===id),w.date)).join("")}</div></div>`:""}
-    ${D.lag&&!r.setsBy[D.lag]?`<div class="well sub" style="font-size:13px">${T("Отстаёт {0}. Начни с неё следующую тренировку, это ещё +{1} XP.",low(GROUPS[D.lag]),XP.quest)}</div>`:""}
+    ${D.lag&&!r.setsBy[D.lag]?`<div class="well sub" style="font-size:13px">${T("Отстающая группа: {0}. Начни с неё следующую тренировку, это ещё +{1} XP.",low(GROUPS[D.lag]),XP.quest)}</div>`:""}
     <button class="btn primary block" data-act="summary-done">${T("К персонажу")}</button>
   </div>`;
 }
@@ -2834,6 +2960,7 @@ function viewProfile(){
         [T("Уровень"),T("Только проделанная работа: рабочие подходы, рекорды и дни тренировок. На ранг не влияет.")],
         [T("Рекорд"),T("Лучший расчётный максимум на 1 раз в упражнении: вес × (1 + повторы ÷ 30). Больше {0} повторов считаются как {0}.",REP_CAP)],
         [T("Без ранга"),T("Махи гирей, броски, сани, планка, петли и гиперэкстензия дают опыт, но не ранг: по ним нельзя судить о максимуме. Махи в стороны, сведения, сгибания ног и свои тренажёры поднимают группу только до золота.")],
+        [T("Когда прибавлять вес"),T("Когда все рабочие подходы дошли до верхней границы повторов, например 8 из 6–8. Тогда приложение подставит следующий шаг веса, и повторы снова пойдут от нижней границы. Три тренировки без прогресса или перерыв от {0} дней: вес советуется примерно на 10% легче.",BREAK_DAYS)],
         [T("Серия"),T("Недели подряд, в которых было 2 или больше дней тренировок.")]
       ].map(([a,b])=>`<div class="li" style="align-items:flex-start"><span class="grow"><span style="font-weight:500;display:block">${a}</span><span class="meta">${b}</span></span></div>`).join("")}</div>
       <p class="sub" style="font-size:13px">${T("Всё пересчитывается из записей: если удалить тренировку, очки тоже уменьшатся.")}</p>
@@ -2916,9 +3043,8 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.spot){S.sheet.spot=t.dataset.spot;render();return}
   if(t.dataset.mapEx&&!S.active){if(S.demo){S.demo=false;S.workouts=[];D=derive()} S.active={id:uid(),date:today(),t:Date.now(),exercises:[]}; S.pday=null; S.tab="workout"}
   if(t.dataset.addEx||t.dataset.mapEx){
-    const id=t.dataset.addEx||t.dataset.mapEx; const last=lastSetsFor(id);
-    const sets = last? last.sets.map(s=>({w:s.w,r:""})) : [{w:"",r:""}];
-    S.active.exercises.push({ex:id,sets}); S.sheet=null; S.tab="workout"; draft.set(S.active); render();
+    const id=t.dataset.addEx||t.dataset.mapEx;
+    S.active.exercises.push({ex:id,sets:planSets(id)}); S.sheet=null; S.tab="workout"; draft.set(S.active); render();
     const i=S.active.exercises.length-1; const el=document.getElementById("w-"+i+"-0"); if(el) el.scrollIntoView({block:"center"});
     announce(T("{0}: добавлено",EXM[id].n));
     return;
@@ -2933,10 +3059,8 @@ document.addEventListener("click",async ev=>{
       await store.saveProfile(S.profile); S.tab="home"; if(!introSeen.get()) S.intro=0; render(); break}
     case "start": if(S.demo){S.demo=false;S.workouts=[]} S.pday=null; S.active={id:uid(),date:today(),t:Date.now(),exercises:[]}; draft.set(S.active); S.tab="workout"; S.sheet={g:"all",q:""}; render(); break;
     case "start-prog":{const pl=planToday(); if(!pl||!pl.list.length) break;
-      if(S.demo){S.demo=false;S.workouts=[];D=derive()} /* lastSetsFor reads D: drop the demo log first */
-      const exercises=pl.list.map(x=>{const last=lastSetsFor(x.ex), ls=last?last.sets:[];
-        const sets=Array.from({length:x.s},(_,j)=>({w:ls.length?ls[Math.min(j,ls.length-1)].w:"",r:""}));
-        return {ex:x.ex,goal:x.s+" × "+x.r,sets}});
+      if(S.demo){S.demo=false;S.workouts=[];D=derive()} /* the plan reads D: drop the demo log first */
+      const exercises=pl.list.map(x=>({ex:x.ex,goal:x.s+" × "+x.r,sets:planSets(x.ex,x.r,x.s)}));
       S.active={id:uid(),date:today(),t:Date.now(),prog:pl.pid,day:pl.day,exercises}; S.pday=null; S.sheet=null;
       draft.set(S.active); S.tab="workout"; render(); window.scrollTo(0,0); break}
     case "intro-next": S.intro=Math.min(S.intro+1,INTRO.length-1); render(); window.scrollTo(0,0); break;
@@ -2974,8 +3098,14 @@ document.addEventListener("click",async ev=>{
     case "map-reset": S.sheet.reset=true; render(); break;
     case "map-reset-no": S.sheet.reset=false; render(); break;
     case "map-reset-yes": (S.sheet.undo||(S.sheet.undo=[])).push(JSON.stringify(mapMachines())); S.map=null; S.sheet.sel=null; S.sheet.reset=false; mapStore.set(null); render(); toast(T("Разметка вернулась к исходной")); break;
-    case "add-set":{const ex=S.active.exercises[+t.dataset.i];const last=ex.sets[ex.sets.length-1]||{w:"",r:""};ex.sets.push({w:last.w,r:last.r});draft.set(S.active);render();break}
-    case "rm-set":{const ex=S.active.exercises[+t.dataset.i];ex.sets.splice(+t.dataset.j,1);if(!ex.sets.length)S.active.exercises.splice(+t.dataset.i,1);draft.set(S.active);render();break}
+    case "add-set":{const ex=S.active.exercises[+t.dataset.i];const last=ex.sets[ex.sets.length-1]||{w:""};ex.sets.push({w:last.w,r:""});draft.set(S.active);render();break}
+    case "rm-set":{const ex=S.active.exercises[+t.dataset.i];if(ex.sets.length>1)ex.sets.pop();draft.set(S.active);render();break}
+    /* done: the grey reps become the result; a second tap opens the set again */
+    case "set-ok":{const {i,j}=t.dataset, ex=S.active.exercises[+i], s=ex.sets[+j], r=document.getElementById("r-"+i+"-"+j);
+      if(+s.r>0) s.r=""; else {const v=repsAt(nextPlan(ex.ex,goalReps(ex)),+j,s.w); if(!v){r.focus();break} s.r=String(v)}
+      draft.set(S.active); render(); const b=document.getElementById("ok-"+i+"-"+j); if(b) b.focus({preventScroll:true}); break}
+    case "use-w":{const ex=S.active.exercises[+t.dataset.i], p=nextPlan(ex.ex,goalReps(ex)), w=otherWeight(ex,p); if(w==null) break;
+      const rows=rowsAt(p,w,ex.sets.length); ex.sets.forEach((s,j)=>{if(!(+s.r>0)&&j>=p.from) s.w=rows[j]}); draft.set(S.active); render(); break}
     case "rm-ex": S.active.exercises.splice(+t.dataset.i,1); draft.set(S.active); render(); break;
     case "cancel": S.confirm="cancel"; render(); break;
     case "cancel-yes": S.active=null; S.confirm=null; draft.set(null); render(); toast(T("Запись удалена")); break;
@@ -3068,7 +3198,16 @@ document.addEventListener("click",async ev=>{
     case "rm-custom":{ev.preventDefault();const id=t.dataset.id;S.profile.custom=(S.profile.custom||[]).filter(c=>c.id!==id);await store.saveProfile(S.profile);render();break}
   }
 });
+/* a new weight typed into one set moves on to the open sets below that had the same one */
+document.addEventListener("focusin",ev=>{const el=ev.target; if(el.dataset&&el.dataset.set&&el.dataset.set.endsWith(".w")) el.dataset.was=el.value});
 document.addEventListener("change",async ev=>{
+  if(ev.target.dataset&&ev.target.dataset.set&&S.active){
+    const el=ev.target, [i,j,k]=el.dataset.set.split("."), was=el.dataset.was; if(k!=="w"||was===undefined||was===el.value) return;
+    const ex=S.active.exercises[+i], p=nextPlan(ex.ex,goalReps(ex));
+    ex.sets.forEach((s,x)=>{if(x<=+j||+s.r>0||s.w!==was.replace(",",".")) return; s.w=ex.sets[+j].w;
+      const w=document.getElementById("w-"+i+"-"+x), r=document.getElementById("r-"+i+"-"+x); if(w) w.value=el.value; if(r) r.placeholder=repsAt(p,x,s.w)});
+    el.dataset.was=el.value; draft.set(S.active); return;
+  }
   const el=ev.target;
   if(el.id==="imp-file"){await readImportFile(el);return}
   if(S.sheet&&S.sheet.mode==="prog"){
@@ -3109,6 +3248,8 @@ document.addEventListener("input",ev=>{
   if(el.dataset&&el.dataset.set&&S.active){
     const [i,j,k]=el.dataset.set.split(".");const s=S.active.exercises[+i].sets[+j];s[k]=el.value.replace(",",".");draft.set(S.active);
     const n=S.active.exercises.reduce((a,e)=>a+e.sets.filter(x=>+x.r>0).length,0);
+    const ok=document.getElementById("ok-"+i+"-"+j); if(ok) ok.setAttribute("aria-pressed",+s.r>0);
+    if(k==="w"){const r=document.getElementById("r-"+i+"-"+j), e=S.active.exercises[+i]; if(r) r.placeholder=repsAt(nextPlan(e.ex,goalReps(e)),+j,s.w)}
     const xpEl=document.getElementById("xp-now"); if(xpEl) xpEl.textContent="+"+liveXp()+" XP";
     const fin=document.querySelector('[data-act="finish"]'); if(fin) fin.disabled=!n;
     const ex=S.active.exercises[+i], prev=D.best[ex.ex], lab=document.getElementById("n-"+i+"-"+j);
@@ -3129,6 +3270,7 @@ window.ironLevelBackup={makeBackup,parseBackup};
 window.ironLevelCloud={cloudMerge};
 window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,machines:GYM_MAP.machines};
 window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figure,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
+window.ironLevelPlan={repRange,rangeFor,nextPlan,rowsAt,repsAt,stepFor,planSets,planText};
 window.ironLevelPrograms={PROGRAMS,nextDay,buildDay,cleanPrograms,progList,rebuildPrograms,MAX_PROGS,MAX_DAYS,MAX_SLOTS,EX_IDS:EX.map(e=>({id:e.id,g:e.g}))};
 
 /* ---------- language switch: the tables below keep their Russian originals and are rewritten in place ---------- */
