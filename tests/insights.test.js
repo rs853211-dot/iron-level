@@ -1,6 +1,6 @@
 // Browser tests for muscle ranks and recovery. Run on http://localhost:8000:
 //   (await import('/tests/insights.test.js?'+Date.now())).run()
-const {groupRank, recovery, muscleFill, loadW, catalog} = window.ironLevelInsights;
+const {groupRank, recovery, figMix, figure, loadW, catalog} = window.ironLevelInsights;
 
 const S = o => JSON.stringify(o);
 const eq = (a, b) => S(a) === S(b);
@@ -21,7 +21,13 @@ const cases = {
   "rec-latest-wins": () => { const r = recovery([wk("2026-10-10","curl"), wk("2026-10-19","bench")], "2026-10-22", gOf); return r.days === 3 || r; },
   "rec-unknown-ex": () => { const r = recovery([wk("2026-10-22","gone")], "2026-10-22", gOf); return r.days === 0 && r.recovering.size === 0 && r.fresh === 6 || {...r, recovering:[...r.recovering]}; },
   "rec-month-boundary": () => recovery([wk("2026-09-30","bench")], "2026-10-01", gOf).days === 1,
-  "fill-ends": () => muscleFill(0) === "#52524c" && muscleFill(1) === "#a8a89f" || [muscleFill(0), muscleFill(1)],
+  // the character: strength picks two neighbouring pictures and their shares
+  "fig-mix-ends": () => eq(figMix(0), {i:0, f:0}) && eq(figMix(1), {i:2, f:1}) || [figMix(0), figMix(1)],
+  "fig-mix-clamps": () => eq(figMix(-1), figMix(0)) && eq(figMix(7), figMix(1)) && eq(figMix(NaN), figMix(0)),
+  "fig-mix-grows": () => { const l = x => { const m = figMix(x); return m.i + m.f }; return [.1,.3,.5,.65,.9].every((x, i, a) => !i || l(x) > l(a[i-1])) && Math.abs(l(.5) - 1.5) < 1e-9; },
+  "fig-wishes": () => { const k = JSON.parse(figure("f", {chest:.5, legs:2}, {worked:new Set(["legs"]), lag:"core", view:"back"}).match(/data-fig="([^"]+)"/)[1].replace(/&quot;/g,'"'));
+    return eq(k, {s:"f", v:"back", g:[.5,0,1,0,0,0], w:["legs"], l:"core"}) || k; },
+  "fig-lag-hidden-when-worked": () => figure("m", {}, {worked:new Set(["arms"]), lag:"arms"}).includes("&quot;l&quot;:&quot;&quot;"),
   // catalog checked against the gym videos
   "load-plain": () => loadW("bench", {w:"80"}, 80) === 80,
   "load-bodyweight": () => loadW("pull", {w:"10"}, 80) === 90,
@@ -31,7 +37,6 @@ const cases = {
   "catalog-ids-unique": () => new Set(catalog.map(e => e.id)).size === catalog.length,
   "catalog-func-zone": () => catalog.filter(e => e.z === "func").length === 5,
   "map-spots-known-ids": () => { const bad = window.ironLevelMap.spots.flatMap(s => s.ex === "cable" ? [] : s.ex).filter(id => !catalog.some(e => e.id === id)); return bad.length === 0 || bad; },
-  "fill-monotonic": () => { const l = x => parseInt(muscleFill(x).slice(1,3),16); return l(.2) < l(.5) && l(.5) < l(.8); },
 };
 
 export async function run() {
