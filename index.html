@@ -126,14 +126,14 @@ p{margin:0}
 .hero svg{width:100%;height:auto;max-height:320px;display:block}
 .fig-col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .gym-map{width:100%;height:auto;display:block;border-radius:16px;background:var(--ground)}
-.gm-floor{fill:var(--raised)} .gm-route{fill:#3f5a43} .gm-col{fill:var(--ground)}
-.gm-wall{fill:none;stroke:var(--muted);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.gm-screen{stroke:var(--chart-2);stroke-width:5;stroke-dasharray:2 5;stroke-linecap:round}
-.gm-fix{fill:var(--control)}
-.gm-t{fill:var(--muted);font:500 20px Inter,system-ui,sans-serif}
-.gym-map .gm-t{font-size:30px}
-.gm-spot{fill:transparent;stroke:transparent;stroke-width:3;cursor:pointer}
-.gm-mark{fill:none;stroke-width:3;pointer-events:none} .gm-mark.on{stroke:var(--text)} .gm-mark.hot{stroke:var(--accent)}
+.gm-floor{fill:#262625} .gm-mat{fill:#1e1e1d} .gm-seam{fill:none;stroke:rgba(255,255,255,.028);stroke-width:1} .gm-seam.on{stroke:rgba(255,255,255,.07)}
+.gm-route{fill:#2c3f30} .gm-col{fill:#6f6f6b}
+.gm-wall{fill:none;stroke:#8c8c87;stroke-width:8;stroke-linejoin:round} .gm-in{stroke:#8c8c87;stroke-width:5;stroke-linecap:round}
+.gm-screen{stroke:var(--chart-2);stroke-width:4;stroke-dasharray:1 6;stroke-linecap:round}
+.gm-fix{fill:var(--control)} .gm-ft{fill:var(--chart-2);font-family:Inter,system-ui,sans-serif;font-weight:500}
+.gm-t{fill:var(--text);stroke:#1a1a19;stroke-opacity:.75;paint-order:stroke;stroke-linejoin:round;font-family:Inter,system-ui,sans-serif;font-weight:600;pointer-events:none}
+.gm-spot{fill:transparent;stroke:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
+.gm-mark{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none} .gm-mark.on{stroke:var(--text)} .gm-mark.hot{stroke:var(--accent)} .gm-mark.lit{fill:#3a3016}
 .gm-spot:focus-visible{outline:none;stroke:var(--text)}
 .gm-spot.down{stroke:var(--text);fill:rgba(255,255,255,.08)}
 .mapfull{position:fixed;inset:0;z-index:45;background:var(--ground);padding-top:env(safe-area-inset-top,0px)}
@@ -141,15 +141,26 @@ p{margin:0}
 .mapfull-top{padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 .mapfull-map{position:relative;flex:1;min-height:0}
 .gym-map.view{position:absolute;inset:0;width:100%;height:100%;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.mapfull-card{position:absolute;left:0;right:0;bottom:0;max-height:48%;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.mapfull-card{gap:10px;flex:none;max-height:48%;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.mapfull-tools{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;border-radius:22px;background:var(--surface);overflow:hidden}
+.mapfull-tools button{width:44px;height:46px;font-size:22px;color:var(--text)} .mapfull-tools button:hover{background:var(--raised)}
+.mapfull-fit{position:absolute;left:12px;bottom:14px;display:flex;gap:6px} .mapfull-fit .btn{background:var(--surface)}
+/* pictures of the machines: transparent, straight on the card, never on a plate of their own */
+.gear{display:block;flex:none;width:48px;height:48px;object-fit:contain} .gear.lg{width:64px;height:64px} .gear.xl{width:104px;height:104px;margin:-6px 0 -6px -4px}
+.li.g{min-height:52px;padding:4px 0} button.li .gear,label.li .gear{margin:-4px 0}
+.gstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -16px;padding:0 16px} .gstrip::-webkit-scrollbar{display:none}
+.gstrip button{position:relative;flex:none;width:92px;display:flex;flex-direction:column;gap:4px;padding:6px 6px 8px;border-radius:14px;background:var(--raised);color:var(--muted);font-size:12px;line-height:1.25;text-align:center}
+.gstrip .gear{width:80px;height:80px} .gstrip span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.gstrip button.hot{color:var(--text)} .gstrip button.hot::before{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.gstrip button[aria-pressed="true"]{background:var(--control);color:var(--text);outline:2px solid var(--text);outline-offset:-2px}
+.well .gstrip{margin:0 -14px;padding:0 14px} .well .gstrip button:not([aria-pressed="true"]){background:var(--active)}
 .models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .models button{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border-radius:12px;background:var(--raised);color:var(--muted);font-size:12px;line-height:1.3;text-align:left;min-width:0}
 .well .models button{background:var(--active)}
-.models button[aria-pressed="true"]{background:var(--text);color:var(--on-primary)}
-.models img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;background:#fff}
+.models button[aria-pressed="true"]{background:var(--control);color:var(--text);outline:2px solid var(--text);outline-offset:-2px}
+.models .gear{width:100%;height:auto;aspect-ratio:1}
 .models span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.gm-photo{width:56px;height:56px;border-radius:10px;flex:none;background:#fff}
-.gm-n{fill:var(--chart-2);font-family:Inter,system-ui,sans-serif;font-weight:500;pointer-events:none}
+.gm-n{fill:#e6e6e2;stroke:#1a1a19;stroke-opacity:.8;paint-order:stroke;stroke-linejoin:round;font-family:Inter,system-ui,sans-serif;font-weight:500;pointer-events:none}
 .gym-map.edit{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .gym-map.edit .gm-m{cursor:move} .gym-map.edit text{pointer-events:none}
 .stepper{display:flex;gap:6px;align-items:center}
@@ -715,6 +726,8 @@ const TR={
  "Размер, %":["Size, %","Größe, %"],
  "Меньше на 10%":["10% smaller","10 % kleiner"],
  "Больше на 10%":["10% larger","10 % größer"],
+ "Верхняя тяга":["Lat pulldown","Latzug"],
+ "Скамья для тяги":["Row bench","Ruderbank"],
  "Вид тренажёра":["Machine type","Gerätetyp"],
  "Здесь нечего записывать: упражнений нет.":["Nothing to log here: no exercises.","Hier gibt es nichts einzutragen: keine Übungen."],
  "Упражнения не выбраны: на карте его не нажать":["No exercises chosen: it cannot be tapped on the map","Keine Übungen gewählt: auf der Karte nicht antippbar"],
@@ -730,13 +743,12 @@ const TR={
  "Нет":["No","Nein"],
  "Вернуть исходную":["Restore original","Original wiederherstellen"],
  "Разметить":["Edit layout","Bearbeiten"],
- "Масштаб карты":["Map zoom","Kartenzoom"],
  "Закрыть":["Close","Schließen"],
  "У этого тренажёра нет упражнений. Привяжи их в разметке или верни в «Мой зал».":["This machine has no exercises. Link them in the layout editor or turn them back on in “My gym”.","Dieses Gerät hat keine Übungen. Verknüpfe sie im Layout oder aktiviere sie wieder unter „Mein Studio“."],
  "Упражнения этой тренировки":["Exercises of this workout","Übungen dieses Trainings"],
  "Упражнения сегодняшнего дня программы":["Exercises of today's program day","Übungen des heutigen Programmtags"],
- "Нажми на тренажёр, чтобы начать упражнение. Двигай карту пальцем, щипок или двойное касание приближают.":["Tap a machine to start an exercise. Drag the map; pinch or double-tap to zoom in.","Tippe auf ein Gerät, um eine Übung zu starten. Karte mit dem Finger verschieben; Pinch oder Doppeltipp zoomt."],
- "Ещё без места на карте: {0}.":["Not yet placed on the map: {0}.","Noch ohne Platz auf der Karte: {0}."],
+ "Нажми на тренажёр, чтобы начать упражнение":["Tap a machine to start an exercise","Tippe auf ein Gerät, um eine Übung zu starten"],
+ "Тренажёры":["Machines","Geräte"],
  "Упражнение не найдено":["Exercise not found","Übung nicht gefunden"],
  "оно удалено из твоего зала":["it was removed from your gym","sie wurde aus deinem Studio entfernt"],
  "Да":["Yes","Ja"],
@@ -1663,7 +1675,11 @@ function render(){
   if(!S.profile){app.innerHTML=viewOnboard();renderTabs();return}
   if(S.intro!=null){app.innerHTML=viewIntro();renderTabs();return}
   const html = S.summary ? viewSummary() : S.tab==="home"?viewHome():S.tab==="workout"?viewWorkout():S.tab==="calendar"?viewCalendar():S.tab==="progress"?viewProgress():viewProfile();
+  const layer=$("#gm-mach"), strip=$("#gm-strip"), sx=strip?strip.scrollLeft:0;
   app.innerHTML = html + (S.sheet?viewSheet():"");
+  const nl=$("#gm-mach"), ns=$("#gm-strip");
+  if(layer&&nl&&layer.dataset.k===nl.dataset.k) nl.replaceWith(layer);
+  if(ns&&sx) ns.scrollLeft=sx;
   renderTabs();
 }
 function toast(msg){const el=document.createElement("div");el.className="toast";el.setAttribute("role","status");el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
@@ -1806,7 +1822,7 @@ function viewCalendar(){
         return `<div class="li" style="min-height:44px"><span class="grow">${esc(EXM[e.ex].n)}</span><span class="fig sub num">${good.length} × · ${fmtW(+top.w)} ${T("кг")} × ${esc(top.r)}</span></div>`}).join("")}</div>`}).join("");
   }else if(ss.st==="plan"){
     const list=buildDay(pid,ss.day,new Set(p.hidden||[]),ALL);
-    body=`<div class="list">${list.map(x=>`<div class="li" style="min-height:44px"><span class="grow">${esc(EXM[x.ex].n)}</span><span class="fig num">${x.s} × ${esc(x.r)}</span></div>`).join("")||`<p class="sub" style="font-size:13px">${T("В этом дне пока нет упражнений.")}</p>`}</div>`
+    body=`<div class="list">${list.map(x=>`<div class="li g">${exGear(x.ex)}<span class="grow">${esc(EXM[x.ex].n)}</span><span class="fig num">${x.s} × ${esc(x.r)}</span></div>`).join("")||`<p class="sub" style="font-size:13px">${T("В этом дне пока нет упражнений.")}</p>`}</div>`
       +(sel===now&&list.length?`<button class="btn primary block" data-act="start-prog">${T("Начать: {0}",esc(dayName(ss.day)))}</button>`:`<p class="meta">${sel===now?"":T("Упражнения подберутся по твоему залу, когда придёт этот день.")}</p>`);
   }else if(ss.st==="miss"){
     body=`<p class="sub" style="font-size:13px">${T("По расписанию в этот день была тренировка. День программы не пропал: он ждёт своей очереди и встанет в ближайший день тренировок.")}</p>`;
@@ -1939,7 +1955,7 @@ function progCard(pl){
   const p=PRM[pl.pid], d=progDay(pl.pid,pl.day);
   return `<div class="card"><div class="row between"><h2>${esc(p.n)}</h2><button class="link" data-tab="profile">${T("Сменить")}</button></div>
     <div class="${p.days.length>3?"chips":"seg"}" role="group" aria-label="${T("День программы")}">${p.days.map(x=>`<button data-pday="${esc(x.id)}" aria-pressed="${x.id===pl.day}">${esc(x.n)}</button>`).join("")}</div>
-    <div class="list">${pl.list.map(x=>`<div class="li" style="min-height:40px"><span class="grow">${esc(EXM[x.ex].n)}</span><span class="fig">${x.s} × ${esc(x.r)}</span></div>`).join("")||(d.sl.length?`<p class="sub">${T("В твоём зале нет тренажёров для этого дня. Включи их в «Мой зал».")}</p>`:`<p class="sub">${T("В этом дне пока нет упражнений. Добавь их в «Профиль → Программа → Изменить».")}</p>`)}</div>
+    <div class="list">${pl.list.map(x=>`<div class="li g">${exGear(x.ex)}<span class="grow">${esc(EXM[x.ex].n)}</span><span class="fig">${x.s} × ${esc(x.r)}</span></div>`).join("")||(d.sl.length?`<p class="sub">${T("В твоём зале нет тренажёров для этого дня. Включи их в «Мой зал».")}</p>`:`<p class="sub">${T("В этом дне пока нет упражнений. Добавь их в «Профиль → Программа → Изменить».")}</p>`)}</div>
     <button class="btn primary block" data-act="start-prog" ${pl.list.length?"":"disabled"}>${T("Начать: {0}",esc(d.n))}</button></div>`;
 }
 function viewWorkout(){
@@ -1977,7 +1993,7 @@ function viewWorkout(){
 function exCard(ex,i){
   const e=EXM[ex.ex]; const sug=suggestion(ex.ex); const prev=D.best[ex.ex];
   return `<div class="card">
-    <div class="row between" style="align-items:flex-start"><div class="grow"><h2>${esc(e.n)}</h2><p class="meta">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}${exHint(e)?" · "+exHint(e):""}${ex.goal?" · "+T("цель")+" "+esc(ex.goal):""}</p></div>
+    <div class="row between" style="align-items:flex-start">${exGear(ex.ex,"lg")}<div class="grow"><h2>${esc(e.n)}</h2><p class="meta">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}${exHint(e)?" · "+exHint(e):""}${ex.goal?" · "+T("цель")+" "+esc(ex.goal):""}</p></div>
       <button class="link" data-act="rm-ex" data-i="${i}" style="color:var(--faint)">${T("Убрать")}</button></div>
     ${sug?`<div class="well sub" style="font-size:13px">${esc(sug)}</div>`:""}
     <div class="sets">
@@ -2004,15 +2020,15 @@ function viewSheet(){
     <div class="chips" role="group" aria-label="${T("Группа мышц")}">${[["all",T("Все")],...Object.entries(GROUPS)].map(([k,n])=>`<button data-libg="${k}" aria-pressed="${gsel===k}">${n}${k===D.lag?" · "+T("отстаёт"):""}</button>`).join("")}</div>
     ${zones.map(z=>`<section class="zone" data-zone><h3 class="meta" style="font-weight:500;padding-top:6px">${ZONES[z]}</h3><div class="list">${items.filter(e=>e.z===z).map(e=>{const l=lastSetsFor(e.id);const top=l?topSet(l.sets):null;
       const hay=(e.n+" "+(e.ru||"")).toLowerCase();
-      return `<button class="li" data-add-ex="${esc(e.id)}" data-name="${esc(hay)}" ${q&&!hay.includes(q)?"hidden":""}>
+      return `<button class="li" data-add-ex="${esc(e.id)}" data-name="${esc(hay)}" ${q&&!hay.includes(q)?"hidden":""}>${exGear(e.id)}
       <span class="grow"><span class="t">${esc(e.n)}</span><span class="s">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}${top?` · ${low(relDate(l.date))}: ${fmtW(+top.w)} ${T("кг")} × ${top.r}`:""}</span></span>
       <span class="fig sub" aria-hidden="true">${T("Добавить")}</span></button>`}).join("")}</div></section>`).join("")}
     <button class="link" data-act="open-gym" style="align-self:flex-start">${T("Нет нужного тренажёра? Настроить мой зал")}</button>
   </div></div>`;
 }
 /* ---------- gym map: the owner's gym, 1st floor, traced from the escape plan and marked by the owner ----------
-   Coordinates are the map's own (viewBox 900×720). Every machine is its own object {id, k, x, y, r}: a top-down icon
-   from GM_ICON of kind k, centred on x,y and turned r degrees; n and ex override the kind's name and exercises.
+   Coordinates are the map's own (viewBox 900×720). Every machine is its own object {id, k, x, y, r}: the picture of
+   kind k from above, centred on x,y and turned r degrees; n and ex override the kind's name and exercises.
    The layout marked in the editor (Разметка) is kept in localStorage and replaces GYM_MAP.machines on this phone.
    The green escape routes are the one colour besides the data yellow: they are how the gym itself marks its aisles. */
 const line = (n,x0,y0,x1,y1) => Array.from({length:n},(_,i)=>[x0+(x1-x0)*i/(n-1), y0+(y1-y0)*i/(n-1)]);
@@ -2024,6 +2040,8 @@ const GM_KIND = {
   decl:{n:"Скамья головой вниз",b:[19,24],ex:["declbb"]},
   dbrack:{n:"Гантели",b:[91,25],ex:["incdb","dbsp","lat-r","hammer","dbrow","lunge"]},
   cable:{n:"Кабельный блок",b:[13,48],ex:"cable"},
+  cablat:{n:"Верхняя тяга",b:[14,15],ex:["lat"]},
+  cabrow:{n:"Скамья для тяги",b:[12,25],ex:["cab-row"]},
   chin:{n:"Гравитрон Taurus",b:[16,17],ex:["as-pull","as-dip","pull","dips"]},
   bic:{n:"Бицепс-машина",b:[12,12],ex:["lf-bic"]},
   mach:{n:"Блочный тренажёр",b:[14,17],ex:[]},
@@ -2042,42 +2060,70 @@ const GM_KIND = {
   recumb:{n:"Велотренажёр со спинкой",b:[23,9],idle:true},
   row:{n:"Гребной тренажёр",b:[29,9],idle:true}
 };
-/* machines of this gym by model, from the owner's photos in Geräte/ (cut to 320px thumbnails in machines/<id>.webp).
-   Picking a model in the editor sets the machine's kind k, name n and exercises ex; icon is its own top-down drawing in
-   GM_ICON, so a row of selectorized machines can be told apart; the map card shows the photo. */
+/* machines of this gym by model. Picking a model in the editor sets the machine's kind k, name n and exercises ex;
+   art is its own picture, so a row of machines can be told apart. */
 const GYM_MODELS = [
-  {id:"ins-chest",n:"Insignia Chest Press",k:"mach",icon:"m-chest",ex:["lf-chest"]},
-  {id:"ins-fly",n:"Insignia Pectoral Fly / Rear Deltoid",k:"mach",icon:"m-fly",ex:["lf-fly"]},
-  {id:"ins-shp",n:"Insignia Shoulder Press",k:"mach",icon:"m-shp",ex:["lf-shp"]},
-  {id:"ins-row",n:"Insignia Row",k:"mach",icon:"m-row",ex:["lf-row"]},
-  {id:"ins-legp",n:"Insignia Arc Leg Press",k:"mach",icon:"m-legp",ex:["lf-legp"]},
-  {id:"ins-scurl",n:"Insignia Seated Leg Curl",k:"mach",icon:"m-scurl",ex:["lf-scurl"]},
-  {id:"ins-pcurl",n:"Insignia Leg Curl",k:"mach",icon:"m-pcurl",ex:["lf-pcurl"]},
-  {id:"ins-bic",n:"Insignia Biceps Curl",k:"mach",icon:"m-bic",ex:["lf-bic"]},
-  {id:"ins-bic-dep",n:"Insignia Biceps Curl (Dependent)",k:"mach",icon:"m-bic",ex:["lf-bic"]},
-  {id:"ins-tri",n:"Insignia Triceps Extension",k:"mach",icon:"m-tri",ex:["lf-tri"]},
-  {id:"ins-tpress",n:"Triceps Press",k:"mach",icon:"m-tpress",ex:["lf-tpress"]},
-  {id:"ins-abd",n:"Insignia Abdominal",k:"mach",icon:"m-abd",ex:["lf-abdc"]},
-  {id:"ins-ext",n:"Insignia Leg Extension",k:"mach",icon:"m-ext",ex:["lf-ext"]},
-  {id:"ins-glute",n:"Insignia Glute",k:"mach",icon:"m-glute",ex:["lf-glute"]},
-  {id:"ins-had",n:"Insignia Hip Adduction",k:"mach",icon:"m-had",ex:["lf-add"]},
-  {id:"ins-torso",n:"Insignia Torso Rotation",k:"mach",icon:"m-torso",ex:["lf-torso"]},
-  {id:"hs-calf-m",n:"Hammer Strength Seated Calf Raise",k:"lever",icon:"m-calf",ex:["hs-calf"]},
-  {id:"hs-bench-m",n:"Hammer Strength Iso-Lateral Bench Press",k:"lever",icon:"m-hsbench",ex:["hs-bench"]},
-  {id:"hs-super-m",n:"Hammer Strength Iso-Lateral Super Incline Press",k:"lever",icon:"m-hsuper",ex:["hs-super"]},
-  {id:"hs-wpull-m",n:"Hammer Strength Iso-Lateral Wide Pulldown",k:"lever",icon:"m-hswpull",ex:["hs-wpull"]},
-  {id:"hs-row-m",n:"Hammer Strength Iso-Lateral Row",k:"lever",icon:"m-hsrow",ex:["hs-row"]},
-  {id:"hs-vsquat-m",n:"Hammer Strength V-Squat",k:"hack",icon:"hack",ex:["hs-vsquat"]},
-  {id:"hs-llegp-m",n:"Hammer Strength Linear Leg Press",k:"legpress",icon:"legpress",ex:["hs-llegp"]},
-  {id:"hs-gdrive-m",n:"Hammer Strength Glute Drive",k:"lever",icon:"m-hsglute",ex:["hs-gdrive"]}
+  {id:"ins-chest",n:"Insignia Chest Press",k:"mach",art:"m-chest",ex:["lf-chest"]},
+  {id:"ins-fly",n:"Insignia Pectoral Fly / Rear Deltoid",k:"mach",art:"m-fly",ex:["lf-fly"]},
+  {id:"ins-shp",n:"Insignia Shoulder Press",k:"mach",art:"m-shp",ex:["lf-shp"]},
+  {id:"ins-lat",n:"Insignia Pulldown",k:"mach",art:"m-lat",ex:["lf-lat"]},
+  {id:"ins-row",n:"Insignia Row",k:"mach",art:"m-row",ex:["lf-row"]},
+  {id:"ins-back",n:"Insignia Back Extension",k:"mach",art:"m-back",ex:["lf-back"]},
+  {id:"ins-legp",n:"Insignia Arc Leg Press",k:"mach",art:"m-legp",ex:["lf-legp"]},
+  {id:"ins-ext",n:"Insignia Leg Extension",k:"mach",art:"m-ext",ex:["lf-ext"]},
+  {id:"ins-scurl",n:"Insignia Seated Leg Curl",k:"mach",art:"m-scurl",ex:["lf-scurl"]},
+  {id:"ins-pcurl",n:"Insignia Leg Curl",k:"mach",art:"m-pcurl",ex:["lf-pcurl"]},
+  {id:"ins-had",n:"Insignia Hip Adduction",k:"mach",art:"m-had",ex:["lf-add"]},
+  {id:"ins-habd",n:"Insignia Hip Abduction",k:"mach",art:"m-habd",ex:["lf-abd"]},
+  {id:"ins-glute",n:"Insignia Glute",k:"mach",art:"m-glute",ex:["lf-glute"]},
+  {id:"ins-bic",n:"Insignia Biceps Curl",k:"mach",art:"m-bic",ex:["lf-bic"]},
+  {id:"ins-bic-dep",n:"Insignia Biceps Curl (Dependent)",k:"mach",art:"m-bicd",ex:["lf-bic"]},
+  {id:"ins-tri",n:"Insignia Triceps Extension",k:"mach",art:"m-tri",ex:["lf-tri"]},
+  {id:"ins-tpress",n:"Triceps Press",k:"mach",art:"m-tpress",ex:["lf-tpress"]},
+  {id:"ins-abd",n:"Insignia Abdominal",k:"mach",art:"m-abd",ex:["lf-abdc"]},
+  {id:"ins-torso",n:"Insignia Torso Rotation",k:"mach",art:"m-torso",ex:["lf-torso"]},
+  {id:"hs-bench-m",n:"Hammer Strength Iso-Lateral Bench Press",k:"lever",art:"hs-bench",ex:["hs-bench"]},
+  {id:"hs-incl-m",n:"Hammer Strength Iso-Lateral Incline Press",k:"lever",art:"hs-incl",ex:["hs-incl"]},
+  {id:"hs-super-m",n:"Hammer Strength Iso-Lateral Super Incline Press",k:"lever",art:"hs-super",ex:["hs-super"]},
+  {id:"hs-decl-m",n:"Hammer Strength Iso-Lateral Decline Press",k:"lever",art:"hs-decl",ex:["hs-decl"]},
+  {id:"hs-shp-m",n:"Hammer Strength Iso-Lateral Shoulder Press",k:"lever",art:"hs-shp",ex:["hs-shp"]},
+  {id:"hs-wpull-m",n:"Hammer Strength Iso-Lateral Wide Pulldown",k:"lever",art:"hs-wpull",ex:["hs-wpull"]},
+  {id:"hs-flat-m",n:"Hammer Strength Iso-Lateral Front Lat Pulldown",k:"lever",art:"hs-flat",ex:["hs-flat"]},
+  {id:"hs-hrow-m",n:"Hammer Strength Iso-Lateral High Row",k:"lever",art:"hs-hrow",ex:["hs-hrow"]},
+  {id:"hs-row-m",n:"Hammer Strength Iso-Lateral Row",k:"lever",art:"hs-row",ex:["hs-row"]},
+  {id:"hs-lrow-m",n:"Hammer Strength Iso-Lateral Low Row",k:"lever",art:"hs-lrow",ex:["hs-lrow"]},
+  {id:"hs-legp-m",n:"Hammer Strength Iso-Lateral Leg Press",k:"legpress",art:"hs-legp",ex:["hs-legp"]},
+  {id:"hs-llegp-m",n:"Hammer Strength Linear Leg Press",k:"legpress",art:"legpress",ex:["hs-llegp"]},
+  {id:"hs-hack-m",n:"Hammer Strength Linear Hack Press",k:"hack",art:"hack",ex:["hs-hack"]},
+  {id:"hs-vsquat-m",n:"Hammer Strength V-Squat",k:"hack",art:"hs-vsquat",ex:["hs-vsquat"]},
+  {id:"hs-gdrive-m",n:"Hammer Strength Glute Drive",k:"lever",art:"hs-gdrive",ex:["hs-gdrive"]},
+  {id:"hs-calf-m",n:"Hammer Strength Seated Calf Raise",k:"lever",art:"m-calf",ex:["hs-calf"]},
+  {id:"hs-ab-m",n:"Hammer Strength Abdominal Crunch",k:"lever",art:"hs-ab",ex:["hs-ab"]}
 ];
 const GMM = Object.fromEntries(GYM_MODELS.map(x=>[x.id,x]));
 const mModel = m => m.model?GMM[m.model]:null;
-const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"");
-/* machines/ is kept out of the public repo, so on the hosted page a photo may be missing: then it is simply left out */
-const modelImg = (md,cls) => '<img class="'+cls+'" src="machines/'+md.id+'.webp" alt="" loading="lazy" decoding="async" width="320" height="320" onerror="this.remove()">';
-/* a model grid: tap adds a machine of that model, or gives the picked one this model */
-const modelGrid = (act,cur) => `<div class="models" role="group" aria-label="${T("Модели тренажёров")}">${GYM_MODELS.map(md=>`<button data-act="${act}" data-id="${md.id}"${cur!==undefined?` aria-pressed="${cur===md.id}"`:""}>${modelImg(md,"")}<span>${esc(modelShort(md))}</span></button>`).join("")}</div>`;
+const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"").replace("Iso-Lateral ","").split(" / ")[0];
+/* ---------- pictures of the machines ----------
+   Every machine is a real 3D model (tools/machines, Blender) rendered twice: gear/top/<id>.webp straight from above for
+   the map and gear/side/<id>.webp from the person's side for cards and lists. GM_ART: [half width, half depth, soft
+   shadow margin] of the top picture in map units (27 to a metre), written by tools/machines/build.py. */
+const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[18.5,23.8,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[30.2,15.8,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
+const KIND_ART = {bic:"m-bic",cablat:"cab-lat",cabrow:"cab-row"};
+const kindArt = k => KIND_ART[k]||k;
+/* exercise → picture; Hammer Strength and Life Fitness come from their models, the rest is listed */
+const EX_ART = Object.assign(Object.fromEntries(GYM_MODELS.flatMap(md=>md.ex.map(id=>[id,md.art])).reverse()),{
+  fly:"cable",lat:"cab-lat","cab-row":"cab-row","cab-face":"i-rope",pushd:"i-vbar","cab-curl":"i-curlbar","cable-cr":"i-rope",
+  "s360-kbs":"i-kettlebell","s360-gob":"i-kettlebell","s360-trx":"i-trx","s360-slam":"i-slamball",sled:"turf",
+  bench:"bench",incbb:"incl",incdb:"i-dumbbell",declbb:"decl",dead:"platform",row:"i-barbell",dbrow:"i-dumbbell",squat:"rack",smith:"smith",
+  rdl:"i-barbell",hipthr:"i-barbell",lunge:"i-dumbbell",press:"legpress",ohp:"i-barbell",dbsp:"i-dumbbell","lat-r":"i-dumbbell",
+  curl:"i-ezbar",hammer:"i-dumbbell",french:"i-ezbar","plank-w":"i-plate",pull:"i-pullup",dips:"i-dip",hyper:"i-hyper",hang:"i-chair",
+  "as-pull":"chin","as-dip":"chin"});
+/* the side picture; decorative, the name always stands next to it. A picture that does not load is left out */
+const gear = (art,cls) => '<img class="gear'+(cls?' '+cls:'')+'" src="gear/side/'+art+'.webp" alt="" loading="lazy" decoding="async" width="440" height="440" onerror="this.style.visibility=\'hidden\'">';
+const exGear = (id,cls) => gear(EX_ART[id]||"mach",cls);
+/* picture tiles: tap adds a machine of that model or kind, or gives it to the picked one */
+const modelGrid = (act,cur) => `<div class="models" role="group" aria-label="${T("Модели тренажёров")}">${GYM_MODELS.map(md=>`<button data-act="${act}" data-id="${md.id}"${cur!==undefined?` aria-pressed="${cur===md.id}"`:""}>${gear(md.art)}<span>${esc(modelShort(md))}</span></button>`).join("")}</div>`;
+const kindGrid = (act,cur) => `<div class="gstrip" role="group" aria-label="${cur!==undefined?T("Вид тренажёра"):T("Добавить тренажёр")}">${GM_ADD.map(k=>`<button data-act="${act}" data-k="${k}"${cur!==undefined?` aria-pressed="${cur===k}"`:""}>${gear(kindArt(k))}<span>${GM_KIND[k].n}</span></button>`).join("")}</div>`;
 const GYM_MAP = {
  outline:[[22,35],[157,20],[195,38],[355,26],[450,26],[450,98],[550,98],[550,167],[460,167],[460,215],[580,215],[595,195],[595,162],[892,162],[892,585],[648,585],[648,710],[615,720],[530,570],[310,615],[315,680],[270,685],[235,538],[135,555]],
  /* the escape route along the treadmills is left off: it covered them (owner asked to remove it) */
@@ -2088,7 +2134,8 @@ const GYM_MAP = {
  walls:[[645,313,892,310],[645,313,645,435],[645,470,648,585]],
  screen:[198,415,343,387],
  fixtures:[["Ресепшен",365,26,79,48],["Автоматы",196,101,128,26],["Вода",266,32,62,26]],
- /* the owner's layout from the map editor (export of 2026-11-12, 19:15): positions, turns, sizes and models as he marked them in the gym */
+ /* the owner's layout from the map editor (export of 2026-11-12, 19:15): positions, turns, sizes and models as he marked them in the gym;
+    the two leg presses, the crunch and the biceps machine were moved or scaled a little so the true-size pictures do not overlap */
  machines:[
   {id:"tread-1", k:"tread", x:62, y:60, r:0},
   {id:"tread-2", k:"tread", x:75, y:116, r:0},
@@ -2126,11 +2173,16 @@ const GYM_MAP = {
   {id:"dbrack-1", k:"dbrack", x:733.5, y:289, r:0},
   {id:"cable-1", k:"cable", x:610, y:370, r:0, s:0.8},
   {id:"cable-2", k:"cable", x:610, y:540, r:0},
+  /* the end tower of each crossover on the aisle carries two more stations: pulldown towards the wall, row bench on the other side */
+  {id:"cablat-1", k:"cablat", x:628, y:404, r:270, s:0.8},
+  {id:"cabrow-1", k:"cabrow", x:583.5, y:404, r:90, s:0.8},
+  {id:"cablat-2", k:"cablat", x:629.5, y:497, r:270, s:0.8},
+  {id:"cabrow-2", k:"cabrow", x:582, y:497, r:90, s:0.8},
   {id:"chin-1", k:"chin", x:495, y:385, r:90, s:0.7},
   {id:"chin-2", k:"chin", x:520, y:385, r:270, s:0.7},
-  {id:"bic-1", k:"bic", x:626, y:307, r:0},
+  {id:"bic-1", k:"bic", x:626, y:307, r:0, s:0.6},
   {id:"mach-mvsau2rysvdwv", k:"bic", x:415, y:365, r:270, s:0.6, model:"ins-bic", n:"Insignia Biceps Curl", ex:["lf-bic"]},
-  {id:"mach-mvsawb7t7srxd", k:"mach", x:550, y:575, r:60, s:0.6, model:"ins-abd", n:"Insignia Abdominal", ex:["lf-abdc"]},
+  {id:"mach-mvsawb7t7srxd", k:"mach", x:556, y:578, r:60, s:0.6, model:"ins-abd", n:"Insignia Abdominal", ex:["lf-abdc"]},
   {id:"mach-mvsay9c0zaueb", k:"mach", x:555, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsaykn9yzmqq", k:"mach", x:520, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsayubaiwueo", k:"mach", x:485, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
@@ -2154,142 +2206,105 @@ const GYM_MAP = {
   {id:"mach-mwdwesjdnbt4d", k:"mach", x:485, y:520, r:180, s:0.5, model:"ins-glute", n:"Insignia Glute", ex:["lf-glute"]},
   {id:"mach-mwdx4gggre74c", k:"mach", x:520, y:560, r:0, s:0.5, model:"ins-torso", n:"Insignia Torso Rotation", ex:["lf-torso"]},
   {id:"mach-mwdx5b862gc5c", k:"mach", x:455, y:520, r:0, s:0.5, model:"ins-had", n:"Insignia Hip Adduction", ex:["lf-add"]},
-  {id:"mach-mwdxbwkbe7gfm", k:"mach", x:535, y:490, r:0, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
-  {id:"mach-mwdxce56eenz9", k:"mach", x:545, y:505, r:180, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]}
+  {id:"mach-mwdxbwkbe7gfm", k:"mach", x:532, y:497, r:0, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
+  {id:"mach-mwdxce56eenz9", k:"mach", x:551, y:499, r:180, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]}
  ],
- /* three labels for the whole floor, large enough on a phone */
- labels:[["Кардио",235,492,0],["Ресепшен",404,104,0],["Зал справа",770,455,0]]
+ /* names of the parts of the floor, shown while the map is far out */
+ labels:[["Кардио",235,492,0],["Тренажёры",520,283,0],["Свободные веса",770,146,0],["Зал справа",770,455,0]],
+ /* rubber floor under the free weights and the cardio rows: one flat step darker than the rest */
+ mats:[[[645,164],[890,164],[890,309],[645,311]]]
 };
-/* top-down icons, drawn around 0,0, one graphic language for the whole floor (design-taste "drawing the subject",
-   Apple "familiarity" and "craft"):
-   - three levels of detail: B the frame's footprint reads at a glance, P the parts you touch (seat, pads, rollers)
-     describe the machine, M metal (bars, handles, pins) is the small detail; K is iron (weight stack, plates);
-   - depth by flat tone steps only, no outlines but the 2.5-unit metal line, corners 4 / 3 / 1.5;
-   - one orientation everywhere: the stack, the rack or the console at the back (−y), where you sit or stand at the front (+y);
-   - real proportions (about 27 units to a metre); cardio is a step quieter (CB/CD/CP), nothing to log there. */
-const GM_ICON = (()=>{
-  const B="#4a4a47", P="#8f8f8a", M="#e2e2de", K="#1c1c1b", CB="#3a3a38", CD="#2c2c2a", CP="#5c5c58";
-  const r=(x,y,w,h,f,rx)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(rx??1.5)+'" fill="'+f+'"/>';
-  const l=(x1,y1,x2,y2,c,w)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||M)+'" stroke-width="'+(w||2.5)+'" stroke-linecap="round"/>';
-  const c=(x,y,rr,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="'+f+'"/>';
-  const ring=(x,y,rr)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="none" stroke="'+M+'" stroke-width="1.5"/>';
-  const path=(d,col,w)=>'<path d="'+d+'" fill="none" stroke="'+(col||M)+'" stroke-width="'+(w||2.5)+'" stroke-linecap="round" stroke-linejoin="round"/>';
-  /* shared parts */
-  const grip=(x,y)=>c(x,y,2.3,M);
-  const plate=(x,y)=>c(x,y,5.5,K)+ring(x,y,5.5)+c(x,y,1.6,M);                  /* a plate on its horn, seen from above */
-  const bar=(x0,x1,y)=>l(x0,y,x1,y)+r(x0-2,y-7,4,14,K,1)+r(x1-2,y-7,4,14,K,1);  /* barbell with a plate at each end */
-  /* selectorized (Life Fitness): a quiet stack at the back and a thin spine to the seat; what sets each model apart
-     is drawn large and light, so the silhouette tells the machines apart before any detail does */
-  const stack=r(-14,-17,28,9,B,3)+r(-11,-15.5,22,6,K,1.5);
-  const sel=inner=>stack+r(-3,-8,6,22,B,1.5)+inner;
-  /* racks and benches: two uprights with J-hooks and the bar across them */
-  const uprights=(y)=>r(-14,y-3,4,6,M,1)+r(10,y-3,4,6,M,1);
-  return {
-   /* ---- cardio, a step quieter ---- */
-   tread: r(-27,-13,54,26,CB,5)+r(-16,-9,41,18,CD,3)+r(-27,-13,9,26,CP,3),
-   ellip: r(-25,-9,50,18,CB,6)+r(-15,-7,11,5,CD,2)+r(-15,2,11,5,CD,2)+r(4,-8,9,16,CD,4)+r(-25,-6,6,12,CP,2),
-   stair: r(-13,-11,26,22,CB,4)+r(-13,-11,26,5,CP,2)+l(-8,-1,8,-1,CD,2)+l(-8,3.5,8,3.5,CD,2)+l(-8,8,8,8,CD,2),
-   bike:  l(-9,0,9,0,CB,5)+'<ellipse cx="-9" cy="0" rx="5" ry="8" fill="'+CP+'"/>'+'<ellipse cx="10" cy="0" rx="4.5" ry="4" fill="'+CP+'"/>'+l(-4,-7,-4,7,CB,3),
-   recumb: r(-21,-8,33,16,CB,4)+r(-21,-7,12,14,CP,3)+r(-9,-5,8,10,CD,2)+'<ellipse cx="17" cy="0" rx="5" ry="8" fill="'+CP+'"/>',
-   row:   r(-17,-2.5,45,5,CB,2)+c(-21,0,8.5,CB)+c(-21,0,5,CD)+r(-12,-7,5,14,CP,2)+r(6,-5,10,10,CP,3),
-   /* boxing bag hanging from the ceiling: nothing to log */
-   bag:   c(0,0,9,P)+c(0,0,5,B)+c(0,0,2,K),
-   /* ---- free weights ---- */
-   bench: r(-8,-21,16,42,B,4)+r(-6,-13,12,33,P,3)+uprights(-19)+bar(-17,17,-19),
-   decl:  r(-8,-21,16,45,B,4)+r(-6,-13,12,29,P,3)+r(-9,18,18,5,P,2)+uprights(-19)+bar(-17,17,-19),
-   incl:  r(-8,-15,16,31,B,4)+r(-6,-11,12,13,P,3)+r(-6,4,12,10,P,3)+uprights(-14)+bar(-17,17,-14),
-   rack:  r(-22,-20,44,40,B,3)+r(-22,-20,5,5,M,1)+r(17,-20,5,5,M,1)+r(-22,15,5,5,M,1)+r(17,15,5,5,M,1)+r(-19,-3,4,6,M,1)+r(15,-3,4,6,M,1)+bar(-27,27,0),
-   smith: r(-30,-13,60,26,B,3)+r(-27,-11,3,22,M,1)+r(24,-11,3,22,M,1)+bar(-32,32,0)+r(-8,4,16,8,P,2),
-   platform: r(-22,-16,44,32,B,3)+r(-10,-15,20,30,P,2)+bar(-26,26,0),
-   /* the L-shaped dumbbell rack with a row of dumbbells on it, centred on its bounding box */
-   dbrack: '<g transform="translate(-733.5 -289)">'+r(643,264,14,50,B,3)+r(657,295,167,14,B,3)
-     +Array.from({length:13},(_,i)=>r(663+i*12.5,297.5,8,9,K,1.5)+l(667+i*12.5,298.5,667+i*12.5,305.5,M,1.5)).join("")
-     +Array.from({length:3},(_,i)=>r(645,271+i*13,10,8,K,1.5)).join("")+'</g>',
-   /* ---- cable and bodyweight ---- */
-   cable: r(-13,-48,26,17,B,3)+r(-10,-46,20,11,K,1.5)+c(0,-40.5,1.6,M)+r(-13,31,26,17,B,3)+r(-10,35,20,11,K,1.5)+c(0,40.5,1.6,M)+r(-3,-31,6,62,B,2)+l(0,-29,0,29,M,1.5)+c(0,-29,3,M)+c(0,29,3,M),
-   chin:  r(-16,-17,32,34,B,4)+r(-12,-15,24,8,K,1.5)+c(0,-11,1.6,M)+l(-14,-3,14,-3)+r(-7,4,14,9,P,3)+grip(-14,-3)+grip(14,-3),
-   bic:   r(-12,-12,24,24,B,4)+r(-9,-10.5,18,5,K,1.5)+r(-11,-2,22,5,P,2.5)+r(-5,5,10,6,P,2),
-   rig:   r(-40,-20,80,40,B,3)+[[-38,-18],[38,-18],[-38,18],[38,18],[0,-18],[0,18]].map(([x,y])=>r(x-2.5,y-2.5,5,5,M,1)).join("")+l(-37,0,37,0,M,2)
-     +[-26,-18,-10].map(x=>c(x,-10,3,K)).join("")+r(12,-12,20,8,P,2)+l(-20,5,-20,15,M,1.5)+l(-14,5,-14,15,M,1.5),
-   turf:  r(-90,-14,180,28,CB,3)+[-60,-30,0,30,60].map(x=>l(x,-11,x,11,CD,2)).join("")+l(-86,0,86,0,CD,1.5),
-   /* ---- plate-loaded (Hammer Strength): no stack, a plate on each horn ---- */
-   lever: r(-12,-16,24,32,B,4)+r(-7,-6,14,6,P,2)+r(-7,2,14,10,P,3)+l(-17,-11,17,-11)+plate(-18,-11)+plate(18,-11),
-   legpress: r(-12,-30,24,60,B,4)+r(-11,-27,22,6,M,2)+r(-8,6,16,12,P,3)+r(-8,20,16,8,P,3)+l(-19,-12,19,-12)+plate(-20,-12)+plate(20,-12),
-   hack:  r(-11,-24,22,48,B,4)+r(-7,-17,14,24,P,3)+r(-10,-21,7,5,P,2)+r(3,-21,7,5,P,2)+r(-10,13,20,8,M,2)+plate(-17,-2)+plate(17,-2),
-   /* ---- selectorized: generic, then one per model of this gym ---- */
-   mach:  sel(r(-7,-6,14,5,P,2)+r(-7,1,14,9,P,3)),
-   "m-chest": sel(r(-7,-6,14,5,P,2)+r(-7,1,14,9,P,3)+path("M-8 -4H-15V12M8 -4H15V12")+grip(-15,13)+grip(15,13)),
-   "m-fly":   sel(r(-6,-6,12,5,P,2)+r(-6,1,12,8,P,3)+path("M-4 -9Q-19 -9 -19 7M4 -9Q19 -9 19 7")+grip(-19,8)+grip(19,8)),
-   "m-shp":   sel(r(-7,-7,14,8,P,2)+r(-7,2,14,8,P,3)+path("M-8 -5L-17 -11M8 -5L17 -11")+grip(-17,-11)+grip(17,-11)),
-   "m-row":   stack+l(-13,-5,13,-5)+grip(-13,-5)+grip(13,-5)+r(-3,-6,6,26,B,1.5)+r(-7,0,14,4,P,2)+r(-6,8,12,10,P,3),
-   "m-legp":  stack+r(-12,-7,24,6,M,1.5)+r(-3,-1,6,22,B,1.5)+r(-7,3,14,7,P,3)+r(-7,11,14,9,P,3),
-   "m-scurl": sel(r(-7,-7,14,4,P,2)+r(-7,-2,14,9,P,3)+l(0,7,0,11,M,2)+r(-12,11,24,5,M,2.5)),
-   "m-pcurl": stack+r(-3,-8,6,24,B,1.5)+r(-6,-6,12,20,P,3)+l(0,14,0,16,M,2)+r(-12,16,24,4,M,2),
-   "m-bic":   sel(r(-15,-5,30,8,P,3)+r(-5,5,10,8,P,3)+grip(-15,-9)+grip(15,-9)+l(-15,-9,-11,-9)+l(15,-9,11,-9)),
-   "m-tri":   sel(r(-9,-5,18,6,P,3)+r(-6,3,12,9,P,3)+l(-15,-11,-15,1)+l(15,-11,15,1)+grip(-15,-11)+grip(15,-11)),
-   "m-tpress":sel(r(-6,-7,12,5,P,2)+r(-6,-1,12,8,P,3)+r(-16,-3,4,13,M,2)+r(12,-3,4,13,M,2)),
-   "m-abd":   sel(r(-8,-5,16,6,P,3)+r(-7,3,14,9,P,3)+'<circle cx="-11" cy="-9" r="4" fill="none" stroke="'+M+'" stroke-width="2.5"/><circle cx="11" cy="-9" r="4" fill="none" stroke="'+M+'" stroke-width="2.5"/>'),
-   "m-ext":   sel(r(-6,-7,12,9,P,3)+r(-6,3,12,8,P,3)+r(-8,13,16,5,M,2.5)),
-   "m-glute": stack+r(-3,-8,6,24,B,1.5)+r(-6,-7,12,6,P,3)+l(-14,2,14,2,M,2)+l(-14,9,14,9,M,2)+l(-14,2,-14,9,M,2)+l(14,2,14,9,M,2),
-   "m-had":   sel(r(-7,-5,14,6,P,3)+r(-7,3,14,9,P,3)+r(-15,-3,5,11,M,2)+r(10,-3,5,11,M,2)),
-   "m-torso": sel(r(-8,-6,16,7,P,3)+r(-7,3,14,9,P,3)+path("M-12 -7Q0 -14 12 -7")),
-   "m-calf":  r(-12,-16,24,32,B,4)+r(-9,-9,18,5,P,2)+r(-8,0,16,10,P,3)+l(-17,-4,17,-4)+plate(-18,-4)+plate(18,-4),
-   /* plate-loaded Hammer Strength, iso-lateral: two independent arms, a plate on each horn at the back */
-   "m-hsbench": r(-12,-16,24,32,B,4)+r(-8,-7,16,5,P,2)+r(-8,0,16,12,P,3)+path("M-10 -4H-17V9M10 -4H17V9")+grip(-17,10)+grip(17,10)+l(-17,-12,17,-12)+plate(-18,-12)+plate(18,-12),
-   "m-hsuper": r(-12,-16,24,32,B,4)+r(-6,-9,12,12,P,3)+r(-6,5,12,8,P,3)+path("M-8 -6H-17V4M8 -6H17V4")+grip(-17,5)+grip(17,5)+l(-17,-12,17,-12)+plate(-18,-12)+plate(18,-12),
-   "m-hswpull": r(-12,-16,24,32,B,4)+r(-11,-7,5,7,P,2)+r(6,-7,5,7,P,2)+r(-6,1,12,11,P,3)+path("M-9 -11L-17 -11V0M9 -11L17 -11V0")+grip(-17,1)+grip(17,1)+l(-17,-14,17,-14)+plate(-18,-14)+plate(18,-14),
-   "m-hsrow": r(-12,-16,24,32,B,4)+r(-6,-6,12,7,P,2)+r(-7,3,14,10,P,3)+path("M-8 -2H-16V9M8 -2H16V9")+grip(-16,10)+grip(16,10)+l(-17,-12,17,-12)+plate(-18,-12)+plate(18,-12),
-   "m-hsglute": r(-12,-17,24,34,B,4)+r(-8,-13,16,6,P,2)+r(-8,-4,16,8,P,3)+l(-11,0,11,0)+r(-6,9,12,5,M,2)+l(-17,12,17,12)+plate(-18,12)+plate(18,12)
-  };
-})();
 const mapMachines = () => S.map || GYM_MAP.machines;
 const mName = m => m.n || GM_KIND[m.k].n;
 const mEx = m => m.ex !== undefined ? m.ex : (GM_KIND[m.k].ex || []);
-const spotEx = m => { const ex=mEx(m); return (ex==="cable"?ALL.filter(e=>e.z==="cable").map(e=>e.id):ex).filter(id=>EXM[id]&&!isHidden(id)); };
+/* a crossover takes every cable exercise except those that have a station of their own on the map */
+const cableEx = () => { const own=new Set(mapMachines().filter(m=>m.k==="cablat"||m.k==="cabrow").flatMap(m=>mEx(m)));
+  return ALL.filter(e=>e.z==="cable"&&!own.has(e.id)).map(e=>e.id); };
+const spotEx = m => { const ex=mEx(m); return (ex==="cable"?cableEx():ex).filter(id=>EXM[id]&&!isHidden(id)); };
 const canTap = m => !GM_KIND[m.k].idle;
+const mArt = m => { const md=mModel(m); return md&&md.k===m.k?md.art:kindArt(m.k); };
 /* half size of a machine after turning, in map coordinates */
-/* s: the owner's size for this one machine, 1 = the kind's own; only the icon is scaled, marks and tap areas follow mHalf */
+/* s: the owner's size for this one machine, 1 = true size; marks and tap areas follow it */
 const mSize = m => m.s||1;
-const mHalf = m => GM_KIND[m.k].b.map(v=>v*mSize(m));
-const mIconKey = m => { const md=mModel(m); return md&&md.icon&&md.k===m.k?md.icon:m.k; };
-const mIcon = m => mSize(m)===1?GM_ICON[mIconKey(m)]:'<g transform="scale('+m.s+')">'+GM_ICON[mIconKey(m)]+'</g>';
+const mHalf = m => (GM_ART[mArt(m)]||GM_KIND[m.k].b).slice(0,2).map(v=>v*mSize(m));
+const mIcon = m => { const a=mArt(m), t=GM_ART[a]; if(!t) return "";
+  const w=((t[0]+t[2])*mSize(m)).toFixed(1), h=((t[1]+t[2])*mSize(m)).toFixed(1);
+  return '<image href="gear/top/'+a+'.webp" x="-'+w+'" y="-'+h+'" width="'+2*w+'" height="'+2*h+'"/>'; };
 function mBox(m){ const [w,h]=mHalf(m), a=m.r*Math.PI/180, c=Math.abs(Math.cos(a)), s=Math.abs(Math.sin(a)); return [c*w+s*h, s*w+c*h]; }
 const mAt = m => 'translate('+(+m.x.toFixed(1))+' '+(+m.y.toFixed(1))+')'+(m.r?' rotate('+m.r+')':'');
-/* names under the machines once the map is close enough to read them: 11px on screen, cut to 18 letters */
-const GM_NAMES_UPP=.6;
-const gmNames = (ms,upp) => upp>GM_NAMES_UPP?"":ms.filter(canTap).map(m=>{const md=mModel(m), t=md?modelShort(md):mName(m), y=m.y+mBox(m)[1]+12*upp;
-  return '<text class="gm-n" style="font-size:'+(11*upp).toFixed(2)+'px" text-anchor="middle" x="'+(+m.x.toFixed(1))+'" y="'+y.toFixed(1)+'">'+esc(t.length>18?t.slice(0,17)+"…":t)+'</text>'}).join("");
+/* names once the map is close enough: 11px on screen. A name is drawn only where it covers neither another name nor a
+   machine, so a tight row shows as many as fit; first come the picked machine and those of today */
+const GM_NAMES_UPP=.85;
+function gmNames(ms,upp,first){
+  if(upp>GM_NAMES_UPP) return "";
+  const hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+  const boxes=ms.map(m=>{const [w,h]=mBox(m); return [m.x-w*.9,m.y-h*.9,m.x+w*.9,m.y+h*.9]}), put=[];
+  const rank=m=>first?first(m):0;
+  return ms.filter(canTap).slice().sort((a,b)=>rank(b)-rank(a)).map(m=>{
+    const md=mModel(m); let t=md?modelShort(md):mName(m); if(t.length>22) t=t.slice(0,21).trim()+"…";
+    const w=t.length*3.1*upp, up=11*upp, h=mBox(m)[1]+(rank(m)?4:0);
+    for(const y of [m.y+h+up*1.15, m.y-h-up*.45]){
+      const b=[m.x-w,y-up*.85,m.x+w,y+up*.25];
+      if(put.some(p=>hit(p,b))||boxes.some(p=>hit(p,b))) continue;
+      put.push(b);
+      return '<text class="gm-n" style="font-size:'+up.toFixed(2)+'px;stroke-width:'+(3*upp).toFixed(2)+'px" text-anchor="middle" x="'+(+m.x.toFixed(1))+'" y="'+y.toFixed(1)+'">'+esc(t)+'</text>';
+    }
+    return "";
+  }).join("");
+}
 /* exercises of today: the program day on the workout screen, or what is already in the running workout */
 function todayEx(){
   const a=S.active?S.active.exercises.map(e=>e.ex):[], pl=!S.active&&typeof planToday==="function"?planToday():null;
   return new Set(a.concat(pl?pl.list.map(x=>x.ex):[]));
 }
 /* everything that is not a machine: floor, aisles, columns, walls, the screen and the fixtures */
-function gmFloor(grid){
+function gmFloor(grid,upp){
   const M=GYM_MAP, pts=a=>a.map(p=>p.join(",")).join(" ");
-  let s='<clipPath id="gm-c"><polygon points="'+pts(M.outline)+'"/></clipPath><polygon class="gm-floor" points="'+pts(M.outline)+'"/>';
-  if(grid) s+='<pattern id="gm-grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="var(--surface)" stroke-width="1" vector-effect="non-scaling-stroke"/></pattern><rect x="0" y="0" width="900" height="740" fill="url(#gm-grid)" clip-path="url(#gm-c)"/>';
-  s+='<g clip-path="url(#gm-c)">'+M.routes.map(r=>'<polygon class="gm-route" points="'+pts(r)+'"/>').join("")+'</g>';
-  s+=M.columns.map(([x,y])=>'<circle class="gm-col" cx="'+x+'" cy="'+y+'" r="6"/>').join("");
-  s+='<polygon class="gm-wall" points="'+pts(M.outline)+'"/>'+M.walls.map(([a,b,c,d])=>'<line class="gm-wall" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"/>').join("");
+  let s='<clipPath id="gm-c"><polygon points="'+pts(M.outline)+'"/></clipPath><polygon class="gm-wall" points="'+pts(M.outline)+'"/><polygon class="gm-floor" points="'+pts(M.outline)+'"/>';
+  s+='<g clip-path="url(#gm-c)">'+M.mats.map(a=>'<polygon class="gm-mat" points="'+pts(a)+'"/>').join("");
+  /* floor tiles of one metre give the scale; the editor shows its 25-unit grid instead */
+  const g=grid?25:27;
+  s+='<pattern id="gm-grid" width="'+g+'" height="'+g+'" patternUnits="userSpaceOnUse"><path class="gm-seam'+(grid?' on':'')+'" d="M'+g+' 0H0V'+g+'"/></pattern><rect x="0" y="0" width="900" height="740" fill="url(#gm-grid)"/>';
+  s+=M.routes.map(r=>'<polygon class="gm-route" points="'+pts(r)+'"/>').join("")+'</g>';
+  s+=M.fixtures.map(([n,x,y,w,h])=>'<rect class="gm-fix" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>'
+    +(upp&&T(n).length*6.4*upp<w?'<text class="gm-ft" style="font-size:'+(11*upp).toFixed(1)+'px" text-anchor="middle" x="'+(x+w/2)+'" y="'+(y+h/2+4*upp).toFixed(1)+'">'+T(n)+'</text>':"")).join("");
+  s+=M.columns.map(([x,y])=>'<rect class="gm-col" x="'+(x-6)+'" y="'+(y-6)+'" width="12" height="12" rx="2"/>').join("");
+  s+=M.walls.map(([a,b,c,d])=>'<line class="gm-in" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"/>').join("");
   const [a,b,c,d]=M.screen; s+='<line class="gm-screen" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"/>';
-  s+=M.fixtures.map(([,x,y,w,h])=>'<rect class="gm-fix" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>').join("");
   return s;
 }
 /* map units per screen pixel of the full-screen map; drawn before layout, so the screen is estimated */
 function gmViewUpp(vb){ const w=Math.min(innerWidth,480), h=Math.max(240,innerHeight-120); return Math.max(vb[2]/w, vb[3]/h); }
+const gmMark = (m,cls) => { const [w,h]=mHalf(m), g=2.5;
+  return '<g transform="'+mAt(m)+'"><rect class="gm-mark '+cls+'" x="'+(-w-g)+'" y="'+(-h-g)+'" width="'+2*(w+g)+'" height="'+2*(h+g)+'" rx="5"/></g>'; };
+/* the pictures sit in one layer that render() keeps while nothing on it changed: Safari would blink on every redraw */
+const gmLayer = ms => '<g id="gm-mach" data-k="'+esc(ms.map(m=>[m.id,mArt(m),m.x,m.y,m.r,m.s||1].join()).join(";"))+'">'+ms.map(m=>'<g transform="'+mAt(m)+'">'+mIcon(m)+'</g>').join("")+'</g>';
 function gymMapSvg(sel,vb){
-  const today=todayEx(), hot=m=>spotEx(m).some(id=>today.has(id)), ms=mapMachines(), upp=gmViewUpp(vb), hit=22*upp;
-  let s=gmFloor();
-  s+=ms.map(m=>'<g transform="'+mAt(m)+'">'+mIcon(m)+'</g>').join("")+gmNames(ms,upp);
-  /* labels stay 13px on screen whatever the zoom */
-  s+=GYM_MAP.labels.map(([t,x,y,r])=>'<text class="gm-t" style="font-size:'+(13*upp).toFixed(1)+'px" text-anchor="middle" x="'+x+'" y="'+y+'" transform="rotate('+r+' '+x+' '+y+')">'+T(t)+'</text>').join("");
-  /* marks and tap targets turn with their machine; the picked one gets a white outline */
-  s+=ms.filter(m=>canTap(m)&&(m.id===sel||hot(m))).map(m=>{const [w,h]=mHalf(m);
-    return '<g transform="'+mAt(m)+'"><rect class="gm-mark '+(m.id===sel?'on':'hot')+'" x="'+(-w-4)+'" y="'+(-h-4)+'" width="'+(2*w+8)+'" height="'+(2*h+8)+'" rx="7"/></g>'}).join("");
-  s+=ms.filter(canTap).map(m=>{const [w,h]=mHalf(m), W=Math.max(hit,w+4), H=Math.max(hit,h+4);
-    return '<g transform="'+mAt(m)+'"><rect class="gm-spot" data-spot="'+esc(m.id)+'" x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" rx="8" role="button" tabindex="0" aria-label="'+esc(mName(m))+'"><title>'+esc(mName(m))+'</title></rect></g>'}).join("");
+  const today=todayEx(), hot=m=>spotEx(m).some(id=>today.has(id)), ms=mapMachines(), upp=gmViewUpp(vb), hit=Math.min(22*upp,24);
+  const marked=ms.filter(m=>canTap(m)&&m.id!==sel&&hot(m)), picked=ms.filter(m=>m.id===sel);
+  let s=gmFloor(false,upp);
+  /* the light under today's machines, then the machines, then the outlines */
+  s+=marked.map(m=>gmMark(m,"lit")).join("")+gmLayer(ms)+marked.map(m=>gmMark(m,"hot")).join("")+picked.map(m=>gmMark(m,"on")).join("");
+  s+=gmNames(ms,upp,m=>m.id===sel?2:hot(m)?1:0);
+  /* parts of the floor: 13px on screen whatever the zoom, gone once the machines carry their own names */
+  if(upp>GM_NAMES_UPP) s+=GYM_MAP.labels.map(([t,x,y,r])=>'<text class="gm-t" style="font-size:'+(13*upp).toFixed(1)+'px;stroke-width:'+(4*upp).toFixed(1)+'px" text-anchor="middle" x="'+x+'" y="'+y+'" transform="rotate('+r+' '+x+' '+y+')">'+T(t)+'</text>').join("");
+  s+=ms.filter(canTap).map(m=>{const [w,h]=mHalf(m), W=Math.max(hit,w+2), H=Math.max(hit,h+2);
+    return '<g transform="'+mAt(m)+'"><rect class="gm-spot" data-spot="'+esc(m.id)+'" x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" rx="5" role="button" tabindex="0" aria-label="'+esc(mName(m))+'"><title>'+esc(mName(m))+'</title></rect></g>'}).join("");
   return '<svg class="gym-map view" id="gm-view" viewBox="'+vbStr(vb)+`" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${T("Карта зала: двигай пальцем, щипок или двойное касание меняют масштаб")}">`+s+'</svg>';
+}
+/* bring one machine into view above the bottom card; a map that is already close keeps its zoom */
+function gmGo(m){
+  const w=Math.min(S.sheet.vb[2],300), h=w*(innerHeight-120)/Math.min(innerWidth,480);
+  S.sheet.vb=[m.x-w/2, m.y-h*.3, w, h];
+}
+/* one tile per machine type on the floor, today's first; a type of today gets the yellow dot */
+function gmTypes(){
+  const today=todayEx(), by=new Map();
+  for(const m of mapMachines()) if(canTap(m)){
+    const k=m.model||mName(m), hot=spotEx(m).some(id=>today.has(id)), x=by.get(k);
+    if(!x) by.set(k,{m,hot,n:1}); else {x.n++; if(hot&&!x.hot){x.hot=true;x.m=m}}
+  }
+  return [...by.values()].sort((a,b)=>b.hot-a.hot);
 }
 /* where the map opens: around the machines of today's exercises, or the whole floor */
 function gmFocus(){
@@ -2344,8 +2359,8 @@ async function readMapFile(el){
   toast(T("Карта загружена: {0}",r.machines.length+" "+plural(r.machines.length,"тренажёр","тренажёра","тренажёров"))+(r.skipped?T(", пропущено {0}",r.skipped):""));
 }
 /* ---------- map editor: every machine is dragged, turned, renamed and linked to exercises on the phone ---------- */
-const GM_VB = [-10,-10,920,760];
-const GM_ADD = ["mach","lever","legpress","hack","cable","rack","smith","platform","bench","incl","decl","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
+const GM_VB = [8,2,898,736];
+const GM_ADD = ["mach","lever","legpress","hack","cable","cablat","cabrow","rack","smith","platform","bench","incl","decl","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
 /* every change: snapshot for Отменить, store, redraw */
 function mapEdit(fn){
   if(!S.map) S.map=GYM_MAP.machines.map(m=>({...m}));
@@ -2367,12 +2382,12 @@ function gymMapEdit(){
   const ms=mapMachines(), sel=S.sheet.sel, vb=S.sheet.vb;
   /* tap areas at least ~40px on screen whatever the zoom */
   const upp=vb[2]/Math.max(280,Math.min(480,innerWidth)-32), hit=20*upp;
-  let s=gmFloor(true);
+  let s=gmFloor(true,upp);
   s+=ms.map(m=>{const [w,h]=mHalf(m), W=Math.max(hit,w+3), H=Math.max(hit,h+3);
     return '<g class="gm-m" data-mach="'+esc(m.id)+'" transform="'+mAt(m)+'">'+mIcon(m)
-      +(m.id===sel?'<rect class="gm-mark on" x="'+(-w-4)+'" y="'+(-h-4)+'" width="'+(2*w+8)+'" height="'+(2*h+8)+'" rx="7"/>':"")
+      +(m.id===sel?'<rect class="gm-mark on" x="'+(-w-2.5)+'" y="'+(-h-2.5)+'" width="'+(2*w+5)+'" height="'+(2*h+5)+'" rx="5"/>':"")
       +'<rect x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" fill="transparent"><title>'+esc(mName(m))+'</title></rect></g>'}).join("");
-  s+=gmNames(ms,upp);
+  s+=gmNames(ms,upp,m=>m.id===sel?1:0);
   return '<svg class="gym-map edit" id="gm-edit" viewBox="'+vbStr(vb)+`" role="application" aria-label="${T("Разметка зала: перетаскивай тренажёры")}">`+s+'</svg>';
 }
 function viewMapEditor(){
@@ -2386,7 +2401,7 @@ function viewMapEditor(){
     <div class="seg" role="group" aria-label="${T("Масштаб")}"><button data-act="map-vb">${T("Весь зал")}</button><button data-act="map-zoom-out" aria-label="${T("Уменьшить")}" style="flex:none;padding:0 18px">−</button><button data-act="map-zoom-in" aria-label="${T("Увеличить")}" style="flex:none;padding:0 18px">+</button></div>
     ${gymMapEdit()}
     ${m?`<div class="well stack" style="gap:10px">
-      <div class="row">${mModel(m)?modelImg(mModel(m),"gm-photo"):""}<h3 id="m-title" class="grow">${esc(mName(m))}</h3>
+      <div class="row">${gear(mArt(m),"lg")}<h3 id="m-title" class="grow">${esc(mName(m))}</h3>
         <button class="btn small" data-act="m-models">${S.sheet.modelPick?T("Свернуть"):mModel(m)?T("Другая модель"):T("Модель")}</button></div>
       ${S.sheet.modelPick?modelGrid("m-model",m.model||"")+(m.model?`<button class="link" data-act="m-model" data-id="" style="align-self:flex-start">${T("Без модели")}</button>`:""):""}
       <div class="field"><label for="m-name">${T("Название, как на табличке")}</label><input id="m-name" maxlength="40" value="${esc(m.n||"")}" placeholder="${esc(GM_KIND[m.k].n)}…" autocomplete="off" spellcheck="false" style="background:var(--ground)"></div>
@@ -2394,7 +2409,7 @@ function viewMapEditor(){
         <div class="field"><label for="m-rot">${T("Поворот, °")}</label><div class="stepper"><button class="btn" data-act="m-rot" data-d="-15" aria-label="${T("Повернуть на 15° против часовой")}">−</button><input id="m-rot" class="num" inputmode="numeric" enterkeyhint="done" maxlength="4" value="${Math.round(m.r)}" autocomplete="off"><button class="btn" data-act="m-rot" data-d="15" aria-label="${T("Повернуть на 15° по часовой")}">+</button></div></div>
         <div class="field"><label for="m-size">${T("Размер, %")}</label><div class="stepper"><button class="btn" data-act="m-size" data-d="-0.1" aria-label="${T("Меньше на 10%")}" ${mSize(m)<=GM_SIZE[0]?"disabled":""}>−</button><input id="m-size" class="num" inputmode="numeric" enterkeyhint="done" maxlength="3" value="${Math.round(mSize(m)*100)}" autocomplete="off"><button class="btn" data-act="m-size" data-d="0.1" aria-label="${T("Больше на 10%")}" ${mSize(m)>=GM_SIZE[1]?"disabled":""}>+</button></div></div>
       </div>
-      <div class="chips" role="group" aria-label="${T("Вид тренажёра")}">${GM_ADD.map(k=>`<button data-act="m-kind" data-k="${k}" aria-pressed="${m.k===k}">${GM_KIND[k].n}</button>`).join("")}</div>
+      ${kindGrid("m-kind",m.k)}
       ${GM_KIND[m.k].idle?`<p class="meta">${T("Здесь нечего записывать: упражнений нет.")}</p>`
         :`<div class="row between" style="align-items:flex-start"><p class="sub grow" style="font-size:13px">${exIds.length?exIds.map(id=>esc(EXM[id].n)).join(", "):T("Упражнения не выбраны: на карте его не нажать")}</p>
         <button class="btn small" data-act="m-ex">${S.sheet.exEdit?T("Свернуть"):T("Упражнения")}</button></div>${exList}`}
@@ -2403,7 +2418,7 @@ function viewMapEditor(){
     :`<div class="stack" style="gap:8px"><p class="sub" style="font-size:13px">${T("Нажми на тренажёр, чтобы повернуть, переименовать или привязать упражнения. Новый появится в центре карты.")}</p>
       <h3>${T("Тренажёры твоего зала")}</h3>${modelGrid("m-add-model")}
       <h3 style="padding-top:4px">${T("Или просто вид")}</h3>
-      <div class="chips" role="group" aria-label="${T("Добавить тренажёр")}">${GM_ADD.map(k=>`<button data-act="m-add" data-k="${k}">${GM_KIND[k].n}</button>`).join("")}</div></div>`}
+      ${kindGrid("m-add")}</div>`}
     <div class="grid2"><button class="btn" data-act="map-undo" ${undo?"":"disabled"}>${T("Отменить@@undo")}</button><button class="btn" data-act="map-exp">${T("Сохранить в файл")}</button></div>
     <div class="row between"><button class="link" data-act="map-imp">${T("Загрузить из файла")}</button>
       ${S.sheet.reset?`<span class="row" style="gap:6px"><button class="btn small danger" data-act="map-reset-yes">${T("Сбросить")}</button><button class="btn small ghost" data-act="map-reset-no">${T("Нет")}</button></span>`
@@ -2480,7 +2495,9 @@ function gmPointerEnd(ev){
     const now=Date.now();
     if(gmTap&&now-gmTap.t<300&&Math.hypot(ev.clientX-gmTap.x,ev.clientY-gmTap.y)<30){
       gmTap=null; const p=svgPt(d.svg,ev.clientX,ev.clientY); gmZoom(.5,p.x,p.y);
-    } else {gmTap={t:now,x:ev.clientX,y:ev.clientY}; S.sheet.spot=d.spot}
+    } else {gmTap={t:now,x:ev.clientX,y:ev.clientY}; S.sheet.spot=d.spot;
+      /* picked from far out: come closer, so the machine can be seen */
+      const m=d.spot&&mapMachines().find(x=>x.id===d.spot); if(m&&gmViewUpp(S.sheet.vb)>GM_NAMES_UPP) gmGo(m)}
     render(); return;
   }
   if(d.type==="move"){
@@ -2504,24 +2521,21 @@ function viewMapSheet(){
   if(S.sheet.edit) return viewMapEditor();
   const ms=mapMachines(), sp=ms.find(x=>x.id===S.sheet.spot), ids=sp?spotEx(sp):[];
   const hasToday=ms.some(m=>canTap(m)&&spotEx(m).some(id=>todayEx().has(id)));
-  /* what the floor still lacks: exercises of the machine zones that no machine on the map is linked to */
-  const linked=new Set(ms.flatMap(spotEx));
-  const missing=["hs","lf","func"].map(z=>[ZONES[z].split(" · ")[0],ALL.filter(e=>e.z===z&&!isHidden(e.id)&&!linked.has(e.id)).length]).filter(x=>x[1]);
   return `<div class="mapfull" role="dialog" aria-modal="true" aria-labelledby="map-h"><div class="mapfull-in">
     <div class="mapfull-top stack" style="gap:10px">
       <div class="row between"><div class="grow"><h2 id="map-h">${T("Карта зала")}</h2><p class="meta">${esc(gymName())}</p></div>
         <button class="btn small" data-act="map-edit">${T("Разметить")}</button><button class="btn small" data-act="close-sheet">${T("Готово")}</button></div>
-      <div class="seg" role="group" aria-label="${T("Масштаб карты")}"><button data-act="map-vb">${T("Весь зал")}</button>${hasToday?`<button data-act="map-today">${T("Сегодня")}</button>`:""}<button data-act="map-zoom-out" aria-label="${T("Уменьшить")}" style="flex:none;padding:0 18px">−</button><button data-act="map-zoom-in" aria-label="${T("Увеличить")}" style="flex:none;padding:0 18px">+</button></div>
     </div>
     <div class="mapfull-map">${gymMapSvg(S.sheet.spot,S.sheet.vb)}
-      <div class="mapfull-card stack" style="gap:8px">${sp?`<div class="row">${mModel(sp)?modelImg(mModel(sp),"gm-photo"):""}<h3 class="grow">${esc(mName(sp))}</h3><button class="btn small ghost" data-act="map-unpick">${T("Закрыть")}</button></div>
+      <div class="mapfull-tools"><button data-act="map-zoom-in" aria-label="${T("Увеличить")}">+</button><button data-act="map-zoom-out" aria-label="${T("Уменьшить")}">−</button></div>
+      <div class="mapfull-fit"><button class="btn small" data-act="map-vb">${T("Весь зал")}</button>${hasToday?`<button class="btn small" data-act="map-today">${T("Сегодня")}</button>`:""}</div></div>
+    <div class="mapfull-card stack">${sp?`<div class="row">${gear(mArt(sp),"xl")}<div class="grow"><h3>${esc(mName(sp))}</h3><p class="meta">${ids.length?[...new Set(ids.map(id=>GROUPS[EXM[id].g]))].join(", "):""}</p></div><button class="btn small ghost" data-act="map-unpick" style="align-self:flex-start">${T("Закрыть")}</button></div>
         ${ids.length?`<div class="list">${ids.map(id=>{const e=EXM[id], l=lastSetsFor(id), top=l?topSet(l.sets):null;
-        return `<button class="li" data-map-ex="${esc(id)}"><span class="grow"><span class="t">${esc(e.n)}</span><span class="s">${GROUPS[e.g]}${top?` · ${low(relDate(l.date))}: ${fmtW(+top.w)} ${T("кг")} × ${top.r}`:""}</span></span><span class="fig sub" aria-hidden="true">${S.active?T("Добавить"):T("Начать")}</span></button>`}).join("")}</div>`
+        return `<button class="li" data-map-ex="${esc(id)}">${ids.length>1?exGear(id):""}<span class="grow"><span class="t">${esc(e.n)}</span><span class="s">${top?`${relDate(l.date)}: ${fmtW(+top.w)} ${T("кг")} × ${top.r}`:GROUPS[e.g]}</span></span><span class="fig sub" aria-hidden="true">${S.active?T("Добавить"):T("Начать")}</span></button>`}).join("")}</div>`
         :`<p class="sub">${T("У этого тренажёра нет упражнений. Привяжи их в разметке или верни в «Мой зал».")}</p>`}`
-      :`${hasToday?`<div class="key"><span><i style="background:var(--accent)"></i>${S.active?T("Упражнения этой тренировки"):T("Упражнения сегодняшнего дня программы")}</span></div>`:""}
-        <p class="sub" style="font-size:13px">${T("Нажми на тренажёр, чтобы начать упражнение. Двигай карту пальцем, щипок или двойное касание приближают.")}</p>
-        ${missing.length?`<p class="meta num">${T("Ещё без места на карте: {0}.",missing.map(([n,k])=>n+" — "+k+" "+plural(k,"упражнение","упражнения","упражнений")).join(", "))}</p>`:""}`}
-      </div></div>
+      :`<div class="key">${hasToday?`<span><i style="background:var(--accent)"></i>${S.active?T("Упражнения этой тренировки"):T("Упражнения сегодняшнего дня программы")}</span>`:`<span>${T("Нажми на тренажёр, чтобы начать упражнение")}</span>`}</div>
+        <div class="gstrip" id="gm-strip" role="group" aria-label="${T("Тренажёры твоего зала")}">${gmTypes().map(x=>`<button data-act="map-go" data-id="${esc(x.m.id)}" class="${x.hot?"hot":""}">${gear(mArt(x.m))}<span>${esc(mModel(x.m)?modelShort(mModel(x.m)):mName(x.m))}</span></button>`).join("")}</div>`}
+      </div>
   </div></div>`;
 }
 function gymName(){return (S.profile&&S.profile.gym)||T("Мой зал")}
@@ -2549,7 +2563,7 @@ function viewProgSheet(){
     <div class="chips" role="group" aria-label="${T("Дни программы")}">${pr.days.map(d=>`<button data-act="pg-day" data-id="${esc(d.id)}" aria-pressed="${d.id===day.id}">${esc(d.n)}</button>`).join("")}${pr.days.length<MAX_DAYS?`<button data-act="pg-day-add" aria-pressed="false">${T("Добавить день")}</button>`:""}</div>
     <div class="field"><label for="pg-dn">${T("Название дня")}</label><input id="pg-dn" name="day" maxlength="24" value="${esc(day.n)}" autocomplete="off" spellcheck="false"></div>
     ${day.sl.map((s,i)=>{const nm=pgName(s);return `<div class="well stack" style="gap:10px">
-      <div><span class="t" style="font-weight:500;display:block">${esc(nm.n)}</span><span class="meta">${esc(nm.g)}</span></div>
+      <div class="row">${exGear(s.o.find(id=>EXM[id])||s.o[0])}<div class="grow"><span class="t" style="font-weight:500;display:block">${esc(nm.n)}</span><span class="meta">${esc(nm.g)}</span></div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field"><label for="pgs-${i}">${T("Подходов")}</label><input id="pgs-${i}" data-pgs="${i}" inputmode="numeric" maxlength="2" value="${s.s}" autocomplete="off"></div>
         <div class="field"><label for="pgr-${i}">${T("Повторов")}</label><input id="pgr-${i}" data-pgr="${i}" maxlength="8" value="${esc(s.r)}" autocomplete="off"></div></div>
@@ -2570,7 +2584,7 @@ function viewProgPick(day){
     <input class="search" id="pg-q" name="search" type="search" placeholder="${T("Найти тренажёр или упражнение…")}" aria-label="${T("Найти тренажёр или упражнение")}" value="${esc(pk.q||"")}" autocomplete="off" spellcheck="false">
     <div class="chips" role="group" aria-label="${T("Группа мышц")}">${[["all",T("Все")],...Object.entries(GROUPS)].map(([k,n])=>`<button data-act="pg-g" data-id="${k}" aria-pressed="${gsel===k}">${n}</button>`).join("")}</div>
     ${zones.map(z=>`<section class="zone" data-zone><h3 class="meta" style="font-weight:500;padding-top:6px">${ZONES[z]}</h3><div class="list">${items.filter(e=>e.z===z).map(e=>{const hay=(e.n+" "+(e.ru||"")).toLowerCase();
-      return `<button class="li" data-act="pg-pick" data-id="${esc(e.id)}" data-name="${esc(hay)}" ${q&&!hay.includes(q)?"hidden":""}><span class="grow"><span class="t">${esc(e.n)}</span><span class="s">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}</span></span><span class="fig sub" aria-hidden="true">${pk.slot==null?T("Добавить"):T("Выбрать")}</span></button>`}).join("")}</div></section>`).join("")}
+      return `<button class="li" data-act="pg-pick" data-id="${esc(e.id)}" data-name="${esc(hay)}" ${q&&!hay.includes(q)?"hidden":""}>${exGear(e.id)}<span class="grow"><span class="t">${esc(e.n)}</span><span class="s">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}</span></span><span class="fig sub" aria-hidden="true">${pk.slot==null?T("Добавить"):T("Выбрать")}</span></button>`}).join("")}</div></section>`).join("")}
   </div></div>`;
 }
 function viewGymSheet(){
@@ -2586,7 +2600,7 @@ function viewGymSheet(){
       <button class="btn small primary" data-act="add-custom" style="align-self:flex-start">${T("Добавить")}</button>
     </div>
     ${ZONE_ORDER.filter(z=>ALL.some(e=>e.z===z)).map(z=>`<section><h3 class="meta" style="font-weight:500;padding-top:6px">${ZONES[z]}</h3><div class="list">${ALL.filter(e=>e.z===z).map(e=>`<label class="li" style="cursor:pointer">
-      <input type="checkbox" data-toggle-ex="${esc(e.id)}" ${isHidden(e.id)?"":"checked"} style="width:22px;height:22px;accent-color:var(--text);flex:none">
+      <input type="checkbox" data-toggle-ex="${esc(e.id)}" ${isHidden(e.id)?"":"checked"} style="width:22px;height:22px;accent-color:var(--text);flex:none">${exGear(e.id)}
       <span class="grow"><span class="t">${esc(e.n)}</span><span class="s">${e.ru?esc(e.ru)+" · ":""}${GROUPS[e.g]}</span></span>
       ${e.z==="custom"?`<button class="btn small ghost" data-act="rm-custom" data-id="${esc(e.id)}" aria-label="${T("Удалить {0}",esc(e.n))}">${T("Удалить")}</button>`:""}</label>`).join("")}</div></section>`).join("")}
   </div></div>`;
@@ -2678,7 +2692,7 @@ function viewProgress(){
       ${tot?`<p class="meta">${T("Меньше всего подходов: {0}.",low(GROUPS[lowG]))}</p>`:""}
     </div>
     <div class="card"><div class="row between"><h2>${T("Упражнения")}</h2><span class="meta">${T("к началу периода")}</span></div>
-      ${rows.length?`<div class="list">${rows.map(r=>`<div class="li"><span class="grow"><span class="t">${esc(r.e.n)}</span><span class="s num">${T("Расчётный максимум {0} кг",fmtW(r.inP))}</span></span>
+      ${rows.length?`<div class="list">${rows.map(r=>`<div class="li">${exGear(r.e.id)}<span class="grow"><span class="t">${esc(r.e.n)}</span><span class="s num">${T("Расчётный максимум {0} кг",fmtW(r.inP))}</span></span>
         ${r.delta==null?`<span class="pill">${T("новое")}</span>`:`<span class="pill ${r.delta>0?"pos":r.delta<0?"neg":""} num">${(r.delta===0?"0":sign(r.delta,1))+" "+T("кг")}</span>`}</div>`).join("")}</div>`:`<p class="sub">${T("За этот период упражнений нет.")}</p>`}
     </div>
     <div class="card"><div class="row between"><h2>${T("История")}</h2><span class="meta num">${d.ws.length} ${plural(d.ws.length,"тренировка","тренировки","тренировок")}</span></div>${d.ws.length?`<div class="list">${[...d.ws].reverse().slice(0,30).map(w=>histRow(w)).join("")}</div>`:`<p class="sub">${T("Пока пусто. Первая тренировка появится здесь.")}</p>`}</div>
@@ -2848,6 +2862,7 @@ document.addEventListener("click",async ev=>{
     case "open-lib": S.sheet={g:"all",q:""}; render(); break;
     case "open-map": S.sheet={mode:"map",spot:null,vb:gmFocus()}; render(); break;
     case "map-today": S.sheet.vb=gmFocus(); render(); break;
+    case "map-go":{const m=mapMachines().find(x=>x.id===t.dataset.id); if(!m) break; S.sheet.spot=m.id; gmGo(m); render(); break}
     case "map-unpick": S.sheet.spot=null; render(); break;
     case "close-sheet": S.sheet=null; render(); break;
     case "map-edit": S.sheet={mode:"map",edit:true,vb:GM_VB.slice(),sel:null,undo:[]}; render(); break;
@@ -3028,7 +3043,7 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
   derive:(profile,workouts)=>{const keep=[S.profile,S.workouts];S.profile=profile;S.workouts=workouts;rebuildEx();try{return derive()}finally{S.profile=keep[0];S.workouts=keep[1];rebuildEx()}}};
 window.ironLevelBackup={makeBackup,parseBackup};
 window.ironLevelCloud={cloudMerge};
-window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),icons:Object.keys(GM_ICON),add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,machines:GYM_MAP.machines};
+window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,machines:GYM_MAP.machines};
 window.ironLevelInsights={groupRank,recovery,muscleFill,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPrograms={PROGRAMS,nextDay,buildDay,cleanPrograms,progList,rebuildPrograms,MAX_PROGS,MAX_DAYS,MAX_SLOTS,EX_IDS:EX.map(e=>({id:e.id,g:e.g}))};
 
