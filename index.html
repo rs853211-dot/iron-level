@@ -129,7 +129,7 @@ p{margin:0}
 .fig-col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .fig-col .seg{padding:4px 0;gap:0}
 .fig-col .seg button{flex:auto}
-@media(max-width:340px){.fig-col .seg button{font-size:12px}}
+@media(max-width:340px){.fig-col .seg button,.seg.tiers button{font-size:12px}}
 .gym-map{width:100%;height:auto;display:block;border-radius:16px;background:var(--ground)}
 .gm-floor{fill:#262625} .gm-mat{fill:#1e1e1d} .gm-seam{fill:none;stroke:rgba(255,255,255,.028);stroke-width:1} .gm-seam.on{stroke:rgba(255,255,255,.07)}
 .gm-route{fill:#2c3f30} .gm-col{fill:#6f6f6b}
@@ -173,6 +173,8 @@ p{margin:0}
 .field .stepper input{flex:1;min-width:0;padding:0 4px;text-align:center;background:var(--ground)}
 .well .btn:not(.primary):not(.danger),.well .chips button:not([aria-pressed="true"]){background:var(--active)}
 .intro-fig .fig-c{height:260px;width:auto}
+.body-fig .fig-c{height:clamp(220px,calc(86vh - 276px),430px);width:auto;max-width:100%}
+.seg.tiers{padding:4px 0;gap:0} .seg.tiers button{flex:auto}
 .dots{display:flex;justify-content:center;gap:8px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--control)}
 .dots i.on{background:var(--text)}
@@ -479,12 +481,16 @@ const TR={
  "Начать":["Start","Starten"],
  "Дальше":["Next","Weiter"],
  "Это твой персонаж":["This is your character","Das ist dein Charakter"],
- "Он растёт вместе с рабочими весами. Чем сильнее группа мышц, тем она крупнее и рельефнее.":["It grows with your working weights. The stronger a muscle group, the bigger and more defined it gets.","Er wächst mit deinen Arbeitsgewichten. Je stärker eine Muskelgruppe, desto größer und definierter wird sie."],
+ "Вес и рост задают комплекцию, сила — насколько тело тренированное. При том же весе сильный выглядит совсем иначе.":["Weight and height set its build, strength sets how trained it looks. At the same weight a strong person looks entirely different.","Gewicht und Größe bestimmen den Körperbau, die Kraft, wie trainiert er aussieht. Bei gleichem Gewicht sieht ein starker Mensch ganz anders aus."],
  "Жёлтым":["Yellow","Gelb"],
  "группы, которые ты проработал сегодня":["groups you trained today","Gruppen, die du heute trainiert hast"],
- "Телосложение":["Build","Körperbau"],
- "по твоему весу и росту, их можно изменить в профиле":["from your weight and height, which you can change in the profile","nach deinem Gewicht und deiner Größe, änderbar im Profil"],
- "По весу и росту меняется телосложение персонажа.":["Your weight and height change the character's build.","Dein Gewicht und deine Größe bestimmen den Körperbau des Charakters."],
+ "кнопка под персонажем: твоё тело при том же весе на каждом ранге":["button below the character: your body at every rank, at the same weight","Knopf unter dem Charakter: dein Körper auf jedem Rang, bei gleichem Gewicht"],
+ "Вес и рост задают комплекцию персонажа, а ранг силы — насколько тренированным он выглядит.":["Weight and height set the character's build, the strength rank sets how trained it looks.","Gewicht und Größe bestimmen den Körperbau des Charakters, der Kraftrang, wie trainiert er aussieht."],
+ "Тело по рангам":["Body by rank","Körper nach Rang"],
+ "Вес {0} кг, меняется только сила":["Weight {0} kg, only strength changes","Gewicht {0} kg, nur die Kraft ändert sich"],
+ "Твоё тело, ранг: {0}":["Your body, rank: {0}","Dein Körper, Rang: {0}"],
+ "{0}: {1}–{2} очков":["{0}: {1}–{2} points","{0}: {1}–{2} Punkte"],
+ "Ты сейчас здесь.":["You are here now.","Hier stehst du jetzt."],
  "Белым контуром":["White outline","Weißer Umriss"],
  "группа, которая отстаёт сильнее всего":["the group that lags the most","die Gruppe, die am weitesten zurückliegt"],
  "Спереди | Сзади":["Front | Back","Vorne | Hinten"],
@@ -1647,25 +1653,25 @@ const ACH = [
 ];
 ACH.forEach(a=>a.test=c=>{const [h,n]=a.p(c);return h>=n});
 
-/* ---------- character (signature element): each group's size follows its strength, the build follows weight and height ----------
-   Rendered people from body/ (tools/body): four builds from light to heavy per person and side, and for each build four pictures
-   from untrained to strong on one skeleton, so they overlay. The two builds around the user's own are drawn and then one is
-   bent into the other (figMorph). figure() only leaves a canvas with its wishes in data-fig; paintFigs() fills it after every render:
-   each group is taken from the two pictures around its strength, through the soft weights of the map picture (its last
-   row; they add up to 1, so "lighter" gives a whole body). Muscles worked today are tinted, the lagging group is outlined;
-   from behind the seat muscles show through the shorts and belong to the legs. */
-const FIG = {w:400, h:1000, tw:300, th:750, top:3};   // picture, tile of the map picture, highest level
+/* ---------- character (signature element): weight and height say how much body there is, the rank what it is made of ----------
+   Rendered people from body/ (tools/body): four builds from light to heavy per person and side, and for each build four pictures from
+   someone who has never trained to a strong athlete of the same weight. The whole body follows the overall strength (the rank); a single
+   group goes part of the way to its own strength, so a weak spot shows but nobody has a belly that only their abs decide about.
+   figure() leaves a canvas with its wishes in data-fig; paintFigs() fills it after every render. No picture is laid over another:
+   all are bent from one body in the middle, and "…-shift" says where each of its points lies in each of them (tools/body/flow.py). */
+const FIG = {w:400, h:1000, n:4, gw:100, gh:250, tw:300, th:750, step:3};   // picture, levels, grid of the shifts, tile of the map picture, shifts per pixel
 const FIG_ORDER = ["chest","back","legs","shoulders","arms","core"];
+const FIG_OWN = {core:.3}, FIG_OWN_REST = .6;   // how far a group follows its own strength instead of the rank
 /* what the rendered bodies weigh: kg per cubic metre of height, per build and strength level (printed by tools/body/flow.py) */
-const FIG_KG = {m:[[10.28,10.73,11.18,11.63],[12.95,12.97,13.12,13.43],[16.66,16.66,16.66,16.66],[21.46,21.46,21.46,21.46]], f:[[11.31,11.43,11.70,11.98],[14.68,14.68,14.68,14.68],[18.43,18.43,18.43,18.42],[23.11,23.11,23.11,23.11]]};
+const FIG_KG = {m:[[10.35,10.59,10.80,11.07],[13.34,13.44,13.55,13.73],[16.37,16.39,16.53,16.84],[20.78,20.69,20.90,21.47]], f:[[11.42,11.65,11.86,12.10],[14.41,14.38,14.36,14.37],[17.78,17.64,17.56,17.60],[22.09,21.85,21.81,21.98]]};
 const FIG_BODY = {m:[78,178], f:[62,166]};   // weight and height as long as the user has not given them
 /* strength 0..1 -> the level below it and the share of the next one */
 function figMix(v){
-  v=Math.max(0,Math.min(1,+v||0))*FIG.top;
-  const i=Math.min(FIG.top-1,Math.floor(v));
+  v=Math.max(0,Math.min(1,+v||0))*(FIG.n-1);
+  const i=Math.min(FIG.n-2,Math.floor(v));
   return {i, f:v-i};
 }
-/* weight, height and mean strength -> the build that weighs less and the share of the next one. The stronger of two people of the
+/* weight, height and overall strength -> the build that weighs less and the share of the next one. The stronger of two people of the
    same size has the same mass with more muscle in it, so the pictures of each strength have their own weights */
 function figBuild(sex,bw,height,level){
   const d=FIG_BODY[sex], m=figMix(level), kg=x=>x[m.i]*(1-m.f)+x[m.i+1]*m.f, t=FIG_KG[sex].map(kg);
@@ -1674,13 +1680,27 @@ function figBuild(sex,bw,height,level){
   const f=Math.round(Math.max(0,Math.min(1,(own-t[i])/(t[i+1]-t[i])))*20)/20;
   return f===1&&i<t.length-2?{i:i+1,f:0}:{i,f};
 }
-function figure(sex,g,opt){
-  opt=opt||{}; const w=opt.worked||new Set(), back=opt.view==="back"; sex=sex==="f"?"f":"m";
-  const lv=FIG_ORDER.map(x=>Math.round(Math.max(0,Math.min(1,g[x]||0))*50)/50);
-  const k={s:sex, v:back?"back":"front", g:lv, b:figBuild(sex,opt.bw,opt.height,lv.reduce((a,b)=>a+b,0)/lv.length),
-    w:FIG_ORDER.filter(x=>w.has(x)), l:opt.lag&&!w.has(opt.lag)?opt.lag:""};
-  return `<canvas class="fig-c" width="${FIG.w}" height="${FIG.h}" role="img" aria-label="${esc((opt.label||T("Персонаж"))+(back?T(", вид сзади"):""))}" data-fig="${esc(JSON.stringify(k))}"></canvas>`;
+/* what the body shows: the rank for all of it, and each group on its way from there to its own strength */
+function figLevels(g){
+  const c=v=>Math.max(0,Math.min(1,+v||0)), all=overall(Object.fromEntries(FIG_ORDER.map(k=>[k,c(g[k])]))), r=v=>Math.round(v*50)/50;
+  return {m:r(all), g:FIG_ORDER.map(k=>r(all+(c(g[k])-all)*(FIG_OWN[k]||FIG_OWN_REST)))};
 }
+function figWish(sex,g,opt){
+  const w=opt.worked||new Set(), lv=figLevels(g); sex=sex==="f"?"f":"m";
+  return {s:sex, v:opt.view==="back"?"back":"front", ...lv, b:figBuild(sex,opt.bw,opt.height,lv.m), w:FIG_ORDER.filter(x=>w.has(x)), l:opt.lag&&!w.has(opt.lag)?opt.lag:""};
+}
+function figure(sex,g,opt){
+  opt=opt||{}; const k=figWish(sex,g,opt);
+  return `<canvas class="fig-c" width="${FIG.w}" height="${FIG.h}" role="img" aria-label="${esc((opt.label||T("Персонаж"))+(k.v==="back"?T(", вид сзади"):""))}" data-fig="${esc(JSON.stringify(k))}"></canvas>`;
+}
+/* the pictures a person is bent from: one or two builds, and every level its groups lie between; i, share: level and share of the build */
+function figParts(k){
+  const lv=[...k.g,k.m].map(v=>v*(FIG.n-1)), lo=Math.floor(Math.min(...lv)), hi=Math.ceil(Math.max(...lv)), out=[];
+  for(const [b,share] of k.b.f?[[k.b.i,1-k.b.f],[k.b.i+1,k.b.f]]:[[k.b.i,1]]) for(let i=lo;i<=hi;i++) out.push({n:b+""+i,i,share});
+  return out;
+}
+/* has them loaded before they are asked for */
+const figWarm = (k,view) => ["map","shift",...figParts(k).map(q=>q.n)].forEach(n=>figPic(k.s+"-"+(view||k.v)+"-"+n));
 const figPics = {}, figDone = new Map();
 function figPic(n){
   let p=figPics[n];
@@ -1692,93 +1712,92 @@ function figPic(n){
   }
   return p.ok?p:null;
 }
-function figCanvas(){const c=document.createElement("canvas"); c.width=FIG.w; c.height=FIG.h; return c}
+function figCanvas(w,h){const c=document.createElement("canvas"); c.width=w||FIG.w; c.height=h||FIG.h; return c}
+/* the pixels of a part of a picture */
+function figPixels(p,x,y,w,h){const t=figCanvas(w,h).getContext("2d",{willReadFrequently:true}); t.drawImage(p,x,y,w,h,0,0,w,h); return t.getImageData(0,0,w,h).data}
+function figHue(n){const t=figCanvas(1,1).getContext("2d"); t.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); t.fillRect(0,0,1,1); return t.getImageData(0,0,1,1).data}
 /* one finished person, or null while its pictures are still on their way */
 function figDraw(k){
-  const {i,f}=k.b;
-  if(!f||f===1) return figOne(k,i+f);
-  const a=figOne(k,i), b=figOne(k,i+1), flow=figPic(k.s+"-"+k.v+"-flow");
-  figPic(k.s+"-"+(k.v==="back"?"front":"back")+"-flow");
-  return a&&b&&flow?figMorph(a,b,flow,i,f,k.g.reduce((a,b)=>a+b,0)/k.g.length):null;
+  let ok=true; const get=n=>{const p=figPic(k.s+"-"+k.v+"-"+n); if(!p) ok=false; return p};
+  const pics=figParts(k).map(q=>({...q,p:get(q.n)})), map=get("map"), shift=get("shift");
+  if(!ok) return null;
+  figWarm(k,k.v==="back"?"front":"back");          // the other side is one tap away
+  try{return figBend(k,pics,map,shift)}
+  catch(e){                                        // pixels not readable (opened as a file): the nearest picture as it is
+    const c=figCanvas(), near=q=>Math.abs(q.i-k.m*(FIG.n-1))+1-q.share;
+    c.getContext("2d").drawImage(pics.reduce((a,b)=>near(b)<near(a)?b:a).p,0,0); return c;
+  }
 }
-/* bends build i towards the next one by the share f: every point of the result is looked up in both pictures along the way the body
-   takes from one to the other (tools/body/flow.py), so the outline stays sharp */
-function figMorph(a,b,flow,step,f,level){
-  const {w,h}=FIG, fw=w/4, fh=h/4, out=figCanvas(), o=out.getContext("2d");
-  let A,B,F;
-  try{
-    A=a.getContext("2d").getImageData(0,0,w,h).data; B=b.getContext("2d").getImageData(0,0,w,h).data;
-    const c=document.createElement("canvas"); c.width=fw; c.height=fh; const x=c.getContext("2d");
-    x.drawImage(flow,step*fw,0,fw,fh,0,0,fw,fh); x.globalAlpha=level; x.drawImage(flow,step*fw,fh,fw,fh,0,0,fw,fh);   // upper row untrained, lower one strong
-    F=x.getImageData(0,0,fw,fh).data;
-  }catch(e){return f<.5?a:b}                       // pixels not readable (opened as a file): the nearer build
-  const img=o.createImageData(w,h), R=img.data;
-  let r0=0, g0=0, b0=0, a0=0;
-  const add=(S,x,y,k)=>{                            // one point between four pixels, colours weighted by their opacity
-    const X=Math.floor(x), Y=Math.floor(y); if(X<0||Y<0||X>=w-1||Y>=h-1) return;
-    const u=x-X, v=y-Y; let n=(Y*w+X)*4, q=S[n+3]*k*(1-u)*(1-v);
-    if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-    n+=4; q=S[n+3]*k*u*(1-v); if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-    n+=w*4; q=S[n+3]*k*u*v; if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-    n-=4; q=S[n+3]*k*(1-u)*v; if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-  };
-  for(let y=0;y<h;y++){
-    const gy=Math.max(0,Math.min(fh-1.001,(y+.5)/4-.5)), y0=Math.floor(gy), v=gy-y0;
-    for(let x=0;x<w;x++){
-      const gx=Math.max(0,Math.min(fw-1.001,(x+.5)/4-.5)), x0=Math.floor(gx), u=gx-x0, n=(y0*fw+x0)*4, m=n+fw*4;
-      const dx=((F[n]*(1-u)+F[n+4]*u)*(1-v)+(F[m]*(1-u)+F[m+4]*u)*v-128)/4, dy=((F[n+1]*(1-u)+F[n+5]*u)*(1-v)+(F[m+1]*(1-u)+F[m+5]*u)*v-128)/4;
-      r0=g0=b0=a0=0;
-      add(A,x-f*dx,y-f*dy,1-f); add(B,x+(1-f)*dx,y+(1-f)*dy,f);
-      if(a0){const r=(y*w+x)*4; R[r]=r0/a0; R[r+1]=g0/a0; R[r+2]=b0/a0; R[r+3]=a0}
+/* bends the pictures into one person. The body in the middle is covered with a grid; every grid point knows its place in each picture
+   and, from the soft weights of the muscle groups there, how much each picture has to say. The same mix of the places is where the
+   point lies in the result, so outlines stay sharp and each group can have its own strength. Muscles worked today are tinted, the
+   lagging group is outlined; from behind the seat shows through the shorts and belongs to the legs. */
+function figBend(k,pics,map,shift){
+  const {w,h,gw,gh,tw,th}=FIG, lv=[...k.g,k.m].map(v=>v*(FIG.n-1)), N=gw*gh, P=pics.length, out=figCanvas(), o=out.getContext("2d"), img=o.createImageData(w,h), R=img.data;
+  const soft=figPixels(map,0,2*th,8*gw,gh), W=new Float32Array(N*P), X=new Float32Array(N*P), Y=new Float32Array(N*P), GX=new Float32Array(N), GY=new Float32Array(N), on=new Uint8Array(N);
+  const level=new Float32Array(N), cloth=new Float32Array(N);
+  for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
+    const q=y*gw+x; let a=0, s=0;
+    for(let j=0;j<7;j++){const v=soft[(y*8*gw+j*gw+x)*4+3]; a+=v*lv[j]; s+=v}
+    level[q]=s?a/s:lv[6]; cloth[q]=soft[(y*8*gw+7*gw+x)*4+3]/255;
+  }
+  const S=pics.map((pic,n)=>{
+    const {p,i,share}=pic, F=figPixels(shift,+pic.n[0]*gw,i*gh,gw,gh);
+    for(let q=0;q<N;q++){
+      const c=Math.max(0,1-Math.abs(level[q]-i))*share, x=4*(q%gw)+1.5+(F[q*4]-128)/FIG.step, y=4*Math.floor(q/gw)+1.5+(F[q*4+1]-128)/FIG.step;
+      W[q*P+n]=c; X[q*P+n]=x; Y[q*P+n]=y; GX[q]+=c*x; GY[q]+=c*y; if(F[q*4+2]>128) on[q]=1;
     }
+    return figPixels(p,0,0,w,h);
+  });
+  const mask=(g,row)=>figPixels(map,FIG_ORDER.indexOf(g)*tw,row*th,tw,th), worked=k.w.map(g=>mask(g,0)), ring=k.l?mask(k.l,1):null;
+  const tint=worked.length?figHue("--accent"):null, line=ring?figHue("--text"):null;
+  const peek=(M,x,y)=>{                             // opacity of the map between four of its pixels
+    x=Math.max(0,Math.min(tw-1.001,x*.75-.125)); y=Math.max(0,Math.min(th-1.001,y*.75-.125));
+    const i=Math.floor(x), j=Math.floor(y), u=x-i, v=y-j, n=(j*tw+i)*4+3;
+    return ((M[n]*(1-u)+M[n+4]*u)*(1-v)+(M[n+tw*4]*(1-u)+M[n+tw*4+4]*u)*v)/255;
+  };
+  const from=new Int32Array(w*h).fill(-1);          // which cell a pixel came from
+  const tri=(a,b,c,cell)=>{
+    const ax=GX[a], ay=GY[a], bx=GX[b]-ax, by=GY[b]-ay, cx=GX[c]-ax, cy=GY[c]-ay, det=bx*cy-cx*by; if(det<1e-6) return;   // turned over: a gap that has closed
+    const x0=Math.max(0,Math.ceil(ax+Math.min(0,bx,cx))), x1=Math.min(w-1,Math.floor(ax+Math.max(0,bx,cx)));
+    const y0=Math.max(0,Math.ceil(ay+Math.min(0,by,cy))), y1=Math.min(h-1,Math.floor(ay+Math.max(0,by,cy)));
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+      const v=((x-ax)*cy-cx*(y-ay))/det, u=(bx*(y-ay)-(x-ax)*by)/det, t=1-u-v; if(v<-1e-4||u<-1e-4||t<-1e-4) continue;
+      let r=0, g=0, l=0, o=0;
+      for(let n=0;n<P;n++){
+        const c0=W[a*P+n]*t+W[b*P+n]*v+W[c*P+n]*u; if(c0<.004) continue;
+        const sx=X[a*P+n]*t+X[b*P+n]*v+X[c*P+n]*u, sy=Y[a*P+n]*t+Y[b*P+n]*v+Y[c*P+n]*u, i=Math.floor(sx), j=Math.floor(sy);
+        if(i<0||j<0||i>=w-1||j>=h-1) continue;
+        const D=S[n], e=sx-i, f=sy-j; let m=(j*w+i)*4, z=D[m+3]*c0*(1-e)*(1-f);          // colours weighted by their opacity
+        if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+        m+=4; z=D[m+3]*c0*e*(1-f); if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+        m+=w*4; z=D[m+3]*c0*e*f; if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+        m-=4; z=D[m+3]*c0*(1-e)*f; if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+      }
+      const at=y*w+x, q=at*4; if(o<1){if(!ring) continue; r=g=l=o=0} else {r/=o; g/=o; l/=o}
+      if(worked.length||ring){
+        const mx=4*((a%gw)*t+(b%gw)*v+(c%gw)*u)+1.5, my=4*(Math.floor(a/gw)*t+Math.floor(b/gw)*v+Math.floor(c/gw)*u)+1.5;
+        let m=0; for(const M of worked) m=Math.max(m,peek(M,mx,my));
+        if(m&&o){          // the lit skin squared for contrast, brightened, then multiplied with the accent, so the muscle keeps its form; dark cloth is only brightened
+          const d=cloth[a]*t+cloth[b]*v+cloth[c]*u, lit=(x,h)=>x*(1-m)+m*h*(.24+.76*Math.min(1,(1-d)*Math.min(1,2.65*x*x/65025)+d*1.7*x/255));
+          r=lit(r,tint[0]); g=lit(g,tint[1]); l=lit(l,tint[2]);
+        }
+        const e=ring?peek(ring,mx,my):0;
+        if(e){const n=e*255+o*(1-e); r=(line[0]*e*255+r*o*(1-e))/n; g=(line[1]*e*255+g*o*(1-e))/n; l=(line[2]*e*255+l*o*(1-e))/n; o=n}
+      }
+      const was=from[at], under=R[q+3]*(1-o/255);                                         // an arm over the hip, a thigh over the other
+      if(was>=0&&under>0&&(Math.abs(was%gw-cell%gw)>1||Math.abs(was-cell)>gw+1)){
+        const n=o+under; r=(r*o+R[q]*under)/n; g=(g*o+R[q+1]*under)/n; l=(l*o+R[q+2]*under)/n; o=n;
+      }
+      from[at]=cell; R[q]=r; R[q+1]=g; R[q+2]=l; R[q+3]=o;
+    }
+  };
+  for(let y=0;y<gh-1;y++) for(let i=0;i<gw-1;i++){
+    const x=i%2?gw/2+(i-1)/2:gw/2-1-i/2, q=y*gw+x;                                       // from the middle outwards: the arms lie over the hips
+    if(x<0||x>=gw-1||!(on[q]||on[q+1]||on[q+gw]||on[q+gw+1])) continue;
+    tri(q,q+1,q+gw,q); tri(q+1,q+gw+1,q+gw,q);
   }
   o.putImageData(img,0,0); return out;
-}
-/* the person in one build */
-function figOne(k,build){
-  const base=k.s+"-"+k.v+"-"+build+"-", mean=k.g.reduce((a,b)=>a+b,0)/k.g.length;
-  const mixes=[...k.g,mean].map(figMix), need=new Set(mixes.flatMap(m=>m.f>0?[m.i,m.i+1]:[m.i]));
-  const lv={}; let ok=true;
-  for(const i of need) if(!(lv[i]=figPic(base+i))) ok=false;
-  const map=figPic(base+"map"); if(!ok||!map) return null;
-  const {w,h,tw,th}=FIG, out=figCanvas(), o=out.getContext("2d"), tmp=figCanvas(), t=tmp.getContext("2d");
-  const wipe=()=>{t.globalCompositeOperation="source-over"; t.globalAlpha=1; t.clearRect(0,0,w,h)};
-  o.globalCompositeOperation="lighter";
-  mixes.forEach((m,n)=>{
-    wipe();
-    t.globalAlpha=1-m.f; t.drawImage(lv[m.i],0,0,w,h);
-    if(m.f>0){t.globalCompositeOperation="lighter"; t.globalAlpha=m.f; t.drawImage(lv[m.i+1],0,0,w,h)}
-    t.globalAlpha=1; t.globalCompositeOperation="destination-in"; t.drawImage(map,n*tw/3,2*th,tw/3,th/3,0,0,w,h);
-    o.drawImage(tmp,0,0);
-  });
-  const css=getComputedStyle(document.documentElement), hue=n=>css.getPropertyValue(n).trim();
-  /* worked today: the lit skin squared for contrast, brightened, then multiplied with the accent, so the muscle keeps its form;
-     dark cloth over a muscle is only brightened */
-  if(k.w.length){
-    const lit=figCanvas(), l=lit.getContext("2d");
-    wipe(); t.drawImage(out,0,0); t.globalCompositeOperation="multiply"; t.drawImage(out,0,0);
-    l.globalCompositeOperation="lighter"; l.drawImage(tmp,0,0); l.drawImage(tmp,0,0); l.globalAlpha=.65; l.drawImage(tmp,0,0);
-    wipe(); t.drawImage(out,0,0); t.globalCompositeOperation="destination-in"; t.drawImage(map,7*tw/3,2*th,tw/3,th/3,0,0,w,h);
-    l.globalAlpha=1; l.globalCompositeOperation="source-over"; l.drawImage(tmp,0,0);
-    l.globalCompositeOperation="lighter"; l.globalAlpha=.7; l.drawImage(tmp,0,0);
-    l.globalAlpha=1; l.globalCompositeOperation="multiply"; l.fillStyle=hue("--accent"); l.fillRect(0,0,w,h);
-    l.globalCompositeOperation="source-over"; l.globalAlpha=.24; l.fillRect(0,0,w,h);
-    o.globalCompositeOperation="source-atop";
-    for(const g of k.w){
-      wipe(); t.drawImage(lit,0,0);
-      t.globalCompositeOperation="destination-in";
-      t.drawImage(map,FIG_ORDER.indexOf(g)*tw,0,tw,th,0,0,w,h); o.drawImage(tmp,0,0);
-    }
-  }
-  if(k.l){
-    wipe(); t.drawImage(map,FIG_ORDER.indexOf(k.l)*tw,th,tw,th-3,0,0,w,h*(th-3)/th);   // the row below must not bleed in
-    t.globalCompositeOperation="source-in"; t.fillStyle=hue("--text"); t.fillRect(0,0,w,h);
-    o.globalCompositeOperation="source-over"; o.drawImage(tmp,0,0);
-  }
-  /* the other side is one tap away: have its pictures ready */
-  const other=k.s+"-"+(k.v==="back"?"front":"back")+"-"+build+"-";
-  for(const i of [...need,"map"]) figPic(other+i);
-  return out;
 }
 function paintFigs(){
   document.querySelectorAll("canvas[data-fig]").forEach(c=>{
@@ -1786,7 +1805,7 @@ function paintFigs(){
     const key=c.dataset.fig; let pic=figDone.get(key);
     if(!pic){
       pic=figDraw(JSON.parse(key)); if(!pic) return;
-      if(figDone.size>8) figDone.delete(figDone.keys().next().value);
+      if(figDone.size>11) figDone.delete(figDone.keys().next().value);
       figDone.set(key,pic);
     }
     c.getContext("2d").drawImage(pic,0,0); c.dataset.done="1";
@@ -1828,8 +1847,8 @@ function toast(msg){const el=document.createElement("div");el.className="toast";
 /* ---------- views ---------- */
 /* first-use walkthrough: one screen per part of the app; reopened from Профиль → Как считается */
 const INTRO = [
- {t:"Это твой персонаж",p:"Он растёт вместе с рабочими весами. Чем сильнее группа мышц, тем она крупнее и рельефнее.",fig:true,
-  rows:[["Жёлтым","группы, которые ты проработал сегодня"],["Белым контуром","группа, которая отстаёт сильнее всего"],["Телосложение","по твоему весу и росту, их можно изменить в профиле"],["Спереди | Сзади","переключатель под персонажем"]]},
+ {t:"Это твой персонаж",p:"Вес и рост задают комплекцию, сила — насколько тело тренированное. При том же весе сильный выглядит совсем иначе.",fig:true,
+  rows:[["Жёлтым","группы, которые ты проработал сегодня"],["Белым контуром","группа, которая отстаёт сильнее всего"],["Тело по рангам","кнопка под персонажем: твоё тело при том же весе на каждом ранге"],["Спереди | Сзади","переключатель под персонажем"]]},
  {t:"Тренировка",p:"На вкладке «Тренировка» начни запись, добавь упражнения и вводи вес и повторы по подходам.",
   rows:[["Вес подставляется сам","из прошлого раза, а когда пора, приложение прибавит"],["Галочка","подход сделан: серые повторы запишутся, другое число можно ввести"],["PR","номер подхода меняется на PR, если это новый рекорд"],["Черновик","запись сохраняется, даже если закрыть приложение"]]},
  {t:"Программы",p:"В профиле выбери программу. Тогда на вкладке «Тренировка» появится день с готовыми упражнениями, подходами и повторами.",
@@ -1865,7 +1884,7 @@ function viewOnboard(){
     <p class="sub">${T("Он растёт вместе с твоими рабочими весами. Вес тела нужен, чтобы считать силу честно: 100 кг в жиме для человека весом 60 кг и для 100 кг значат разное.")}</p></div>
     <div class="grid2" role="group" aria-label="${T("Персонаж")}">
       ${["m","f"].map(s=>`<button class="card" data-onb-sex="${s}" aria-pressed="${p.sex===s}" style="padding:10px;align-items:center;gap:6px;${p.sex===s?"background:var(--raised)":""}">
-        ${figure(s,{chest:.3,back:.3,legs:.3,shoulders:.3,arms:.3,core:.3},{bw:String(p.bw||"").replace(",","."),height:p.height,label:s==="m"?T("Мужской персонаж"):T("Женский персонаж")})}<span style="font-weight:500;color:${p.sex===s?"var(--text)":"var(--faint)"}">${s==="m"?T("Мужской"):T("Женский")}</span></button>`).join("")}
+        ${figure(s,{},{bw:String(p.bw||"").replace(",","."),height:p.height,label:s==="m"?T("Мужской персонаж"):T("Женский персонаж")})}<span style="font-weight:500;color:${p.sex===s?"var(--text)":"var(--faint)"}">${s==="m"?T("Мужской"):T("Женский")}</span></button>`).join("")}
     </div>
     <div class="field"><label for="o-name">${T("Имя персонажа")}</label><input id="o-name" name="nickname" maxlength="24" value="${esc(p.name||"")}" placeholder="${T("Например, Артём…")}" autocomplete="nickname" spellcheck="false"></div>
     <div class="grid3">
@@ -2015,6 +2034,7 @@ function viewHome(){
         </div>
       </div>
       <div class="key"><span><i style="background:var(--accent)"></i>${T("Проработано сегодня")}</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--text)"></i>${T("Отстаёт: {0}",low(GROUPS[d.lag]))}</span></div>
+      <button class="btn block" data-act="open-body">${T("Тело по рангам")}</button>
     </div>
     ${viewRanks(d,rec)}
     <div class="kpis">
@@ -2049,6 +2069,19 @@ function viewLead(d){
           <div class="track thin" role="progressbar" aria-label="${T("Опыт до следующего уровня")}" aria-valuenow="${d.into}" aria-valuemin="0" aria-valuemax="${d.need}"><i style="width:${Math.round(100*d.into/d.need)}%"></i></div>
         </div>
       </div>`;
+}
+/* the own body at every rank: weight and height stay, only the strength changes */
+const tierEnd = i => i+1<TIERS.length?TIERS[i+1][1]-1:100;
+const tierBody = i => Object.fromEntries(GROUP_KEYS.map(k=>[k,(TIERS[i][1]+tierEnd(i))/200]));      // the middle of the rank
+function viewBodySheet(){
+  const p=S.profile, i=S.sheet.t, now=Object.keys(D.top).length?groupRank(D.score).i:-1;
+  return `<div class="sheet-bg" data-act="close-sheet"><div class="sheet stack" role="dialog" aria-modal="true" aria-labelledby="sheet-h" data-stop>
+    <div class="row between"><div><h2 id="sheet-h">${T("Тело по рангам")}</h2><p class="meta num">${T("Вес {0} кг, меняется только сила",fmtW(+p.bw))}</p></div><button class="btn small" data-act="close-sheet">${T("Готово")}</button></div>
+    <div class="body-fig">${figure(p.sex,tierBody(i),{view:S.figView,bw:p.bw,height:p.height,label:T("Твоё тело, ранг: {0}",T(TIERS[i][0]))})}</div>
+    <p class="sub num" style="text-align:center" aria-live="polite">${T("{0}: {1}–{2} очков",T(TIERS[i][0]),TIERS[i][1],tierEnd(i))}${i===now?". "+T("Ты сейчас здесь."):""}</p>
+    <div class="seg tiers" role="group" aria-label="${T("Ранг силы")}">${TIERS.map(([n],j)=>`<button data-tier="${j}" aria-pressed="${i===j}">${T(n)}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="${T("Сторона персонажа")}">${[["front",T("Спереди")],["back",T("Сзади")]].map(([k,n])=>`<button data-figview="${k}" aria-pressed="${S.figView===k}">${n}</button>`).join("")}</div>
+  </div></div>`;
 }
 /* rank per muscle group from its strength, with how far the next rank is and whether it is resting */
 function viewRanks(d,rec){
@@ -2255,6 +2288,7 @@ function viewSheet(){
   if(S.sheet.mode==="gym") return viewGymSheet();
   if(S.sheet.mode==="map") return viewMapSheet();
   if(S.sheet.mode==="prog") return viewProgSheet();
+  if(S.sheet.mode==="body") return viewBodySheet();
   const q=(S.sheet.q||"").toLowerCase(), gsel=S.sheet.g||"all";
   const items=ALL.filter(e=>!isHidden(e.id)&&(gsel==="all"||e.g===gsel));
   const zones=ZONE_ORDER.filter(z=>items.some(e=>e.z===z));
@@ -2999,7 +3033,7 @@ function viewProfile(){
         <div class="field"><label for="p-h">${T("Рост, см")}</label><input id="p-h" name="height" inputmode="numeric" value="${esc(p.height||"")}" autocomplete="off"></div>
         <div class="field"><label for="p-age">${T("Возраст")}</label><input id="p-age" name="age" inputmode="numeric" value="${esc(p.age||"")}" autocomplete="off"></div>
       </div>
-      <p class="meta">${T("По весу и росту меняется телосложение персонажа.")}</p>
+      <p class="meta">${T("Вес и рост задают комплекцию персонажа, а ранг силы — насколько тренированным он выглядит.")}</p>
       <div class="field"><label for="p-gym">${T("Зал")}</label><input id="p-gym" name="gym" maxlength="40" value="${esc(S.profile.gym||"")}" placeholder="${esc(T("Мой зал"))}" autocomplete="off" spellcheck="false"></div>
       <div class="seg" role="group" aria-label="${T("Фигура персонажа")}">${[["m",T("Мужской")],["f",T("Женский")]].map(([k,n])=>`<button data-psex="${k}" aria-pressed="${p.sex===k}">${n}</button>`).join("")}</div>
       <button class="btn primary" data-act="p-save" style="align-self:flex-end">${T("Сохранить")}</button>
@@ -3086,7 +3120,7 @@ ${recent}
 
 /* ---------- events ---------- */
 document.addEventListener("click",async ev=>{
-  const t=ev.target.closest("[data-act],[data-tab],[data-add-ex],[data-libg],[data-cg],[data-period],[data-onb-sex],[data-psex],[data-prog],[data-pday],[data-figview],[data-spot],[data-map-ex],[data-lang]");
+  const t=ev.target.closest("[data-act],[data-tab],[data-add-ex],[data-libg],[data-cg],[data-period],[data-onb-sex],[data-psex],[data-prog],[data-pday],[data-figview],[data-tier],[data-spot],[data-map-ex],[data-lang]");
   if(!t) return;
   if(t.dataset.act==="close-sheet" && t.classList.contains("sheet-bg") && ev.target.closest("[data-stop]")) return;
   if(t.dataset.tab){S.tab=t.dataset.tab;S.summary=null;S.confirm=null;S.sheet=null;render();window.scrollTo(0,0);return}
@@ -3094,6 +3128,7 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.onbSex){S.onb=Object.assign(readOnb(),{sex:t.dataset.onbSex});render();return}
   if(t.dataset.prog!==undefined){const id=t.dataset.prog||null;S.profile.program=id;S.pday=null;store.saveProfile(S.profile);render();toast(id?T("Программа: {0}",PRM[id].n):T("Без программы"));return}
   if(t.dataset.figview){S.figView=t.dataset.figview;render();return}
+  if(t.dataset.tier){S.sheet.t=+t.dataset.tier;render();return}
   if(t.dataset.pday){S.pday=t.dataset.pday;render();return}
   if(t.dataset.psex){Object.assign(S.profile,readProfileInputs(),{sex:t.dataset.psex});store.saveProfile(S.profile);render();return}
   if(t.dataset.period){S.period=t.dataset.period;render();return}
@@ -3215,6 +3250,8 @@ document.addEventListener("click",async ev=>{
     case "cal-sel":{const c=S.cal; if(!c) break; c.sel=t.dataset.id; const d=parseD(c.sel); c.y=d.getFullYear(); c.m=d.getMonth(); render(); break}
     case "cal-wd":{const n=+t.dataset.id; if(!(n>=1&&n<=7)) break; const cur=new Set(schedOf(S.profile)); cur.has(n)?cur.delete(n):cur.add(n);
       S.profile.schedule=[...cur].sort((x,y)=>x-y); await store.saveProfile(S.profile); render(); break}
+    case "open-body": S.sheet={mode:"body",t:groupRank(D.score).i}; render();
+      TIERS.forEach((_,i)=>figWarm(figWish(S.profile.sex,tierBody(i),{view:S.figView,bw:S.profile.bw,height:S.profile.height}))); break;
     case "open-gym": S.sheet={mode:"gym",cg:"chest"}; render(); break;
     case "pg-edit": if(PRM[S.profile.program]){S.sheet={mode:"prog",pid:S.profile.program,day:null,pick:null,confirm:null};render()} break;
     case "pg-new": case "pg-copy":{
@@ -3335,7 +3372,7 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
 window.ironLevelBackup={makeBackup,parseBackup};
 window.ironLevelCloud={cloudMerge};
 window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,machines:GYM_MAP.machines};
-window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
+window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figLevels,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPlan={repRange,rangeFor,nextPlan,rowsAt,repsAt,stepFor,planSets,planText};
 window.ironLevelPrograms={PROGRAMS,nextDay,buildDay,cleanPrograms,progList,rebuildPrograms,MAX_PROGS,MAX_DAYS,MAX_SLOTS,EX_IDS:EX.map(e=>({id:e.id,g:e.g}))};
 

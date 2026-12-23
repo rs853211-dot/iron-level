@@ -1,5 +1,5 @@
-"""build.py RENDERDIR: pictures of render.py -> body/<sex>-<view>-<build>-<0..3>.webp and body/<sex>-<view>-<build>-map.webp
-The map is one picture whose alpha holds 20 tiles, used by figDraw() in index.html:
+"""build.py RENDERDIR: pictures of render.py -> body/<sex>-<view>-<build><level>.webp and body/<sex>-<view>-map.webp
+The map belongs to the body in the middle (body.MID). It is one picture whose alpha holds 20 tiles, used by figBend() in index.html:
 row 1, 2: per group the muscles, then their outline (TW × TH each); row 3: seven soft weights that add up to 1 and say
 which group's level a pixel is taken from (the last one: head, hands, feet), then the clothes, a third of the size."""
 import os, sys
@@ -12,21 +12,24 @@ from scipy.spatial import ConvexHull
 SRC = sys.argv[1]
 DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../body")
 os.makedirs(DST, exist_ok=True)
-LEVELS = ["0", "0.333", "0.667", "1"]
 TW, TH = 300, 750
 SHORTS = {"m": (.785, .955), "f": (.70, .87)}
 H = {"m": 1.86, "f": 1.70}
 
 
-def pack(sex, view, build):
-    k = f"{sex}-{view}-{build}"
-    if not os.path.exists(f"{SRC}/{k}-mask2.png") or not all(os.path.exists(f"{SRC}/{k}-{l}.png") for l in LEVELS):
-        return print(k, "not rendered yet")
-    for i, l in enumerate(LEVELS):
-        im = Image.open(f"{SRC}/{k}-{l}.png")
-        a = np.asarray(im).astype(float)
-        a[..., 3][a[..., 3] < 6] = 0
-        Image.fromarray(a.round().astype(np.uint8)).save(f"{DST}/{k}-{i}.webp", quality=82, alpha_quality=80, method=6)
+def picture(name):
+    """render <sex>-<view>-<build>-<level>.png -> webp"""
+    if not os.path.exists(f"{SRC}/{name}.png"):
+        return print(name, "not rendered yet")
+    a = np.asarray(Image.open(f"{SRC}/{name}.png")).astype(float)
+    a[..., 3][a[..., 3] < 6] = 0
+    Image.fromarray(a.round().astype(np.uint8)).save(f"{DST}/{name[:-2]}{name[-1]}.webp", quality=82, alpha_quality=80, method=6)
+
+
+def pack(sex, view):
+    k = f"{sex}-{view}"
+    if not os.path.exists(f"{SRC}/{k}-mask2.png"):
+        return print(k, "mask not rendered yet")
     m = [np.asarray(Image.open(f"{SRC}/{k}-mask{p}.png")).astype(float) / 255 for p in range(3)]
     body = m[0][..., 3]
     g = [m[p][..., c] for p in range(2) for c in range(3)]
@@ -35,7 +38,7 @@ def pack(sex, view, build):
     # nearest group for every pixel, then softened
     seeds = np.stack([x > .5 for x in g] + [rest > .5])
     lo, hi = (round(h - (z + .02) / H[sex] * h) for z in SHORTS[sex][::-1])
-    seeds[2, lo:hi] |= (body[lo:hi] > .5) & ~seeds.any(0)[lo:hi] & (np.abs(np.arange(w) - w / 2) < (.19 + .012 * build) / H[sex] * h)
+    seeds[2, lo:hi] |= (body[lo:hi] > .5) & ~seeds.any(0)[lo:hi] & (np.abs(np.arange(w) - w / 2) < .20 / H[sex] * h)
     lab = np.where(seeds.any(0), seeds.argmax(0), -1)
     idx = nd.distance_transform_edt(lab < 0, return_distances=False, return_indices=True)
     lab = lab[tuple(idx)]
@@ -70,10 +73,7 @@ def pack(sex, view, build):
 
 if __name__ == "__main__":
     with Pool() as p:
-        p.starmap(pack, [(s, v, b) for s in "mf" for v in ("front", "back") for b in range(4)])
-    total = 0
-    for f in sorted(os.listdir(DST)):
-        n = os.path.getsize(f"{DST}/{f}")
-        total += n
-        print(f, n // 1024, "KB")
-    print(total // 1024, "KB")
+        p.map(picture, [f"{s}-{v}-{b}-{i}" for s in "mf" for v in ("front", "back") for b in range(4) for i in range(4)])
+        p.starmap(pack, [(s, v) for s in "mf" for v in ("front", "back")])
+    size = {f: os.path.getsize(f"{DST}/{f}") for f in sorted(os.listdir(DST))}
+    print({k: sum(n for f, n in size.items() if f.endswith(k + ".webp")) // 1024 for k in ("map", "shift", "")}, "KB")

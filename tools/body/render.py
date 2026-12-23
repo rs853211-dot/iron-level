@@ -1,9 +1,10 @@
-"""render.py OUTDIR sex view build what…   build: 0..3 light to heavy; what: a level 0..1, or "mask"
+"""render.py OUTDIR sex view what…   what: build:level (0..3 light to heavy, 0..3 untrained to strong), or "mask"
 Cycles pictures of the person, transparent, plus the muscle masks (one colour channel per group)."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
+import scipy.sparse as sp
 from mathutils import Vector
 import body as B
 import mesh as M
@@ -12,6 +13,7 @@ import muscles as U
 GROUPS = ["chest", "back", "legs", "shoulders", "arms", "core"]
 HEIGHT = {"m": 1.86, "f": 1.70}   # metres of the picture; its width is ASPECT times that
 ASPECT = 0.40
+HEM = {"m": .7789, "f": .6830}    # of the shorts: just below a row of flow.py's grid, so that cloth and skin never share a cell
 PX = int(os.environ.get("PX", 1000))
 S = int(os.environ.get("S", 96))
 SUB = 2
@@ -51,18 +53,39 @@ def normals(P, F):
     return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
 
 
-def smoother(F, n):
-    e = np.unique(np.sort(np.concatenate([F[:, [i, (i + 1) % 4]] for i in range(4)]), 1), axis=0)
-    deg = np.maximum(np.bincount(e.ravel(), minlength=n), 1)
+def volume(P, F):
+    a, b, c, d = (P[F[:, i]] for i in range(4))
+    return ((np.cross(b - a, c - a) * a).sum() + (np.cross(c - a, d - a) * a).sum()) / 6
 
-    def run(x, k, w=1.0):
-        x = x.astype(float).copy()
-        cols = x.reshape(n, -1)
+
+def smoother(F, n):
+    i, j = np.concatenate([F, F[:, [1, 2, 3, 0]]]).ravel(), np.concatenate([F[:, [1, 2, 3, 0]], F]).ravel()
+    A = sp.csr_matrix((np.ones(len(i)), (i, j)), (n, n))
+    A.data[:] = 1                                   # an edge counts once, however many faces share it
+    A = sp.diags(1 / np.maximum(np.diff(A.indptr), 1)) @ A
+
+    def part(w, x):
+        """only the rows that move"""
+        i = np.flatnonzero(w > 1e-4)
+        return i, A[i], w[i] if x.ndim == 1 else w[i][:, None]
+
+    def run(x, k, w=None):
+        """k rounds of moving every point towards the mean of its neighbours; w: how much, per point"""
+        x = np.array(x, float)
+        i, a, w = (slice(None), A, 1) if w is None else part(w, x)
         for _ in range(k):
-            s = np.stack([np.bincount(e[:, 0], cols[e[:, 1], c], n) + np.bincount(e[:, 1], cols[e[:, 0], c], n) for c in range(cols.shape[1])], 1) / deg[:, None]
-            ww = w if np.isscalar(w) else w[:, None]
-            cols = cols + .6 * ww * (s - cols)
-        return cols.reshape(x.shape)
+            x[i] += .6 * w * (a @ x - x[i])
+        return x
+
+    def span(x, k, w, n):
+        """like run, but points only ever move outwards along n: cloth stretched over a hollow"""
+        x = np.array(x, float)
+        i, a, w = part(w, x)
+        n = n[i]
+        for _ in range(k):
+            x[i] += n * (w * np.maximum(((a @ x - x[i]) * n).sum(1, keepdims=True), 0))
+        return x
+    run.span = span
     return run
 
 
@@ -91,23 +114,45 @@ def inside(curve, x, z):
     return d
 
 
+def along(line, x, z, reach=.03):
+    """distance to an open line and how far along it the nearest point lies, 0..1; 1 far away"""
+    c = np.array(line)
+    d, at = np.full(len(x), 1.), np.zeros(len(x))
+    k = (x > c[:, 0].min() - reach) & (x < c[:, 0].max() + reach) & (z > c[:, 1].min() - reach) & (z < c[:, 1].max() + reach)
+    p = np.stack([x[k], z[k]], 1)
+    best, pos = np.full(len(p), 1.), np.zeros(len(p))
+    for i in range(len(c) - 1):
+        ab = c[i + 1] - c[i]
+        t = np.clip(((p - c[i]) @ ab) / max(ab @ ab, 1e-12), 0, 1)
+        r = np.linalg.norm(p - c[i] - t[:, None] * ab, axis=1)
+        n = r < best
+        best[n], pos[n] = r[n], (i + t[n]) / (len(c) - 1)
+    d[k], at[k] = best, pos
+    return d, at
+
+
 class Fields:
     """everything drawn on the reference man, kept per dense vertex: valid for both sexes and every level"""
     def __init__(self):
         self.ids, self.faces = compact("body")
-        P, self.F = _dense(M.blender(B.person("m", .5))[self.ids], self.faces)
+        P, self.F = _dense(M.blender(B.drawn("m"))[self.ids], self.faces)
         N = normals(P, self.F)
         self.P, self.n = P, len(P)
         self.run = smoother(self.F, self.n)
         x, z = np.abs(P[:, 0]), P[:, 2]
         front, back = sstep(-N[:, 1], -.10, .30), sstep(N[:, 1], -.10, .30)
-        self.bulge = np.zeros(self.n)
+        self.bulge, self.cut = np.zeros(self.n), np.zeros(self.n)
         self.group = {g: np.full(self.n, -.05) for g in GROUPS}
         self.pec, self.under = np.zeros(self.n), np.zeros(self.n)
-        b = M.blender(B.person("f", .5))
+        b = M.blender(B.drawn("f"))
         q = np.array([k for k in M.base()[1]["body"] if len(k) == 4])
         a = np.linalg.norm(np.cross(b[q[:, 2]] - b[q[:, 0]], b[q[:, 3]] - b[q[:, 1]]), axis=1)
         self.area = sum(np.bincount(q[:, i], a, len(b)) for i in range(4))   # of her body, per coarse vertex
+        self.fine = np.zeros(self.n)
+        for w, side in ((front, "front"), (back, "back")):
+            for pts, deep, wide in U.LINES[side]:
+                d, t = along(U.path(pts), x, z)
+                self.fine = np.maximum(self.fine, deep / 1000 * np.exp(-(d / (wide / 2000)) ** 2) * np.sqrt(np.clip(4 * t * (1 - t), 0, 1)) * w)
         for w, T in ((front, U.FRONT), (back, U.BACK)):
             for name, (g, h, soft, pts) in T.items():
                 d = inside(U.curve(pts), x, z)
@@ -118,6 +163,7 @@ class Fields:
                 if T is U.BACK and g == "legs" and name[:3] in ("glu", "ham"):      # shows through the shorts
                     self.under = np.maximum(self.under, b)
                 self.bulge = np.maximum(self.bulge, b)
+                self.cut = np.maximum(self.cut, np.exp(-(d / .0042) ** 2) * w * min(1, h / 5) * (U.SOFT_EDGE.get(name, 1) if T is U.BACK else 1))
                 if g:
                     self.group[g] = np.maximum(self.group[g], np.where(w > .35, np.maximum(d, -.05), -.05))
         _, names, W = M.rig()
@@ -125,8 +171,11 @@ class Fields:
         self.head = sel(("head", "jaw", "neck03", "oculi", "orbicul", "oris", "levator", "risor", "special", "tempor", "tongue", "eye"))
         self.hand = sel(("wrist", "finger", "metacarpal", "toe", "foot"))
         self.arm = sel(("upperarm", "lowerarm", "wrist", "finger", "metacarpal"))
-        self.bulge = self.run(self.bulge, 5) * (1 - self.head) * (1 - self.hand)
-        self.pec, self.under = self.run(self.pec, 5), self.run(self.under, 6)
+        self.bulge = self.run(self.bulge, 4) * (1 - self.head) * (1 - self.hand)
+        self.cut = self.run(self.cut, 2) * (1 - self.head) * (1 - self.hand)
+        self.fine = self.run(self.fine, 2) * (1 - self.head) * (1 - self.hand)
+        self.pec, self.under = self.run(self.pec, 5), self.run(self.under, 40)
+        self.loin = np.exp(-(x / .075) ** 4 - ((z - 1.10) / .10) ** 4) * back      # her lower back is a short strip between top and shorts: soft there
 
 
 def _dense_attr(f, a):
@@ -134,7 +183,8 @@ def _dense_attr(f, a):
     return np.clip(P[:, 0], 0, 1)
 
 
-DEF = {"m": (.45, 1.45), "f": (.30, .95)}
+DEF = {"m": (.12, 1.45), "f": (.10, .90)}      # height of the muscles, untrained and strong
+CUT = {"m": .0028, "f": .0017}                # depth of the lines between them, metres
 
 
 def crisp(sex, b):
@@ -149,8 +199,10 @@ def person(f, sex, v, b):
     P = f.run(P, 12, np.exp(-((z - 1.18) / .022) ** 2) * (f.arm > .5))
     N = normals(P, f.F)
     k = (DEF[sex][0] + (DEF[sex][1] - DEF[sex][0]) * v) * crisp(sex, b)
-    u = f.bulge if sex == "m" else np.maximum(f.bulge - f.pec, 0)
-    return P + N * (u * k)[:, None], N
+    u = f.bulge if sex == "m" else np.maximum(f.bulge - f.pec, 0) * (1 - .65 * f.loin)
+    c = (f.cut * (1 if sex == "m" else 1 - f.loin) * CUT[sex] + f.fine * CUT[sex] / .0028) * sstep(v, .3, 1) * crisp(sex, b)
+    f.flesh = volume(P + N * (u * k - c)[:, None], f.F) - volume(P, f.F)      # what the drawn muscles add, cubic metres
+    return P + N * (u * k - c)[:, None], N
 
 
 # ---------- blender scene ----------
@@ -170,7 +222,10 @@ def reset(w, h):
 
 def obj(name, P, F, mat, attrs=None, solid=None):
     me = bpy.data.meshes.new(name)
-    me.from_pydata([tuple(p) for p in P], [], [tuple(int(i) for i in q) for q in F])
+    me.vertices.add(len(P)); me.vertices.foreach_set("co", np.asarray(P, np.float32).ravel())
+    me.loops.add(F.size); me.loops.foreach_set("vertex_index", np.asarray(F, np.int32).ravel())
+    me.polygons.add(len(F)); me.polygons.foreach_set("loop_start", np.arange(0, F.size, 4, dtype=np.int32))
+    me.update(calc_edges=True)
     for k, a in (attrs or {}).items():
         me.attributes.new(k, "FLOAT", "POINT").data.foreach_set("value", np.asarray(a, float))
     me.materials.append(mat)
@@ -306,43 +361,45 @@ def studio(s, sex, view):
 
 
 # ---------- clothes, face, hair ----------
-def clothes(f, sex, P, v, build):
-    """shorts, and a sports top for the woman: the skin pushed out and smoothed, cut along clean lines.
-    Returns where the skin stays bare (positive)"""
+def wear(f, sex, P, v, build):
+    """shorts, and a sports top for the woman: the skin pushed out and smoothed, to be cut along clean lines.
+    One dict per piece: Q its points, cut positive where there is cloth; the shorts also have top (how far below the waistband's edge) and
+    hem (how far above the hem), by which flow.py finds these edges in every picture"""
     z, x, y = f.P[:, 2], np.abs(f.P[:, 0]), f.P[:, 1]
     noarm = (.30 - f.arm) * .08
-    more = max(0, build - B.BASE[sex])
+    more = max(0, build - B.MID[0])
     waist = 1.035 + .02 * sstep(y, -.05, .12) - .014 * more * sstep(-y, -.02, .08)      # the band slips under a belly
-    hem = np.full(f.n, .775)
+    hem = P[:, 2] - HEM[sex]
     if sex == "f":                       # straight lines on her own body
-        zz, waist, hem = P[:, 2], .945 + .012 * sstep(y, -.05, .12), np.full(f.n, .685)
-        z0, z = z, zz
-    cut = np.minimum(np.minimum(waist - z, z - hem), noarm)
-    w = sstep(cut, -.03, -.01)
-    Q = f.run(P, 40 if sex == "m" else 25, w)
+        waist = .945 + .012 * sstep(y, -.05, .12)
+        z = P[:, 2]
+    top = waist - z
+    cut = np.minimum(np.minimum(top, hem), noarm)
+    w = sstep(cut, -.03, -.01) * (.12 + .88 * sstep(top, .0, .055))                      # the band lies close to the skin
+    Q = f.run(P, 40 + 40 * more if sex == "m" else 40 + 50 * more, w)
     Q = f.run(Q, 70, w * np.exp(-(x / .034) ** 4) * sstep(y, .02, .06) * sstep(f.P[:, 2], .86, .90))   # the cloth spans the middle of the seat
     N = normals(Q, f.F)
+    Q = f.run.span(Q, 220 + 250 * more, w * sstep(-y, -.02, .04) * np.exp(-((f.P[:, 2] - .905) / .085) ** 4), f.run(N, 30))   # and the hollows in front, from the belly to the thighs
+    Q = f.run.span(Q, 200 * more, w * sstep(y, -.02, .04) * np.exp(-((f.P[:, 2] - .87) / .080) ** 4), f.run(N, 30))
+    Q = f.run(Q, 30, w * sstep(-y, -.02, .04) * np.exp(-(x / .10) ** 4) * np.exp(-((f.P[:, 2] - .895) / .070) ** 4))
+    N = normals(Q, f.F)
+    Q = Q + N * f.run(1.3 * np.maximum(((P - Q) * N).sum(1), 0) * w, 14)[:, None]      # the cloth lies over the muscles, not between them
     if sex == "m":
-        out = .005 + .015 * sstep(waist - z, .04, .24) * sstep(x, .035, .10)
-        fold = .0035 * np.sin(x * 95 + z * 30) * sstep(waist - z, .10, .24) * sstep(x, .04, .09)
-        out = out + fold
+        out = .005 + .015 * sstep(top, .04, .24) * sstep(x, .035, .10)
+        out = out + .0035 * np.sin(x * 95 + z * 30) * sstep(top, .10, .24) * sstep(x, .04, .09)
     else:
-        out = .004 + .0022 * more
-    out = out + f.under * (.35 + (1.55 if sex == "m" else .95) * v) * crisp(sex, build)   # training shorts: seat and hamstrings show as muscles, more with strength
-    Q = Q + N * (out * np.ones(f.n))[:, None]
-    knit = sstep(f.under, .0004, .0022)
-    obj("shorts", Q, f.F[(cut > -.03)[f.F].all(1)], cloth("cut", "band", "knit"), {"cut": cut, "band": waist - z, "knit": knit})
-    cover = cut
+        out = .004 + .0022 * more * sstep(top, .0, .05)
+    out = out + f.under * (.35 + (1.25 if sex == "m" else .95) * v) * crisp(sex, build)   # training shorts: seat and hamstrings show as muscles, more with strength
+    worn = [dict(name="shorts", Q=Q + N * (out * np.ones(f.n))[:, None], cut=cut, band=top, knit=sstep(f.under, .0004, .0022), top=top, hem=hem)]
     if sex == "f":
-        z = z0
+        z = f.P[:, 2]
         front, rear = sstep(-y, -.06, .02), sstep(y, -.06, .02)
         neck = 1.56 - .200 * np.exp(-(x / .078) ** 4) * front - .170 * np.exp(-(x / .072) ** 4) * rear
         side = .172 - .036 * sstep(z, 1.29, 1.36) - .020 * sstep(z, 1.40, 1.48)
-        c2 = np.minimum(np.minimum(z - 1.228, neck - z), (side - x) * .9)
-        c2 = f.run(c2, 4)
-        w = sstep(c2, -.03, -.005)
+        cut = f.run(np.minimum(np.minimum(z - 1.228, neck - z), (side - x) * .9), 4)
+        w = sstep(cut, -.03, -.005)
         # the fabric spans the chest instead of following it: smoothed on the coarse mesh first
-        b, m = B.person(sex, v, build), M.blender(B.person("m", .5))
+        b, m = B.person(sex, v, build), M.blender(B.drawn("m"))
         front = np.flatnonzero((m[:, 1] < -.05) & (np.abs(m[:, 0]) < .20) & (np.abs(m[:, 2] - 1.315) < .16) & (np.arange(len(m)) < 13380))
         q = M.blender(b)[front]
         ar = f.area[front]
@@ -350,11 +407,17 @@ def clothes(f, sex, P, v, build):
         ww = np.exp(-((np.abs(m[front, 0]) - .080) / .080) ** 4 - ((m[front, 2] - 1.310) / .070) ** 4)
         b = b.copy()
         b[front, 2] += -10 * ww * ((g @ q[:, 1]) / g.sum(1) - q[:, 1] - .004)
-        Q = _dense(M.blender(b)[f.ids], f.faces)[0]
-        Q = f.run(Q, 30, w)
-        Q = Q + normals(Q, f.F) * .0065
-        obj("top", Q, f.F[(c2 > -.03)[f.F].all(1)], cloth("cut", "band"), {"cut": c2, "band": z - 1.228})
-        cover = np.maximum(cover, c2)
+        Q = f.run(_dense(M.blender(b)[f.ids], f.faces)[0], 30, w)
+        worn.append(dict(name="top", Q=Q + normals(Q, f.F) * .0065, cut=cut, band=z - 1.228))
+    return worn
+
+
+def clothes(f, sex, P, v, build):
+    """puts them on; returns where the skin stays bare (positive)"""
+    cover = -1
+    for c in wear(f, sex, P, v, build):
+        obj(c["name"], c["Q"], f.F[(c["cut"] > -.03)[f.F].all(1)], cloth("cut", "band", "knit" if "knit" in c else None), {k: c[k] for k in ("cut", "band", "knit") if k in c})
+        cover = np.maximum(cover, c["cut"])
     return .004 - cover
 
 
@@ -471,15 +534,15 @@ def groove(f):
     return np.clip(g / .0016, 0, 1) * (1 - f.head) * (1 - f.hand)
 
 
-def masks(f, sex, view, b, path):
+def masks(f, sex, view, b, v, path):
     """three pictures with the muscle groups in R, G, B and head, hands, feet (R) and cloth (G) in the last; clothes and hair cover them, except that the woman's top counts as chest and the seat shows through the shorts"""
     for part in (0, 1, 2):
         s = reset(round(PX * ASPECT), PX)
         s.world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
         s.view_settings.view_transform = "Raw"
-        P, N = person(f, sex, .5, b)
+        P, N = person(f, sex, v, b)
         a = face_attrs(f, sex)
-        a["bare"] = clothes(f, sex, P, .5, b)
+        a["bare"] = clothes(f, sex, P, v, b)
         obj("skin", P, f.F, skin(), a)
         hair(f, sex, P, N, np.random.default_rng(3))
         gs = GROUPS[part * 3:part * 3 + 3] or ["rest"]
@@ -494,9 +557,12 @@ def masks(f, sex, view, b, path):
                 for i, g in enumerate(gs):
                     if (o.name, g) in (("top", "back"), ("top", "legs"), ("shorts", "chest"), ("shorts", "back")):
                         continue
-                    a = (np.maximum(f.head, f.hand) - .5) * .02 if g == "rest" else f.group[g]
+                    a = (np.maximum(f.head, f.hand) - .5) * .02 if g == "rest" else f.under if o.name == "shorts" else f.group[g]
                     o.data.attributes.new("g_" + g, "FLOAT", "POINT").data.foreach_set("value", a)
-                    m.link(m.math("MULTIPLY_ADD", m.attr("g_" + g), 700, {"legs": 3.2, "back": 1.6}.get(g, 1.0), clamp=True), c.inputs[i])
+                    k, wide = 700, {"legs": 3.2, "back": 1.6 if sex == "m" else 5}.get(g, 1.0)      # the muscles a little wider, so that they meet
+                    if o.name == "shorts":               # through the cloth only a soft glow of the seat and the hamstrings
+                        k, wide = 420, -.25
+                    m.link(m.math("MULTIPLY_ADD", m.attr("g_" + g), k, wide, clamp=True), c.inputs[i])
                 m.link(c.outputs[0], e.inputs[0])
             elif part == 2 and o.name in ("top", "shorts"):
                 e.inputs[0].default_value = (0, 1, 0, 1)
@@ -521,7 +587,7 @@ def picture(f, sex, view, b, v, path):
     s = reset(W, PX)
     P, N = person(f, sex, v, b)
     a = face_attrs(f, sex)
-    a["groove"] = groove(f) * (.35 + .65 * v) * (1 if sex == "m" else .7) * min(1, crisp(sex, b))
+    a["groove"] = groove(f) * (.35 + .65 * v) * (1 if sex == "m" else .7 * (1 - f.loin)) * min(1, crisp(sex, b))
     a["bare"] = clothes(f, sex, P, v, b)
     obj("skin", P, f.F, skin(), a)
     eyes(sex, v, b)
@@ -535,11 +601,11 @@ def picture(f, sex, view, b, v, path):
 
 if __name__ == "__main__":
     out, sex, view = sys.argv[1:4]
-    b = int(sys.argv[4])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     f = Fields()
-    for w in sys.argv[5:]:
+    for w in sys.argv[4:]:
         if w == "mask":
-            masks(f, sex, view, b, f"{out}/{sex}-{view}-{b}-mask")
+            masks(f, sex, view, B.MID[0], B.MID[1], f"{out}/{sex}-{view}-mask")
         else:
-            picture(f, sex, view, b, float(w), f"{out}/{sex}-{view}-{b}-{w}.png")
+            b, i = map(int, w.split(":"))
+            picture(f, sex, view, b, i / (B.LEVELS - 1), f"{out}/{sex}-{view}-{b}-{i}.png")

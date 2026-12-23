@@ -44,8 +44,8 @@ for (const f of files) {
   const pics = vm.runInNewContext(sw + "\n;PICS", {self: {addEventListener() {}}});
   const want = [...top.map(n => `gear/top/${n}.webp`), ...side.map(n => `gear/side/${n}.webp`)];
   for (const s of "mf") for (const v of ["front", "back"]) {
-    want.push(`body/${s}-${v}-flow.webp`);
-    for (const b of [0, 1, 2, 3]) for (const n of [0, 1, 2, 3, "map"]) want.push(`body/${s}-${v}-${b}-${n}.webp`);
+    want.push(`body/${s}-${v}-map.webp`, `body/${s}-${v}-shift.webp`);
+    for (const b of [0, 1, 2, 3]) for (const i of [0, 1, 2, 3]) want.push(`body/${s}-${v}-${b}${i}.webp`);
   }
   const miss = want.filter(f => !fs.existsSync(path.join(root, f)) || !pics.includes(f)).concat(pics.filter(f => !fs.existsSync(path.join(root, f))));
   total++; if (miss.length) { failed++; console.log("  FAIL pictures: " + miss.slice(0, 8).join(", ")); } else console.log(`pictures: ${want.length} present`);
