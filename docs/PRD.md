@@ -130,7 +130,7 @@ iPhone Safari / PWA
      ├─ derive()            журнал → XP, уровни, рекорды, серии, достижения
      ├─ PROGRAMS / PRM      каталог программ + profile.programs
      ├─ EX / ZONES          каталог упражнений и зон зала
-     ├─ GYM_MAP / GYM_MODELS / GM_ICON   карта зала, модели, иконки
+     ├─ GYM_MAP / GYM_MODELS / GM_ART    карта зала, модели, иконки
      └─ store.local()       обёртка над localStorage
  ├─ sw.js                   cache-first, обновление в фоне
  ├─ manifest.webmanifest, icons/, fonts/ (Inter 400–600, OFL, cyrillic+latin)

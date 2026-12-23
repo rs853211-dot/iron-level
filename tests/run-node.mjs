@@ -37,5 +37,14 @@ for (const f of files) {
   console.log(`${f}: ${res.length - bad.length}/${res.length}`);
   for (const b of bad) console.log(`  FAIL ${b.name}: ${String(b.detail).slice(0, 200)}`);
 }
+// every picture the app asks for is in gear/ and in the offline list of sw.js
+{
+  const {art, kinds, kindArt, models, exArt} = ctx.ironLevelMap, sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const top = Object.keys(art), side = [...new Set([...kinds.map(kindArt), ...models.map(m => m.art), ...ctx.ironLevelInsights.catalog.map(e => exArt(e.id))])];
+  const pics = vm.runInNewContext(sw + "\n;PICS", {self: {addEventListener() {}}});
+  const want = [...top.map(n => `gear/top/${n}.webp`), ...side.map(n => `gear/side/${n}.webp`)];
+  const miss = want.filter(f => !fs.existsSync(path.join(root, f)) || !pics.includes(f)).concat(pics.filter(f => !fs.existsSync(path.join(root, f))));
+  total++; if (miss.length) { failed++; console.log("  FAIL pictures: " + miss.slice(0, 8).join(", ")); } else console.log(`pictures: ${want.length} present`);
+}
 console.log(failed ? `\n${failed} of ${total} failed` : `\nall ${total} passed`);
 process.exit(failed ? 1 : 0);

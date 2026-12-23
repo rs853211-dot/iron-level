@@ -5,9 +5,15 @@
 const CACHE = "ironlevel-shell-1";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/inter-cyrillic.woff2", "fonts/inter-latin.woff2"];
+/* pictures of the machines: GEAR has a top view (map) and a side view (cards, lists), SMALL only a side view */
+const GEAR = ("m-chest m-fly m-shp m-row hs-bench legpress mach m-lat m-back m-legp m-ext m-scurl m-pcurl m-bic m-bicd m-tri m-tpress m-abd m-glute m-had m-habd m-torso hs-incl hs-super hs-decl hs-shp hs-wpull hs-flat hs-hrow hs-row hs-lrow hs-legp hack hs-vsquat hs-gdrive m-calf hs-ab lever bench incl decl rack smith platform dbrack cable chin rig turf bag tread ellip stair bike recumb row").split(" ");
+const SMALL = ("i-dumbbell i-barbell i-ezbar i-plate i-kettlebell i-slamball i-trx i-pullup i-dip i-chair i-hyper i-latbar i-rowgrip i-rope i-vbar i-curlbar").split(" ");
+const PICS = GEAR.map(n => `gear/top/${n}.webp`).concat(GEAR.concat(SMALL).map(n => `gear/side/${n}.webp`));
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  /* the app must be complete; a picture that fails to load now is fetched on first use instead */
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(PICS.map(p => c.add(p).catch(() => {})))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
