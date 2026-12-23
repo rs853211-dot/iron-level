@@ -167,6 +167,28 @@ def smooth(v, n, w=1.0):
     return v
 
 
+DENSITY = 1000     # kg per cubic metre of a living body, air in the lungs included
+
+
+@lru_cache(None)
+def triangles():
+    return np.array([t for q in base()[1]["body"] for t in ([q[:3]] + ([[q[0], q[2], q[3]]] if len(q) == 4 else []))])
+
+
+def volume(v):
+    """cubic metres of the body mesh"""
+    a, b, c = (v[triangles()[:, i]] for i in range(3))
+    return abs(np.einsum("ij,ij->i", a, np.cross(b, c)).sum()) / 6000
+
+
+def normals(v):
+    """per vertex, outward, longer where the faces are larger"""
+    T = triangles()
+    n = np.cross(v[T[:, 1]] - v[T[:, 0]], v[T[:, 2]] - v[T[:, 0]])
+    N = np.stack([sum(np.bincount(T[:, i], n[:, k], len(v)) for i in range(3)) for k in range(3)], 1)
+    return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+
+
 def blender(v):
     """MakeHuman decimetres, y up, front +z -> metres, z up, front −y"""
     return np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1) / 10

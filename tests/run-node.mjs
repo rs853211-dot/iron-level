@@ -43,7 +43,10 @@ for (const f of files) {
   const top = Object.keys(art), side = [...new Set([...kinds.map(kindArt), ...models.map(m => m.art), ...ctx.ironLevelInsights.catalog.map(e => exArt(e.id))])];
   const pics = vm.runInNewContext(sw + "\n;PICS", {self: {addEventListener() {}}});
   const want = [...top.map(n => `gear/top/${n}.webp`), ...side.map(n => `gear/side/${n}.webp`)];
-  for (const s of "mf") for (const v of ["front", "back"]) for (const n of [0, 1, 2, 3, "map"]) want.push(`body/${s}-${v}-${n}.webp`);
+  for (const s of "mf") for (const v of ["front", "back"]) {
+    want.push(`body/${s}-${v}-flow.webp`);
+    for (const b of [0, 1, 2, 3]) for (const n of [0, 1, 2, 3, "map"]) want.push(`body/${s}-${v}-${b}-${n}.webp`);
+  }
   const miss = want.filter(f => !fs.existsSync(path.join(root, f)) || !pics.includes(f)).concat(pics.filter(f => !fs.existsSync(path.join(root, f))));
   total++; if (miss.length) { failed++; console.log("  FAIL pictures: " + miss.slice(0, 8).join(", ")); } else console.log(`pictures: ${want.length} present`);
 }
