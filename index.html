@@ -726,6 +726,8 @@ const TR={
  "Размер, %":["Size, %","Größe, %"],
  "Меньше на 10%":["10% smaller","10 % kleiner"],
  "Больше на 10%":["10% larger","10 % größer"],
+ "Верхняя тяга":["Lat pulldown","Latzug"],
+ "Скамья для тяги":["Row bench","Ruderbank"],
  "Вид тренажёра":["Machine type","Gerätetyp"],
  "Здесь нечего записывать: упражнений нет.":["Nothing to log here: no exercises.","Hier gibt es nichts einzutragen: keine Übungen."],
  "Упражнения не выбраны: на карте его не нажать":["No exercises chosen: it cannot be tapped on the map","Keine Übungen gewählt: auf der Karte nicht antippbar"],
@@ -2038,6 +2040,8 @@ const GM_KIND = {
   decl:{n:"Скамья головой вниз",b:[19,24],ex:["declbb"]},
   dbrack:{n:"Гантели",b:[91,25],ex:["incdb","dbsp","lat-r","hammer","dbrow","lunge"]},
   cable:{n:"Кабельный блок",b:[13,48],ex:"cable"},
+  cablat:{n:"Верхняя тяга",b:[14,15],ex:["lat"]},
+  cabrow:{n:"Скамья для тяги",b:[12,25],ex:["cab-row"]},
   chin:{n:"Гравитрон Taurus",b:[16,17],ex:["as-pull","as-dip","pull","dips"]},
   bic:{n:"Бицепс-машина",b:[12,12],ex:["lf-bic"]},
   mach:{n:"Блочный тренажёр",b:[14,17],ex:[]},
@@ -2103,12 +2107,12 @@ const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"").replace
    Every machine is a real 3D model (tools/machines, Blender) rendered twice: gear/top/<id>.webp straight from above for
    the map and gear/side/<id>.webp from the person's side for cards and lists. GM_ART: [half width, half depth, soft
    shadow margin] of the top picture in map units (27 to a metre), written by tools/machines/build.py. */
-const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[18.5,23.8,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[30.2,15.8,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
-const KIND_ART = {bic:"m-bic"};
+const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[18.5,23.8,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[30.2,15.8,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
+const KIND_ART = {bic:"m-bic",cablat:"cab-lat",cabrow:"cab-row"};
 const kindArt = k => KIND_ART[k]||k;
 /* exercise → picture; Hammer Strength and Life Fitness come from their models, the rest is listed */
 const EX_ART = Object.assign(Object.fromEntries(GYM_MODELS.flatMap(md=>md.ex.map(id=>[id,md.art])).reverse()),{
-  fly:"cable",lat:"i-latbar","cab-row":"i-rowgrip","cab-face":"i-rope",pushd:"i-vbar","cab-curl":"i-curlbar","cable-cr":"i-rope",
+  fly:"cable",lat:"cab-lat","cab-row":"cab-row","cab-face":"i-rope",pushd:"i-vbar","cab-curl":"i-curlbar","cable-cr":"i-rope",
   "s360-kbs":"i-kettlebell","s360-gob":"i-kettlebell","s360-trx":"i-trx","s360-slam":"i-slamball",sled:"turf",
   bench:"bench",incbb:"incl",incdb:"i-dumbbell",declbb:"decl",dead:"platform",row:"i-barbell",dbrow:"i-dumbbell",squat:"rack",smith:"smith",
   rdl:"i-barbell",hipthr:"i-barbell",lunge:"i-dumbbell",press:"legpress",ohp:"i-barbell",dbsp:"i-dumbbell","lat-r":"i-dumbbell",
@@ -2169,6 +2173,11 @@ const GYM_MAP = {
   {id:"dbrack-1", k:"dbrack", x:733.5, y:289, r:0},
   {id:"cable-1", k:"cable", x:610, y:370, r:0, s:0.8},
   {id:"cable-2", k:"cable", x:610, y:540, r:0},
+  /* the end tower of each crossover on the aisle carries two more stations: pulldown towards the wall, row bench on the other side */
+  {id:"cablat-1", k:"cablat", x:628, y:404, r:270, s:0.8},
+  {id:"cabrow-1", k:"cabrow", x:583.5, y:404, r:90, s:0.8},
+  {id:"cablat-2", k:"cablat", x:629.5, y:497, r:270, s:0.8},
+  {id:"cabrow-2", k:"cabrow", x:582, y:497, r:90, s:0.8},
   {id:"chin-1", k:"chin", x:495, y:385, r:90, s:0.7},
   {id:"chin-2", k:"chin", x:520, y:385, r:270, s:0.7},
   {id:"bic-1", k:"bic", x:626, y:307, r:0, s:0.6},
@@ -2208,7 +2217,10 @@ const GYM_MAP = {
 const mapMachines = () => S.map || GYM_MAP.machines;
 const mName = m => m.n || GM_KIND[m.k].n;
 const mEx = m => m.ex !== undefined ? m.ex : (GM_KIND[m.k].ex || []);
-const spotEx = m => { const ex=mEx(m); return (ex==="cable"?ALL.filter(e=>e.z==="cable").map(e=>e.id):ex).filter(id=>EXM[id]&&!isHidden(id)); };
+/* a crossover takes every cable exercise except those that have a station of their own on the map */
+const cableEx = () => { const own=new Set(mapMachines().filter(m=>m.k==="cablat"||m.k==="cabrow").flatMap(m=>mEx(m)));
+  return ALL.filter(e=>e.z==="cable"&&!own.has(e.id)).map(e=>e.id); };
+const spotEx = m => { const ex=mEx(m); return (ex==="cable"?cableEx():ex).filter(id=>EXM[id]&&!isHidden(id)); };
 const canTap = m => !GM_KIND[m.k].idle;
 const mArt = m => { const md=mModel(m); return md&&md.k===m.k?md.art:kindArt(m.k); };
 /* half size of a machine after turning, in map coordinates */
@@ -2348,7 +2360,7 @@ async function readMapFile(el){
 }
 /* ---------- map editor: every machine is dragged, turned, renamed and linked to exercises on the phone ---------- */
 const GM_VB = [8,2,898,736];
-const GM_ADD = ["mach","lever","legpress","hack","cable","rack","smith","platform","bench","incl","decl","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
+const GM_ADD = ["mach","lever","legpress","hack","cable","cablat","cabrow","rack","smith","platform","bench","incl","decl","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
 /* every change: snapshot for Отменить, store, redraw */
 function mapEdit(fn){
   if(!S.map) S.map=GYM_MAP.machines.map(m=>({...m}));
