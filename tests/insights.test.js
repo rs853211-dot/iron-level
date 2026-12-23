@@ -1,6 +1,6 @@
 // Browser tests for muscle ranks and recovery. Run on http://localhost:8000:
 //   (await import('/tests/insights.test.js?'+Date.now())).run()
-const {groupRank, strengthRank, strengthOf, overall, e1rm, recovery, figMix, figure, loadW, catalog} = window.ironLevelInsights;
+const {groupRank, strengthRank, strengthOf, overall, e1rm, recovery, figMix, figBuild, figure, loadW, catalog} = window.ironLevelInsights;
 
 const S = o => JSON.stringify(o);
 const eq = (a, b) => S(a) === S(b);
@@ -55,8 +55,15 @@ const cases = {
   "fig-mix-ends": () => eq(figMix(0), {i:0, f:0}) && eq(figMix(1), {i:2, f:1}) || [figMix(0), figMix(1)],
   "fig-mix-clamps": () => eq(figMix(-1), figMix(0)) && eq(figMix(7), figMix(1)) && eq(figMix(NaN), figMix(0)),
   "fig-mix-grows": () => { const l = x => { const m = figMix(x); return m.i + m.f }; return [.1,.3,.5,.65,.9].every((x, i, a) => !i || l(x) > l(a[i-1])) && Math.abs(l(.5) - 1.5) < 1e-9; },
+  /* the build follows weight and height */
+  "build-grows-with-weight": () => { const at = w => { const b = figBuild("m", w, 178, .4); return b.i + b.f }; const a = [50, 60, 70, 80, 90, 105, 120, 160].map(at); return a.every((x, i) => !i || x >= a[i-1]) && a[0] === 0 && at(120) > at(90) && at(90) > at(80) && a[7] === 3 || a; },
+  "build-falls-with-height": () => { const at = h => { const b = figBuild("f", 65, h, .4); return b.i + b.f }; return at(155) > at(165) && at(165) > at(180) || [at(155), at(165), at(180)]; },
+  "average-man-is-near-the-plain-body": () => { const b = figBuild("m", 73, 178, .4); const at = b.i + b.f; return at > .9 && at < 1.1 || b; },
+  "light-but-strong-is-not-thinner": () => { const x = v => { const b = figBuild("m", 65, 178, v); return b.i + b.f }; return x(1) <= x(0) || [x(0), x(1)]; },
+  "build-without-numbers": () => [[undefined, null], [0, 0], ["abc", "x"], [80, 1], [NaN, 500]].every(([w, h]) => { const b = figBuild("f", w, h, .3); return b.i >= 0 && b.i <= 2 && b.f >= 0 && b.f <= 1; }) && eq(figBuild("m", null, null, .3), figBuild("m", 78, 178, .3)),
+  "build-share-is-never-out-of-range": () => { for (const s of "mf") for (let w = 30; w < 220; w += 3) for (const v of [0, .5, 1]) { const b = figBuild(s, w, 172, v); if (!(b.i >= 0 && b.i <= 2 && b.f >= 0 && b.f <= 1)) return b; } return true; },
   "fig-wishes": () => { const k = JSON.parse(figure("f", {chest:.5, legs:2}, {worked:new Set(["legs"]), lag:"core", view:"back"}).match(/data-fig="([^"]+)"/)[1].replace(/&quot;/g,'"'));
-    return eq(k, {s:"f", v:"back", g:[.5,0,1,0,0,0], w:["legs"], l:"core"}) || k; },
+    return eq(k, {s:"f", v:"back", g:[.5,0,1,0,0,0], b:figBuild("f", null, null, .25), w:["legs"], l:"core"}) || k; },
   "fig-lag-hidden-when-worked": () => figure("m", {}, {worked:new Set(["arms"]), lag:"arms"}).includes("&quot;l&quot;:&quot;&quot;"),
   // catalog checked against the gym videos
   "load-plain": () => loadW("bench", {w:"80"}, 80) === 80,

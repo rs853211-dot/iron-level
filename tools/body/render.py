@@ -1,4 +1,4 @@
-"""render.py OUTDIR sex view what…   what: a level 0..1, or "mask"
+"""render.py OUTDIR sex view build what…   build: 0..3 light to heavy; what: a level 0..1, or "mask"
 Cycles pictures of the person, transparent, plus the muscle masks (one colour channel per group)."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -137,15 +137,20 @@ def _dense_attr(f, a):
 DEF = {"m": (.45, 1.45), "f": (.30, .95)}
 
 
-def person(f, sex, v):
-    P, _ = _dense(M.blender(B.person(sex, v))[f.ids], f.faces)
+def crisp(sex, b):
+    """how far the muscles show: more on a lean body, less under fat"""
+    return {"m": (1.15, 1, .68, .36), "f": (1, .82, .55, .30)}[sex][b]
+
+
+def person(f, sex, v, b):
+    P, _ = _dense(M.blender(B.person(sex, v, b))[f.ids], f.faces)
     # the elbow fold of the pose, smoothed away
     z, x = f.P[:, 2], np.abs(f.P[:, 0])
     P = f.run(P, 12, np.exp(-((z - 1.18) / .022) ** 2) * (f.arm > .5))
     N = normals(P, f.F)
-    k = DEF[sex][0] + (DEF[sex][1] - DEF[sex][0]) * v
-    b = f.bulge if sex == "m" else np.maximum(f.bulge - f.pec, 0) + .0 * f.pec
-    return P + N * (b * k)[:, None], N
+    k = (DEF[sex][0] + (DEF[sex][1] - DEF[sex][0]) * v) * crisp(sex, b)
+    u = f.bulge if sex == "m" else np.maximum(f.bulge - f.pec, 0)
+    return P + N * (u * k)[:, None], N
 
 
 # ---------- blender scene ----------
@@ -301,12 +306,13 @@ def studio(s, sex, view):
 
 
 # ---------- clothes, face, hair ----------
-def clothes(f, sex, P, v):
+def clothes(f, sex, P, v, build):
     """shorts, and a sports top for the woman: the skin pushed out and smoothed, cut along clean lines.
     Returns where the skin stays bare (positive)"""
     z, x, y = f.P[:, 2], np.abs(f.P[:, 0]), f.P[:, 1]
     noarm = (.30 - f.arm) * .08
-    waist = 1.035 + .02 * sstep(y, -.05, .12)
+    more = max(0, build - B.BASE[sex])
+    waist = 1.035 + .02 * sstep(y, -.05, .12) - .014 * more * sstep(-y, -.02, .08)      # the band slips under a belly
     hem = np.full(f.n, .775)
     if sex == "f":                       # straight lines on her own body
         zz, waist, hem = P[:, 2], .945 + .012 * sstep(y, -.05, .12), np.full(f.n, .685)
@@ -321,8 +327,8 @@ def clothes(f, sex, P, v):
         fold = .0035 * np.sin(x * 95 + z * 30) * sstep(waist - z, .10, .24) * sstep(x, .04, .09)
         out = out + fold
     else:
-        out = .004
-    out = out + f.under * (.35 + (1.55 if sex == "m" else .95) * v)   # training shorts: seat and hamstrings show as muscles, more with strength
+        out = .004 + .0022 * more
+    out = out + f.under * (.35 + (1.55 if sex == "m" else .95) * v) * crisp(sex, build)   # training shorts: seat and hamstrings show as muscles, more with strength
     Q = Q + N * (out * np.ones(f.n))[:, None]
     knit = sstep(f.under, .0004, .0022)
     obj("shorts", Q, f.F[(cut > -.03)[f.F].all(1)], cloth("cut", "band", "knit"), {"cut": cut, "band": waist - z, "knit": knit})
@@ -336,7 +342,7 @@ def clothes(f, sex, P, v):
         c2 = f.run(c2, 4)
         w = sstep(c2, -.03, -.005)
         # the fabric spans the chest instead of following it: smoothed on the coarse mesh first
-        b, m = B.person(sex, v), M.blender(B.person("m", .5))
+        b, m = B.person(sex, v, build), M.blender(B.person("m", .5))
         front = np.flatnonzero((m[:, 1] < -.05) & (np.abs(m[:, 0]) < .20) & (np.abs(m[:, 2] - 1.315) < .16) & (np.arange(len(m)) < 13380))
         q = M.blender(b)[front]
         ar = f.area[front]
@@ -360,8 +366,8 @@ BROW = [(.011, 1.6735), (.014, 1.6800), (.030, 1.6845), (.045, 1.6835), (.056, 1
 LIPS = [(-.004, 1.5980), (.006, 1.6000), (.014, 1.5975), (.0245, 1.5920), (.014, 1.5830), (.006, 1.5790), (-.004, 1.5785)]
 
 
-def eyes(sex, v):
-    P = M.blender(B.person(sex, v))
+def eyes(sex, v, b):
+    P = M.blender(B.person(sex, v, b))
     for g in ("helper-l-eye", "helper-r-eye"):
         ids, faces = compact(g)
         Q = P[ids]
@@ -465,15 +471,15 @@ def groove(f):
     return np.clip(g / .0016, 0, 1) * (1 - f.head) * (1 - f.hand)
 
 
-def masks(f, sex, view, path):
+def masks(f, sex, view, b, path):
     """three pictures with the muscle groups in R, G, B and head, hands, feet (R) and cloth (G) in the last; clothes and hair cover them, except that the woman's top counts as chest and the seat shows through the shorts"""
     for part in (0, 1, 2):
         s = reset(round(PX * ASPECT), PX)
         s.world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
         s.view_settings.view_transform = "Raw"
-        P, N = person(f, sex, .5)
+        P, N = person(f, sex, .5, b)
         a = face_attrs(f, sex)
-        a["bare"] = clothes(f, sex, P, .5)
+        a["bare"] = clothes(f, sex, P, .5, b)
         obj("skin", P, f.F, skin(), a)
         hair(f, sex, P, N, np.random.default_rng(3))
         gs = GROUPS[part * 3:part * 3 + 3] or ["rest"]
@@ -510,15 +516,15 @@ def masks(f, sex, view, path):
         bpy.ops.render.render(write_still=True)
 
 
-def picture(f, sex, view, v, path):
+def picture(f, sex, view, b, v, path):
     W = round(PX * ASPECT)
     s = reset(W, PX)
-    P, N = person(f, sex, v)
+    P, N = person(f, sex, v, b)
     a = face_attrs(f, sex)
-    a["groove"] = groove(f) * (.35 + .65 * v) * (1 if sex == "m" else .7)
-    a["bare"] = clothes(f, sex, P, v)
+    a["groove"] = groove(f) * (.35 + .65 * v) * (1 if sex == "m" else .7) * min(1, crisp(sex, b))
+    a["bare"] = clothes(f, sex, P, v, b)
     obj("skin", P, f.F, skin(), a)
-    eyes(sex, v)
+    eyes(sex, v, b)
     hair(f, sex, P, N, np.random.default_rng(3))
     studio(s, sex, view)
     s.cycles.samples = S
@@ -529,10 +535,11 @@ def picture(f, sex, view, v, path):
 
 if __name__ == "__main__":
     out, sex, view = sys.argv[1:4]
+    b = int(sys.argv[4])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     f = Fields()
-    for w in sys.argv[4:]:
+    for w in sys.argv[5:]:
         if w == "mask":
-            masks(f, sex, view, f"{out}/{sex}-{view}-mask")
+            masks(f, sex, view, b, f"{out}/{sex}-{view}-{b}-mask")
         else:
-            picture(f, sex, view, float(w), f"{out}/{sex}-{view}-{w}.png")
+            picture(f, sex, view, b, float(w), f"{out}/{sex}-{view}-{b}-{w}.png")
