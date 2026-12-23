@@ -1540,7 +1540,8 @@ ACH.forEach(a=>a.test=c=>{const [h,n]=a.p(c);return h>=n});
    Rendered people from body/ (tools/body): four pictures per person and side, from untrained to strong, on one skeleton,
    so they overlay. figure() only leaves a canvas with its wishes in data-fig; paintFigs() fills it after every render:
    each group is taken from the two pictures around its strength, through the soft weights of the map picture (its last
-   row; they add up to 1, so "lighter" gives a whole body). Muscles worked today are tinted, the lagging group is outlined. */
+   row; they add up to 1, so "lighter" gives a whole body). Muscles worked today are tinted, the lagging group is outlined;
+   from behind the seat muscles show through the shorts and belong to the legs. */
 const FIG = {w:400, h:1000, tw:300, th:750, top:3};   // picture, tile of the map picture, highest level
 const FIG_ORDER = ["chest","back","legs","shoulders","arms","core"];
 /* strength 0..1 -> the level below it and the share of the next one */
@@ -1585,23 +1586,26 @@ function figDraw(k){
     o.drawImage(tmp,0,0);
   });
   const css=getComputedStyle(document.documentElement), hue=n=>css.getPropertyValue(n).trim();
-  /* worked today: the lit skin squared for contrast, brightened, then multiplied with the accent, so the muscle keeps its form */
+  /* worked today: the lit skin squared for contrast, brightened, then multiplied with the accent, so the muscle keeps its form;
+     dark cloth over a muscle is only brightened */
   if(k.w.length){
     const lit=figCanvas(), l=lit.getContext("2d");
     wipe(); t.drawImage(out,0,0); t.globalCompositeOperation="multiply"; t.drawImage(out,0,0);
     l.globalCompositeOperation="lighter"; l.drawImage(tmp,0,0); l.drawImage(tmp,0,0); l.globalAlpha=.65; l.drawImage(tmp,0,0);
+    wipe(); t.drawImage(out,0,0); t.globalCompositeOperation="destination-in"; t.drawImage(map,7*tw/3,2*th,tw/3,th/3,0,0,w,h);
+    l.globalAlpha=1; l.globalCompositeOperation="source-over"; l.drawImage(tmp,0,0);
+    l.globalCompositeOperation="lighter"; l.globalAlpha=.7; l.drawImage(tmp,0,0);
     l.globalAlpha=1; l.globalCompositeOperation="multiply"; l.fillStyle=hue("--accent"); l.fillRect(0,0,w,h);
     l.globalCompositeOperation="source-over"; l.globalAlpha=.24; l.fillRect(0,0,w,h);
     o.globalCompositeOperation="source-atop";
     for(const g of k.w){
       wipe(); t.drawImage(lit,0,0);
-      if(g==="chest"&&k.s==="f"){t.globalAlpha=.45; t.fillStyle=hue("--accent"); t.fillRect(0,0,w,h); t.globalAlpha=1}   // her top is dark cloth
       t.globalCompositeOperation="destination-in";
       t.drawImage(map,FIG_ORDER.indexOf(g)*tw,0,tw,th,0,0,w,h); o.drawImage(tmp,0,0);
     }
   }
   if(k.l){
-    wipe(); t.drawImage(map,FIG_ORDER.indexOf(k.l)*tw,th,tw,th,0,0,w,h);
+    wipe(); t.drawImage(map,FIG_ORDER.indexOf(k.l)*tw,th,tw,th-3,0,0,w,h*(th-3)/th);   // the row below must not bleed in
     t.globalCompositeOperation="source-in"; t.fillStyle=hue("--text"); t.fillRect(0,0,w,h);
     o.globalCompositeOperation="source-over"; o.drawImage(tmp,0,0);
   }

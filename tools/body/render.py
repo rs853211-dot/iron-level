@@ -103,7 +103,7 @@ class Fields:
         front, back = sstep(-N[:, 1], -.10, .30), sstep(N[:, 1], -.10, .30)
         self.bulge = np.zeros(self.n)
         self.group = {g: np.full(self.n, -.05) for g in GROUPS}
-        self.pec = np.zeros(self.n)
+        self.pec, self.under = np.zeros(self.n), np.zeros(self.n)
         b = M.blender(B.person("f", .5))
         q = np.array([k for k in M.base()[1]["body"] if len(k) == 4])
         a = np.linalg.norm(np.cross(b[q[:, 2]] - b[q[:, 0]], b[q[:, 3]] - b[q[:, 1]]), axis=1)
@@ -115,6 +115,8 @@ class Fields:
                 b = h / 1000 * np.sqrt(np.clip(1 - (1 - t) ** 2, 0, 1)) * w
                 if name == "pec":
                     self.pec = b
+                if T is U.BACK and g == "legs" and name[:3] in ("glu", "ham"):      # shows through the shorts
+                    self.under = np.maximum(self.under, b)
                 self.bulge = np.maximum(self.bulge, b)
                 if g:
                     self.group[g] = np.maximum(self.group[g], np.where(w > .35, np.maximum(d, -.05), -.05))
@@ -124,7 +126,7 @@ class Fields:
         self.hand = sel(("wrist", "finger", "metacarpal", "toe", "foot"))
         self.arm = sel(("upperarm", "lowerarm", "wrist", "finger", "metacarpal"))
         self.bulge = self.run(self.bulge, 5) * (1 - self.head) * (1 - self.hand)
-        self.pec = self.run(self.pec, 5)
+        self.pec, self.under = self.run(self.pec, 5), self.run(self.under, 6)
 
 
 def _dense_attr(f, a):
@@ -255,9 +257,11 @@ def skin():
     return m.m
 
 
-def cloth(cut, band=None):
+def cloth(cut, band=None, knit=None):
     m = Mat("cloth")
     c = m.mix(m.noise(7, 3), (.030, .030, .032), (.040, .040, .042))
+    if knit:
+        c = m.mix(m.math("MULTIPLY", m.attr(knit), float(os.environ.get("KNIT", .6))), c, (.085, .084, .086))
     if band:
         c = m.mix(m.math("LESS_THAN", m.attr(band), .022), c, (.105, .105, .108))
     m.link(c, m.b.inputs["Base Color"])
@@ -310,6 +314,7 @@ def clothes(f, sex, P, v):
     cut = np.minimum(np.minimum(waist - z, z - hem), noarm)
     w = sstep(cut, -.03, -.01)
     Q = f.run(P, 40 if sex == "m" else 25, w)
+    Q = f.run(Q, 70, w * np.exp(-(x / .034) ** 4) * sstep(y, .02, .06) * sstep(f.P[:, 2], .86, .90))   # the cloth spans the middle of the seat
     N = normals(Q, f.F)
     if sex == "m":
         out = .005 + .015 * sstep(waist - z, .04, .24) * sstep(x, .035, .10)
@@ -317,8 +322,10 @@ def clothes(f, sex, P, v):
         out = out + fold
     else:
         out = .004
+    out = out + f.under * (.35 + (1.55 if sex == "m" else .95) * v)   # training shorts: seat and hamstrings show as muscles, more with strength
     Q = Q + N * (out * np.ones(f.n))[:, None]
-    obj("shorts", Q, f.F[(cut > -.03)[f.F].all(1)], cloth("cut", "band"), {"cut": cut, "band": waist - z})
+    knit = sstep(f.under, .0004, .0022)
+    obj("shorts", Q, f.F[(cut > -.03)[f.F].all(1)], cloth("cut", "band", "knit"), {"cut": cut, "band": waist - z, "knit": knit})
     cover = cut
     if sex == "f":
         z = z0
@@ -459,7 +466,7 @@ def groove(f):
 
 
 def masks(f, sex, view, path):
-    """three pictures with the muscle groups in R, G, B and head, hands, feet in the last; clothes and hair cover them (the woman's top counts as chest)"""
+    """three pictures with the muscle groups in R, G, B and head, hands, feet (R) and cloth (G) in the last; clothes and hair cover them, except that the woman's top counts as chest and the seat shows through the shorts"""
     for part in (0, 1, 2):
         s = reset(round(PX * ASPECT), PX)
         s.world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
@@ -475,16 +482,18 @@ def masks(f, sex, view, path):
             e = m.node("ShaderNodeEmission")
             m.link(e.outputs[0], m.out.inputs["Surface"])
             e.inputs[0].default_value = (0, 0, 0, 1)
-            on = o.name == "skin" or (o.name == "top" and part == 0)
+            on = o.name == "skin" or (o.name == "top" and part == 0) or (o.name == "shorts" and part == 0 and view == "back")
             if on:
                 c = m.node("ShaderNodeCombineColor")
                 for i, g in enumerate(gs):
-                    if o.name == "top" and g != "chest":
+                    if (o.name, g) in (("top", "back"), ("top", "legs"), ("shorts", "chest"), ("shorts", "back")):
                         continue
                     a = (np.maximum(f.head, f.hand) - .5) * .02 if g == "rest" else f.group[g]
                     o.data.attributes.new("g_" + g, "FLOAT", "POINT").data.foreach_set("value", a)
                     m.link(m.math("MULTIPLY_ADD", m.attr("g_" + g), 700, {"legs": 3.2, "back": 1.6}.get(g, 1.0), clamp=True), c.inputs[i])
                 m.link(c.outputs[0], e.inputs[0])
+            elif part == 2 and o.name in ("top", "shorts"):
+                e.inputs[0].default_value = (0, 1, 0, 1)
             if o.name != "hair":
                 mix, tr = m.node("ShaderNodeMixShader"), m.node("ShaderNodeBsdfTransparent")
                 m.link(m.math("GREATER_THAN", m.attr("bare" if o.name == "skin" else "cut"), 0.0), mix.inputs[0])

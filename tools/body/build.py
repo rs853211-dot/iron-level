@@ -1,7 +1,7 @@
 """build.py RENDERDIR: pictures of render.py -> body/<sex>-<view>-<0..3>.webp and body/<sex>-<view>-map.webp
-The map is one picture whose alpha holds 19 tiles, used by paintFig() in index.html:
+The map is one picture whose alpha holds 20 tiles, used by figDraw() in index.html:
 row 1, 2: per group the muscles, then their outline (TW × TH each); row 3: seven soft weights that add up to 1 and say
-which group's level a pixel is taken from (the last one: head, hands, feet), a third of the size."""
+which group's level a pixel is taken from (the last one: head, hands, feet), then the clothes, a third of the size."""
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -27,7 +27,7 @@ for sex in "mf":
         m = [np.asarray(Image.open(f"{SRC}/{k}-mask{p}.png")).astype(float) / 255 for p in range(3)]
         body = m[0][..., 3]
         g = [m[p][..., c] for p in range(2) for c in range(3)]
-        rest = m[2][..., 0]
+        rest, cloth = m[2][..., 0], m[2][..., 1]
         h, w = body.shape
         # nearest group for every pixel, then softened
         seeds = np.stack([x > .5 for x in g] + [rest > .5])
@@ -43,7 +43,7 @@ for sex in "mf":
         for i in range(6):
             # outline of the whole group: small gaps closed, 2 px line
             c = nd.binary_closing(np.pad(g[i] > .5, 30), nd.generate_binary_structure(2, 1), 16)
-            c = nd.gaussian_filter(c.astype(float), 5)[30:-30, 30:-30] > .5
+            c = nd.binary_fill_holes(nd.gaussian_filter(c.astype(float), 5)[30:-30, 30:-30] > .5)
             if (sex, i) == ("f", 0) and c.any():          # over her top one calm area instead of two muscles
                 pts = np.argwhere(c)
                 im = Image.new("L", (w, h))
@@ -56,6 +56,7 @@ for sex in "mf":
             sheet[TH:2 * TH, i * TW:(i + 1) * TW] = fit(ring * (nd.binary_dilation(body > .5, iterations=2)), TW, TH)
         for i in range(7):
             sheet[2 * TH:, i * (TW // 3):(i + 1) * (TW // 3)] = fit(W[i], TW // 3, TH // 3)
+        sheet[2 * TH:, 7 * (TW // 3):8 * (TW // 3)] = fit(cloth, TW // 3, TH // 3)
         A = (sheet * 255).round()
         A[A < 4] = 0
         A[:2 * TH] = np.where(A[:2 * TH] > 250, 255, A[:2 * TH])
