@@ -1,0 +1,69 @@
+"""build.py RENDERDIR: pictures of render.py -> body/<sex>-<view>-<0..3>.webp and body/<sex>-<view>-map.webp
+The map is one picture whose alpha holds 19 tiles, used by paintFig() in index.html:
+row 1, 2: per group the muscles, then their outline (TW × TH each); row 3: seven soft weights that add up to 1 and say
+which group's level a pixel is taken from (the last one: head, hands, feet), a third of the size."""
+import os, sys
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as nd
+from scipy.spatial import ConvexHull
+
+SRC = sys.argv[1]
+DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../body")
+os.makedirs(DST, exist_ok=True)
+LEVELS = ["0", "0.333", "0.667", "1"]
+TW, TH = 300, 750
+SHORTS = {"m": (.785, .955), "f": (.70, .87)}
+H = {"m": 1.86, "f": 1.70}
+total = 0
+for sex in "mf":
+    for view in ("front", "back"):
+        k = f"{sex}-{view}"
+        for i, l in enumerate(LEVELS):
+            im = Image.open(f"{SRC}/{k}-{l}.png")
+            a = np.asarray(im).astype(float)
+            a[..., 3][a[..., 3] < 6] = 0
+            Image.fromarray(a.round().astype(np.uint8)).save(f"{DST}/{k}-{i}.webp", quality=82, alpha_quality=80, method=6)
+        m = [np.asarray(Image.open(f"{SRC}/{k}-mask{p}.png")).astype(float) / 255 for p in range(3)]
+        body = m[0][..., 3]
+        g = [m[p][..., c] for p in range(2) for c in range(3)]
+        rest = m[2][..., 0]
+        h, w = body.shape
+        # nearest group for every pixel, then softened
+        seeds = np.stack([x > .5 for x in g] + [rest > .5])
+        lo, hi = (round(h - (z + .02) / H[sex] * h) for z in SHORTS[sex][::-1])
+        seeds[2, lo:hi] |= (body[lo:hi] > .5) & ~seeds.any(0)[lo:hi] & (np.abs(np.arange(w) - w / 2) < .19 / H[sex] * h)
+        lab = np.where(seeds.any(0), seeds.argmax(0), -1)
+        idx = nd.distance_transform_edt(lab < 0, return_distances=False, return_indices=True)
+        lab = lab[tuple(idx)]
+        W = np.stack([nd.gaussian_filter((lab == i).astype(float), 11) for i in range(7)])
+        W /= W.sum(0)
+        sheet = np.zeros((TH * 2 + TH // 3, TW * 6))
+        fit = lambda x, tw, th: np.asarray(Image.fromarray(x.astype(np.float32)).resize((tw, th), Image.LANCZOS)).clip(0, 1)
+        for i in range(6):
+            # outline of the whole group: small gaps closed, 2 px line
+            c = nd.binary_closing(np.pad(g[i] > .5, 30), nd.generate_binary_structure(2, 1), 16)
+            c = nd.gaussian_filter(c.astype(float), 5)[30:-30, 30:-30] > .5
+            if (sex, i) == ("f", 0) and c.any():          # over her top one calm area instead of two muscles
+                pts = np.argwhere(c)
+                im = Image.new("L", (w, h))
+                ImageDraw.Draw(im).polygon([(x, y) for y, x in pts[ConvexHull(pts).vertices].tolist()], fill=255)
+                c = nd.gaussian_filter(np.asarray(im) / 255., 6) > .5
+                g[i] = nd.gaussian_filter(c.astype(float), 1.2) * body
+            sheet[:TH, i * TW:(i + 1) * TW] = fit(g[i], TW, TH)
+            d = nd.distance_transform_edt(c) - nd.distance_transform_edt(~c)
+            ring = np.clip(2.3 - np.abs(d - 1.0), 0, 1) if c.any() else d * 0
+            sheet[TH:2 * TH, i * TW:(i + 1) * TW] = fit(ring * (nd.binary_dilation(body > .5, iterations=2)), TW, TH)
+        for i in range(7):
+            sheet[2 * TH:, i * (TW // 3):(i + 1) * (TW // 3)] = fit(W[i], TW // 3, TH // 3)
+        A = (sheet * 255).round()
+        A[A < 4] = 0
+        A[:2 * TH] = np.where(A[:2 * TH] > 250, 255, A[:2 * TH])
+        out = np.full((*A.shape, 4), 255, np.uint8)
+        out[..., 3] = A
+        Image.fromarray(out).save(f"{DST}/{k}-map.webp", lossless=True, exact=True, method=6)
+for f in sorted(os.listdir(DST)):
+    n = os.path.getsize(f"{DST}/{f}")
+    total += n
+    print(f, n // 1024, "KB")
+print(total // 1024, "KB")
