@@ -91,6 +91,8 @@ p{margin:0}
 .track{height:8px;border-radius:99px;background:var(--raised);overflow:hidden}
 .track > i{display:block;height:100%;border-radius:99px;background:var(--accent)}
 .track.grey > i{background:var(--chart-2)}
+.track.white > i{background:var(--text)}
+.track.thin{height:4px}
 .field{display:flex;flex-direction:column;gap:8px;min-width:0}
 .field label{font-size:13px;font-weight:500;color:var(--muted)}
 .field input{height:48px;border-radius:var(--radius-inner);border:1px solid var(--control);background:var(--surface);padding:0 14px;font-size:16px;width:100%;min-width:0}
@@ -116,8 +118,9 @@ p{margin:0}
 .kpi-v{font-size:var(--fs-kpi);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
 .kpi-v small{font-size:13px;color:var(--faint);margin-left:3px}
 
-/* lead: level */
-.lead{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:end}
+/* lead: strength rank, then the level */
+.lead{display:flex;flex-direction:column;gap:10px}
+.lead .row{align-items:baseline}
 .lead-v{font-size:var(--fs-lead);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
 
 /* character */
@@ -407,11 +410,6 @@ const TR={
  "вес одной гантели":["weight of one dumbbell","Gewicht einer Kurzhantel"],
  "блины на обе стороны, кг":["plates, both sides together, kg","Scheiben, beide Seiten zusammen, kg"],
  "вес на стеке":["weight on the stack","Gewicht am Stapel"],
- "Легенда":["Legend","Legende"],
- "Силач":["Strongman","Kraftpaket"],
- "Атлет":["Athlete","Athlet"],
- "Любитель":["Amateur","Amateur"],
- "Новичок":["Beginner","Einsteiger"],
  "Сегодня":["Today","Heute"],
  "Вчера":["Yesterday","Gestern"],
  "Завтра":["Tomorrow","Morgen"],
@@ -505,17 +503,53 @@ const TR={
  "Без отметки":["No mark","Ohne Markierung"],
  "день отдыха":["a rest day","Ruhetag"],
  "отметь, когда ты занимаешься: план подстроится":["mark when you train: the plan adapts","markiere, wann du trainierst: Der Plan passt sich an"],
+ "Ранг силы":["Strength rank","Kraftrang"],
+ "Пока нет":["None yet","Noch keiner"],
+ "{0} из 100":["{0} of 100","{0} von 100"],
+ "Сила до следующего ранга":["Strength to the next rank","Kraft bis zum nächsten Rang"],
+ "Появится после первого упражнения с весом.":["Appears after your first exercise with weight.","Erscheint nach deiner ersten Übung mit Gewicht."],
+ "Пока без результата: {0}.":["No result yet: {0}.","Noch ohne Ergebnis: {0}."],
+ "Уровень {0}":["Level {0}","Level {0}"],
+ "из {0}":["of {0}","von {0}"],
+ "Считается лучшее упражнение группы: расчётный максимум на 1 раз и сколько нужно для следующего ранга.":["The best exercise of the group counts: your estimated one-rep max and what the next rank takes.","Es zählt die beste Übung der Gruppe: dein errechnetes Maximum für 1 Wiederholung und was der nächste Rang verlangt."],
+ "ещё нет результата":["no result yet","noch kein Ergebnis"],
+ "выше только с жимом, тягой или приседом":["higher only with a press, a pull or a squat","höher nur mit Drücken, Ziehen oder Kniebeuge"],
+ "{0} из {1} кг":["{0} of {1} kg","{0} von {1} kg"],
+ "Рабочий подход":["Working set","Arbeitssatz"],
+ "от {0}% твоего лучшего результата. С {1}-го подхода на группу за неделю +{2}, с {3}-го ничего":["from {0}% of your best result. From set {1} per group and week +{2}, from set {3} nothing","ab {0} % deiner Bestleistung. Ab dem {1}. Satz pro Gruppe und Woche +{2}, ab dem {3}. nichts mehr"],
+ "один раз на упражнение за тренировку":["once per exercise and workout","einmal pro Übung und Training"],
+ "от {0} рабочих подходов, раз в день":["from {0} working sets, once a day","ab {0} Arbeitssätzen, einmal am Tag"],
+ "3 рабочих подхода на отстающую группу":["3 working sets for the lagging group","3 Arbeitssätze für die schwächste Gruppe"],
+ "2-й и 3-й день за неделю":["2nd and 3rd day of the week","2. und 3. Trainingstag der Woche"],
+ "Новый уровень: {0}.":["New level: {0}.","Neues Level: {0}."],
+ "без изменений":["no change","unverändert"],
+ "Новый ранг. Сила {0} из 100.":["New rank. Strength {0} of 100.","Neuer Rang. Kraft {0} von 100."],
+ "Сила {0} из 100. Ранг растёт, когда растёт твой лучший результат.":["Strength {0} of 100. The rank rises when your best result does.","Kraft {0} von 100. Der Rang steigt, wenn deine Bestleistung steigt."],
+ "лёгких без опыта: {0}":["light sets without XP: {0}","leichte Sätze ohne XP: {0}"],
+ "после {0} подходов на группу за неделю опыта меньше":["less XP after {0} sets per group and week","weniger XP nach {0} Sätzen pro Gruppe und Woche"],
+ "Рекорды: {0}":["Records: {0}","Rekorde: {0}"],
+ "{0}-й день тренировок за неделю":["Training day {0} this week","{0}. Trainingstag der Woche"],
+ "Только сила. В каждой группе берётся лучшее упражнение и сравнивается с нормой для твоего веса тела и пола: 100 очков — сильнее примерно 4 из 5 тех, кто записывает свои веса. Грудь, спина и ноги считаются вдвойне.":["Strength only. The best exercise of each group is compared with the standard for your bodyweight and sex: 100 points means stronger than about 4 in 5 people who log their lifts. Chest, back and legs count twice.","Nur Kraft. Die beste Übung jeder Gruppe wird mit der Norm für dein Körpergewicht und Geschlecht verglichen: 100 Punkte heißt stärker als etwa 4 von 5 Leuten, die ihre Gewichte aufschreiben. Brust, Rücken und Beine zählen doppelt."],
+ "Ступени ранга":["Rank steps","Rangstufen"],
+ "{0} от {1}":["{0} from {1}","{0} ab {1}"],
+ "Только проделанная работа: рабочие подходы, рекорды и дни тренировок. На ранг не влияет.":["Only the work you put in: working sets, records and training days. It does not affect the rank.","Nur geleistete Arbeit: Arbeitssätze, Rekorde und Trainingstage. Auf den Rang hat es keinen Einfluss."],
+ "Лучший расчётный максимум на 1 раз в упражнении: вес × (1 + повторы ÷ 30). Больше {0} повторов считаются как {0}.":["The best estimated one-rep max in an exercise: weight × (1 + reps ÷ 30). More than {0} reps count as {0}.","Das beste errechnete Maximum für 1 Wiederholung in einer Übung: Gewicht × (1 + Wiederholungen ÷ 30). Mehr als {0} Wiederholungen zählen wie {0}."],
+ "Без ранга":["No rank","Ohne Rang"],
+ "Махи гирей, броски, сани, планка, петли и гиперэкстензия дают опыт, но не ранг: по ним нельзя судить о максимуме. Махи в стороны, сведения, сгибания ног и свои тренажёры поднимают группу только до золота.":["Kettlebell swings, throws, the sled, planks, suspension straps and back extensions without weight give XP but no rank: they say nothing about a maximum. Side raises, flyes, leg curls and your own machines lift a group no higher than gold.","Kettlebell-Schwünge, Würfe, Schlitten, Planks, Schlingen und Rückenstrecken ohne Gewicht geben XP, aber keinen Rang: Sie sagen nichts über ein Maximum. Seitheben, Fliegende, Beinbeuger und eigene Geräte bringen eine Gruppe höchstens bis Gold."],
+ "Недели подряд, в которых было 2 или больше дней тренировок.":["Weeks in a row with 2 or more training days.","Wochen in Folge mit 2 oder mehr Trainingstagen."],
+ "Всё пересчитывается из записей: если удалить тренировку, очки тоже уменьшатся.":["Everything is recounted from your log: delete a workout and the points go down too.","Alles wird aus deinen Einträgen neu berechnet: Löschst du ein Training, sinken auch die Punkte."],
+ "Ранг показывает только одно: насколько ты силён для своего веса тела и пола. Он растёт, когда растут твои лучшие результаты.":["The rank shows one thing only: how strong you are for your bodyweight and sex. It rises when your best results do.","Der Rang zeigt nur eins: wie stark du für dein Körpergewicht und Geschlecht bist. Er steigt, wenn deine Bestleistungen steigen."],
+ "у каждой группы свой ранг, грудь, спина и ноги считаются вдвойне":["every group has its own rank; chest, back and legs count twice","jede Gruppe hat ihren eigenen Rang; Brust, Rücken und Beine zählen doppelt"],
+ "Уровень показывает, сколько ты тренировался. Он считается по журналу: удалишь тренировку, и опыт честно уменьшится.":["The level shows how much you have trained. It is counted from your log: delete a workout and the XP honestly goes down.","Das Level zeigt, wie viel du trainiert hast. Es wird aus dem Tagebuch berechnet: Löschst du ein Training, sinken die XP ehrlich mit."],
+ "Ранг Серебро":["Silver rank","Rang Silber"],
+ "Ранг Золото":["Gold rank","Rang Gold"],
+ "Ранг Платина":["Platinum rank","Rang Platin"],
+ "пять рангов, от 0 до 100 очков, в каждом, кроме последнего, три ступени":["five ranks from 0 to 100 points, each but the last with three steps","fünf Ränge von 0 bis 100 Punkten, bis auf den letzten mit je drei Stufen"],
+ "Группы мышц":["Muscle groups","Muskelgruppen"],
  "Опыт и уровни":["XP and levels","XP und Level"],
- "За тренировки начисляется опыт. Уровни, рекорды и достижения считаются по журналу: удалишь тренировку, и опыт честно уменьшится.":["Workouts earn XP. Levels, records and achievements are counted from your log: delete a workout and the XP honestly goes down.","Für Trainings gibt es XP. Level, Rekorde und Erfolge werden aus dem Tagebuch berechnet: Löschst du ein Training, sinken die XP ehrlich mit."],
- "Подход":["Set","Satz"],
- "Третья тренировка за неделю":["Third workout of the week","Drittes Training der Woche"],
- "Ранги и отдых":["Ranks and rest","Ränge und Erholung"],
- "У каждой группы мышц свой ранг по силе. Группе, которую ты качал сегодня или вчера, лучше дать отдохнуть.":["Every muscle group has its own strength rank. A group you trained today or yesterday is better left to rest.","Jede Muskelgruppe hat ihren eigenen Kraftrang. Eine Gruppe, die du heute oder gestern trainiert hast, sollte besser ruhen."],
  "Бронза → Элита":["Bronze → Elite","Bronze → Elite"],
- "пять рангов, сила от 0 до 100":["five ranks, strength from 0 to 100","fünf Ränge, Kraft von 0 bis 100"],
  "Отдыхает":["Resting","Erholt sich"],
  "группу качали сегодня или вчера":["the group was trained today or yesterday","die Gruppe wurde heute oder gestern trainiert"],
- "дней с прошлой тренировки":["days since the last workout","Tage seit dem letzten Training"],
  "Серия":["Streak","Serie"],
  "недели подряд с двумя и больше тренировками":["weeks in a row with two or more workouts","Wochen in Folge mit zwei oder mehr Trainings"],
  "Твой зал и данные":["Your gym and data","Dein Studio und deine Daten"],
@@ -597,13 +631,12 @@ const TR={
  "Тренировки, 30 дн":["Workouts, 30 d","Trainings, 30 T."],
  "Объём, 30 дн":["Volume, 30 d","Volumen, 30 T."],
  "На этой неделе":["This week","Diese Woche"],
- "из 3":["of 3","von 3"],
  "Дней с последней тренировки":["Days since the last workout","Tage seit dem letzten Training"],
  "Перерыв":["Break","Pause"],
  "Задание на сегодня":["Today's quest","Aufgabe für heute"],
  "Выполнено.":["Done.","Erledigt."],
- "3 подхода на {0}: эта группа отстаёт сильнее всего.":["3 sets for {0}: this group lags the most.","3 Sätze für {0}: Diese Gruppe liegt am weitesten zurück."],
- "{0} из 3 подходов сегодня":["{0} of 3 sets today","{0} von 3 Sätzen heute"],
+ "3 рабочих подхода на {0}: эта группа отстаёт сильнее всего.":["3 working sets for {0}: this group lags the most.","3 Arbeitssätze für {0}: Diese Gruppe liegt am weitesten zurück."],
+ "{0} из 3 рабочих подходов сегодня":["{0} of 3 working sets today","{0} von 3 Arbeitssätzen heute"],
  "Продолжить тренировку":["Continue workout","Training fortsetzen"],
  "Начать тренировку":["Start workout","Training starten"],
  "Ранги мышц":["Muscle ranks","Muskelränge"],
@@ -636,9 +669,7 @@ const TR={
  "День программы":["Program day","Programmtag"],
  "В твоём зале нет тренажёров для этого дня. Включи их в «Мой зал».":["Your gym has no machines for this day. Turn them on in “My gym”.","Dein Studio hat keine Geräte für diesen Tag. Aktiviere sie unter „Mein Studio“."],
  "В этом дне пока нет упражнений. Добавь их в «Профиль → Программа → Изменить».":["This day has no exercises yet. Add them in “Profile → Program → Change”.","Dieser Tag hat noch keine Übungen. Füge sie unter „Profil → Programm → Ändern“ hinzu."],
- "На этой неделе {0} из 3. Третья даёт +10% опыта.":["This week: {0} of 3. The third one gives +10% XP.","Diese Woche: {0} von 3. Das dritte gibt +10 % XP."],
  "Как начисляется опыт":["How XP is earned","So gibt es XP"],
- "Каждый подход":["Every set","Jeder Satz"],
  "Рекорд в упражнении":["Record in an exercise","Rekord in einer Übung"],
  "Тренировка завершена":["Workout finished","Training abgeschlossen"],
  "Пустая тренировка":["Empty workout","Leeres Training"],
@@ -783,14 +814,11 @@ const TR={
  "Удалить {0}":["Delete {0}","{0} löschen"],
  "Итоги тренировки":["Workout summary","Trainingsergebnis"],
  "Получено опыта":["XP earned","XP erhalten"],
- "Новый уровень: {0}, {1}.":["New level: {0}, {1}.","Neues Level: {0}, {1}."],
  "Уровень {0}: {1} из {2} XP до следующего.":["Level {0}: {1} of {2} XP to the next.","Level {0}: {1} von {2} XP bis zum nächsten."],
  "Объём":["Volume","Volumen"],
  "Рекордов":["Records","Rekorde"],
  "Как начислен опыт":["How the XP was earned","So kamen die XP zusammen"],
- "{0} по {1} XP":["{0} at {1} XP each","{0} zu je {1} XP"],
  "Задание: {0}":["Quest: {0}","Aufgabe: {0}"],
- "3-я тренировка за неделю, +10%":["3rd workout of the week, +10%","3. Training der Woche, +10 %"],
  "Итого":["Total","Gesamt"],
  "Новые достижения":["New achievements","Neue Erfolge"],
  "Отстаёт {0}. Начни с неё следующую тренировку, это ещё +{1} XP.":["Lagging: {0}. Start your next workout with it for another +{1} XP.","Im Rückstand: {0}. Beginne dein nächstes Training damit, das bringt weitere +{1} XP."],
@@ -844,7 +872,6 @@ const TR={
  "Настроить тренажёры":["Set up machines","Geräte einrichten"],
  "Достижения":["Achievements","Erfolge"],
  "Как считается":["How it is counted","So wird gerechnet"],
- "Рекорд: лучший расчётный максимум на 1 раз в упражнении по формуле Эпли, вес × (1 + повторы ÷ 30). Сила группы: твой лучший результат относительно веса тела, где 100 = уверенный продвинутый уровень. Серия: недели подряд, в которых было 2 или больше тренировок. Опыт пересчитывается из записей, поэтому после удаления тренировки он тоже уменьшится.":["Record: your best estimated one-rep max in an exercise by the Epley formula, weight × (1 + reps ÷ 30). Group strength: your best result relative to bodyweight, where 100 = a solid advanced level. Streak: weeks in a row with 2 or more workouts. XP is recomputed from your records, so deleting a workout lowers it too.","Rekord: dein bestes geschätztes Maximum für eine Wiederholung in einer Übung nach der Epley-Formel, Gewicht × (1 + Wdh. ÷ 30). Gruppenkraft: dein bestes Ergebnis im Verhältnis zum Körpergewicht, wobei 100 = solides fortgeschrittenes Niveau. Serie: Wochen in Folge mit 2 oder mehr Trainings. XP werden aus den Einträgen neu berechnet, daher sinken sie auch, wenn du ein Training löschst."],
  "Как пользоваться":["How to use the app","So funktioniert die App"],
  "Данные":["Data","Daten"],
  "Записи хранятся в твоём личном разделе этой страницы: видишь только ты, на любом устройстве под своим аккаунтом.":["Your records are kept in your private area of this page: only you see them, on any device under your account.","Deine Einträge liegen in deinem privaten Bereich dieser Seite: Nur du siehst sie, auf jedem Gerät mit deinem Konto."],
@@ -888,7 +915,7 @@ const TR={
  "Данные в браузере повреждены. Копия сохранена. Загрузи резервную копию: «Восстановить из файла»":["The data in the browser is damaged. A copy was kept. Load a backup: “Restore from file”","Die Daten im Browser sind beschädigt. Eine Kopie wurde gesichert. Lade ein Backup: „Aus Datei wiederherstellen“"],
  "Браузер не даёт хранить данные. Приложение не сможет сохранять тренировки":["The browser does not allow storing data. The app cannot save workouts","Der Browser erlaubt kein Speichern. Die App kann keine Trainings sichern"]
 };
-const PL={"подход":[["set","sets"],["Satz","Sätze"]],"тренировка":[["workout","workouts"],["Training","Trainings"]],"неделя":[["week","weeks"],["Woche","Wochen"]],"день":[["day","days"],["Tag","Tage"]],"тренажёр":[["machine","machines"],["Gerät","Geräte"]],"упражнение":[["exercise","exercises"],["Übung","Übungen"]],"рекордный подход":[["record set","record sets"],["Rekordsatz","Rekordsätze"]],"свой":[["of your own","of your own"],["eigenes","eigene"]]};
+const PL={"подход":[["set","sets"],["Satz","Sätze"]],"тренировка":[["workout","workouts"],["Training","Trainings"]],"неделя":[["week","weeks"],["Woche","Wochen"]],"день":[["day","days"],["Tag","Tage"]],"тренажёр":[["machine","machines"],["Gerät","Geräte"]],"упражнение":[["exercise","exercises"],["Übung","Übungen"]],"рабочий подход":[["working set","working sets"],["Arbeitssatz","Arbeitssätze"]],"свой":[["of your own","of your own"],["eigenes","eigene"]]};
 function T(s,...a){
   let o=s;
   if(LANG!=="ru"){const r=TR[s]; if(r) o=r[LANG==="en"?0:1]||s}
@@ -909,89 +936,92 @@ const GROUP_KEYS = Object.keys(GROUPS);
 // selectorized rows, a SYNRGY360 functional station, sled turf, Taurus assisted chin/dip, a decline bench.
 const ZONES = {hs:"Hammer Strength · рычажные",lf:"Life Fitness · блочные",cable:"Кроссовер и блоки",func:"Функциональная зона · SYNRGY360",free:"Свободные веса",bw:"Свой вес и станции",custom:"Мои тренажёры"};
 const ZONE_ORDER = ["hs","lf","cable","func","free","bw","custom"];
+// t: one-rep max of an advanced man of 80 kg ÷ 80 kg (stronger than about 4 in 5 people who log this exercise; Strength Level, 2026-12).
+//    No t: swings, throws, sleds, planks and unloaded back extensions say nothing about a maximum, so they give XP but no rank.
+// iso: a small-muscle exercise, it can lift its group no higher than ISO_CAP
 const EX = [
  // Hammer Strength plate-loaded
- {id:"hs-bench",n:"Iso-Lateral Bench Press",ru:"жим от груди",g:"chest",t:1.4,z:"hs",plates:true},
- {id:"hs-incl",n:"Iso-Lateral Incline Press",ru:"жим на наклонной",g:"chest",t:1.2,z:"hs",plates:true},
- {id:"hs-decl",n:"Iso-Lateral Decline Press",ru:"жим под отрицательным углом",g:"chest",t:1.5,z:"hs",plates:true},
- {id:"hs-shp",n:"Iso-Lateral Shoulder Press",ru:"жим над головой",g:"shoulders",t:1,z:"hs",plates:true},
- {id:"hs-flat",n:"Iso-Lateral Front Lat Pulldown",ru:"тяга сверху",g:"back",t:1.2,z:"hs",plates:true},
- {id:"hs-hrow",n:"Iso-Lateral High Row",ru:"тяга сверху к груди",g:"back",t:1.3,z:"hs",plates:true},
- {id:"hs-lrow",n:"Iso-Lateral Low Row",ru:"тяга к поясу",g:"back",t:1.3,z:"hs",plates:true},
- {id:"hs-super",n:"Iso-Lateral Super Incline Press",ru:"жим на крутой наклонной",g:"chest",t:1.1,z:"hs",plates:true},
- {id:"hs-wpull",n:"Iso-Lateral Wide Pulldown",ru:"тяга сверху широким хватом",g:"back",t:1.2,z:"hs",plates:true},
- {id:"hs-row",n:"Iso-Lateral Row",ru:"тяга сидя",g:"back",t:1.3,z:"hs",plates:true},
- {id:"hs-legp",n:"Iso-Lateral Leg Press",ru:"жим ногами",g:"legs",t:3.5,z:"hs",plates:true},
- {id:"hs-hack",n:"Linear Hack Press",ru:"гакк-присед",g:"legs",t:2.5,z:"hs",plates:true},
- {id:"hs-vsquat",n:"V-Squat",ru:"V-присед",g:"legs",t:2.5,z:"hs",plates:true},
- {id:"hs-llegp",n:"Linear Leg Press",ru:"жим ногами",g:"legs",t:3.5,z:"hs",plates:true},
- {id:"hs-gdrive",n:"Glute Drive",ru:"ягодичный мост",g:"legs",t:2,z:"hs",plates:true},
- {id:"hs-calf",n:"Seated Calf Raise",ru:"икры сидя",g:"legs",t:1.5,z:"hs",plates:true},
- {id:"hs-ab",n:"Abdominal/Oblique Crunch",ru:"скручивания",g:"core",t:1,z:"hs",plates:true},
+ {id:"hs-bench",n:"Iso-Lateral Bench Press",ru:"жим от груди",g:"chest",t:1.5,z:"hs",plates:true},
+ {id:"hs-incl",n:"Iso-Lateral Incline Press",ru:"жим на наклонной",g:"chest",t:1.35,z:"hs",plates:true},
+ {id:"hs-decl",n:"Iso-Lateral Decline Press",ru:"жим под отрицательным углом",g:"chest",t:1.6,z:"hs",plates:true},
+ {id:"hs-shp",n:"Iso-Lateral Shoulder Press",ru:"жим над головой",g:"shoulders",t:1.2,z:"hs",plates:true},
+ {id:"hs-flat",n:"Iso-Lateral Front Lat Pulldown",ru:"тяга сверху",g:"back",t:1.25,z:"hs",plates:true},
+ {id:"hs-hrow",n:"Iso-Lateral High Row",ru:"тяга сверху к груди",g:"back",t:1.4,z:"hs",plates:true},
+ {id:"hs-lrow",n:"Iso-Lateral Low Row",ru:"тяга к поясу",g:"back",t:1.5,z:"hs",plates:true},
+ {id:"hs-super",n:"Iso-Lateral Super Incline Press",ru:"жим на крутой наклонной",g:"chest",t:1.25,z:"hs",plates:true},
+ {id:"hs-wpull",n:"Iso-Lateral Wide Pulldown",ru:"тяга сверху широким хватом",g:"back",t:1.25,z:"hs",plates:true},
+ {id:"hs-row",n:"Iso-Lateral Row",ru:"тяга сидя",g:"back",t:1.6,z:"hs",plates:true},
+ {id:"hs-legp",n:"Iso-Lateral Leg Press",ru:"жим ногами",g:"legs",t:3.6,z:"hs",plates:true},
+ {id:"hs-hack",n:"Linear Hack Press",ru:"гакк-присед",g:"legs",t:2.6,z:"hs",plates:true},
+ {id:"hs-vsquat",n:"V-Squat",ru:"V-присед",g:"legs",t:2.6,z:"hs",plates:true},
+ {id:"hs-llegp",n:"Linear Leg Press",ru:"жим ногами",g:"legs",t:3.6,z:"hs",plates:true},
+ {id:"hs-gdrive",n:"Glute Drive",ru:"ягодичный мост",g:"legs",t:2.2,z:"hs",plates:true},
+ {id:"hs-calf",n:"Seated Calf Raise",ru:"икры сидя",g:"legs",t:1.55,iso:true,z:"hs",plates:true},
+ {id:"hs-ab",n:"Abdominal/Oblique Crunch",ru:"скручивания",g:"core",t:1.3,z:"hs",plates:true},
  // Life Fitness Insignia selectorized
- {id:"lf-chest",n:"Chest Press",ru:"жим от груди",g:"chest",t:1.2,z:"lf"},
- {id:"lf-fly",n:"Pectoral Fly / Rear Delt",ru:"бабочка и задняя дельта",g:"chest",t:.8,z:"lf"},
- {id:"lf-shp",n:"Shoulder Press",ru:"жим над головой",g:"shoulders",t:.8,z:"lf"},
- {id:"lf-lat",n:"Lat Pulldown",ru:"тяга сверху",g:"back",t:1.1,z:"lf"},
- {id:"lf-row",n:"Seated Row",ru:"тяга сидя",g:"back",t:1.1,z:"lf"},
- {id:"lf-back",n:"Back Extension",ru:"разгибание спины",g:"back",t:1,z:"lf"},
- {id:"lf-legp",n:"Leg Press",ru:"жим ногами",g:"legs",t:3,z:"lf"},
- {id:"lf-ext",n:"Leg Extension",ru:"разгибание ног",g:"legs",t:1.2,z:"lf"},
- {id:"lf-scurl",n:"Seated Leg Curl",ru:"сгибание ног сидя",g:"legs",t:.9,z:"lf"},
- {id:"lf-abd",n:"Hip Abductor",ru:"разведение ног",g:"legs",t:1,z:"lf"},
- {id:"lf-add",n:"Hip Adductor",ru:"сведение ног",g:"legs",t:1,z:"lf"},
- {id:"lf-glute",n:"Glute",ru:"ягодичные",g:"legs",t:.8,z:"lf"},
- {id:"lf-bic",n:"Biceps Curl",ru:"бицепс",g:"arms",t:.55,z:"lf"},
- {id:"lf-tri",n:"Triceps Extension",ru:"трицепс",g:"arms",t:.6,z:"lf"},
- {id:"lf-pcurl",n:"Prone Leg Curl",ru:"сгибание ног лёжа",g:"legs",t:.9,z:"lf"},
- {id:"lf-tpress",n:"Triceps Press",ru:"жим на трицепс сидя",g:"arms",t:1,z:"lf"},
- {id:"lf-abdc",n:"Abdominal Crunch",ru:"скручивания",g:"core",t:.9,z:"lf"},
- {id:"lf-torso",n:"Torso Rotation",ru:"вращение корпуса",g:"core",t:.9,z:"lf"},
+ {id:"lf-chest",n:"Chest Press",ru:"жим от груди",g:"chest",t:1.5,z:"lf"},
+ {id:"lf-fly",n:"Pectoral Fly / Rear Delt",ru:"бабочка и задняя дельта",g:"chest",t:1.35,iso:true,z:"lf"},
+ {id:"lf-shp",n:"Shoulder Press",ru:"жим над головой",g:"shoulders",t:1.2,z:"lf"},
+ {id:"lf-lat",n:"Lat Pulldown",ru:"тяга сверху",g:"back",t:1.25,z:"lf"},
+ {id:"lf-row",n:"Seated Row",ru:"тяга сидя",g:"back",t:1.6,z:"lf"},
+ {id:"lf-back",n:"Back Extension",ru:"разгибание спины",g:"back",t:1.7,iso:true,z:"lf"},
+ {id:"lf-legp",n:"Leg Press",ru:"жим ногами",g:"legs",t:2.7,z:"lf"},
+ {id:"lf-ext",n:"Leg Extension",ru:"разгибание ног",g:"legs",t:1.55,iso:true,z:"lf"},
+ {id:"lf-scurl",n:"Seated Leg Curl",ru:"сгибание ног сидя",g:"legs",t:1.25,iso:true,z:"lf"},
+ {id:"lf-abd",n:"Hip Abductor",ru:"разведение ног",g:"legs",t:1.5,iso:true,z:"lf"},
+ {id:"lf-add",n:"Hip Adductor",ru:"сведение ног",g:"legs",t:1.6,iso:true,z:"lf"},
+ {id:"lf-glute",n:"Glute",ru:"ягодичные",g:"legs",t:1.1,iso:true,z:"lf"},
+ {id:"lf-bic",n:"Biceps Curl",ru:"бицепс",g:"arms",t:.9,z:"lf"},
+ {id:"lf-tri",n:"Triceps Extension",ru:"трицепс",g:"arms",t:1.15,z:"lf"},
+ {id:"lf-pcurl",n:"Prone Leg Curl",ru:"сгибание ног лёжа",g:"legs",t:1,iso:true,z:"lf"},
+ {id:"lf-tpress",n:"Triceps Press",ru:"жим на трицепс сидя",g:"arms",t:1.7,z:"lf"},
+ {id:"lf-abdc",n:"Abdominal Crunch",ru:"скручивания",g:"core",t:1.3,z:"lf"},
+ {id:"lf-torso",n:"Torso Rotation",ru:"вращение корпуса",g:"core",t:1.2,z:"lf"},
  // cables
- {id:"fly",n:"Сведение в кроссовере",g:"chest",t:.35,z:"cable"},
- {id:"lat",n:"Тяга верхнего блока",g:"back",t:1.2,z:"cable"},
- {id:"cab-row",n:"Тяга нижнего блока",g:"back",t:1,z:"cable"},
- {id:"cab-face",n:"Тяга каната к лицу",g:"shoulders",t:.35,z:"cable"},
- {id:"pushd",n:"Разгибания на блоке",g:"arms",t:.75,z:"cable"},
- {id:"cab-curl",n:"Сгибания на нижнем блоке",g:"arms",t:.55,z:"cable"},
- {id:"cable-cr",n:"Скручивания на блоке",g:"core",t:.7,z:"cable"},
+ {id:"fly",n:"Сведение в кроссовере",g:"chest",t:.65,iso:true,z:"cable"},
+ {id:"lat",n:"Тяга верхнего блока",g:"back",t:1.25,z:"cable"},
+ {id:"cab-row",n:"Тяга нижнего блока",g:"back",t:1.3,z:"cable"},
+ {id:"cab-face",n:"Тяга каната к лицу",g:"shoulders",t:.8,iso:true,z:"cable"},
+ {id:"pushd",n:"Разгибания на блоке",g:"arms",t:.9,z:"cable"},
+ {id:"cab-curl",n:"Сгибания на нижнем блоке",g:"arms",t:.7,z:"cable"},
+ {id:"cable-cr",n:"Скручивания на блоке",g:"core",t:1.1,z:"cable"},
  // Life Fitness SYNRGY360 and the sled turf
- {id:"s360-kbs",n:"Махи гирей",g:"legs",t:.6,z:"func"},
- {id:"s360-gob",n:"Гоблет-присед с гирей",g:"legs",t:.6,z:"func"},
- {id:"s360-trx",n:"Тяга в петлях TRX",g:"back",t:1.8,bw:true,z:"func"},
- {id:"s360-slam",n:"Броски слэмбола",g:"core",t:.25,z:"func"},
- {id:"sled",n:"Толкание саней",g:"legs",t:2.5,z:"func"},
+ {id:"s360-kbs",n:"Махи гирей",g:"legs",z:"func"},
+ {id:"s360-gob",n:"Гоблет-присед с гирей",g:"legs",t:.65,z:"func"},
+ {id:"s360-trx",n:"Тяга в петлях TRX",g:"back",bw:true,z:"func"},
+ {id:"s360-slam",n:"Броски слэмбола",g:"core",z:"func"},
+ {id:"sled",n:"Толкание саней",g:"legs",z:"func"},
  // free weights
  {id:"bench",n:"Жим лёжа",g:"chest",t:1.5,z:"free"},
- {id:"incbb",n:"Жим штанги на наклонной",g:"chest",t:1.25,z:"free"},
- {id:"incdb",n:"Жим гантелей на наклонной",g:"chest",t:.5,per:true,z:"free"},
+ {id:"incbb",n:"Жим штанги на наклонной",g:"chest",t:1.35,z:"free"},
+ {id:"incdb",n:"Жим гантелей на наклонной",g:"chest",t:.57,per:true,z:"free"},
  {id:"declbb",n:"Жим лёжа головой вниз",g:"chest",t:1.6,z:"free"},
- {id:"dead",n:"Становая тяга",g:"back",t:2.5,z:"free"},
+ {id:"dead",n:"Становая тяга",g:"back",t:2.3,z:"free"},
  {id:"row",n:"Тяга штанги в наклоне",g:"back",t:1.3,z:"free"},
- {id:"dbrow",n:"Тяга гантели одной рукой",g:"back",t:.6,z:"free"},
+ {id:"dbrow",n:"Тяга гантели одной рукой",g:"back",t:.67,z:"free"},
  {id:"squat",n:"Присед со штангой",g:"legs",t:2,z:"free"},
- {id:"smith",n:"Присед в машине Смита",g:"legs",t:1.8,z:"free"},
- {id:"rdl",n:"Румынская тяга",g:"legs",t:2,z:"free"},
- {id:"hipthr",n:"Ягодичный мост со штангой",g:"legs",t:2.2,z:"free"},
- {id:"lunge",n:"Выпады с гантелями",g:"legs",t:.35,per:true,z:"free"},
- {id:"press",n:"Жим ногами",g:"legs",t:3.5,z:"free"},
- {id:"ohp",n:"Армейский жим",g:"shoulders",t:1,z:"free"},
- {id:"dbsp",n:"Жим гантелей сидя",g:"shoulders",t:.33,per:true,z:"free"},
- {id:"lat-r",n:"Махи гантелями в стороны",g:"shoulders",t:.17,per:true,z:"free"},
+ {id:"smith",n:"Присед в машине Смита",g:"legs",t:1.75,z:"free"},
+ {id:"rdl",n:"Румынская тяга",g:"legs",t:1.85,z:"free"},
+ {id:"hipthr",n:"Ягодичный мост со штангой",g:"legs",t:2.3,z:"free"},
+ {id:"lunge",n:"Выпады с гантелями",g:"legs",t:.5,per:true,z:"free"},
+ {id:"press",n:"Жим ногами",g:"legs",t:3.6,z:"free"},
+ {id:"ohp",n:"Армейский жим",g:"shoulders",t:.95,z:"free"},
+ {id:"dbsp",n:"Жим гантелей сидя",g:"shoulders",t:.48,per:true,z:"free"},
+ {id:"lat-r",n:"Махи гантелями в стороны",g:"shoulders",t:.27,iso:true,per:true,z:"free"},
  {id:"curl",n:"Подъём штанги на бицепс",g:"arms",t:.75,z:"free"},
- {id:"hammer",n:"Молотки с гантелями",g:"arms",t:.27,per:true,z:"free"},
- {id:"french",n:"Французский жим",g:"arms",t:.5,z:"free"},
- {id:"plank-w",n:"Планка с весом",g:"core",t:.5,z:"free"},
+ {id:"hammer",n:"Молотки с гантелями",g:"arms",t:.39,per:true,z:"free"},
+ {id:"french",n:"Французский жим",g:"arms",t:.8,z:"free"},
+ {id:"plank-w",n:"Планка с весом",g:"core",z:"free"},
  // bodyweight and stations
  {id:"pull",n:"Подтягивания",g:"back",t:1.7,bw:true,z:"bw"},
- {id:"dips",n:"Отжимания на брусьях",g:"chest",t:1.9,bw:true,z:"bw"},
- {id:"hyper",n:"Гиперэкстензия",g:"back",t:1.4,bw:true,z:"bw"},
+ {id:"dips",n:"Отжимания на брусьях",g:"chest",t:2,bw:true,z:"bw"},
+ {id:"hyper",n:"Гиперэкстензия",g:"back",bw:true,z:"bw"},
  {id:"hang",n:"Подъём ног в висе",g:"core",t:2.2,bw:true,z:"bw"},
  // Taurus IT95 weight-assisted chin/dip combo
  {id:"as-pull",n:"Подтягивания в гравитроне",ru:"Taurus Chin/Dip",g:"back",t:1.7,assist:true,z:"bw"},
- {id:"as-dip",n:"Отжимания на брусьях в гравитроне",ru:"Taurus Chin/Dip",g:"chest",t:1.9,assist:true,z:"bw"}
+ {id:"as-dip",n:"Отжимания на брусьях в гравитроне",ru:"Taurus Chin/Dip",g:"chest",t:2,assist:true,z:"bw"}
 ];
-const CUSTOM_T = {chest:1.1,back:1.1,legs:2.5,shoulders:.8,arms:.55,core:.8};
+const CUSTOM_T = {chest:1.5,back:1.5,legs:2.6,shoulders:1.2,arms:.9,core:1.2};
 
 /* ---------- programs: each slot lists catalog ids by preference; a hidden one falls back to its muscle group ---------- */
 const EXG = Object.fromEntries(EX.map(e=>[e.id,e.g]));
@@ -1073,16 +1103,19 @@ function buildDay(progId,dayId,hidden,all){
 }
 let EXM = {}, ALL = [];
 function rebuildEx(){
-  const custom = ((S.profile&&S.profile.custom)||[]).map(c=>Object.assign({t:CUSTOM_T[c.g]||1,z:"custom"},c));
+  const custom = ((S.profile&&S.profile.custom)||[]).map(c=>Object.assign({t:CUSTOM_T[c.g]||1,iso:c.g!=="arms"&&c.g!=="core",z:"custom"},c));
   ALL = EX.concat(custom); EXM = Object.fromEntries(ALL.map(e=>[e.id,e]));
   rebuildPrograms(S.profile&&S.profile.programs);
 }
 const isHidden = id => !!(S.profile&&S.profile.hidden&&S.profile.hidden.includes(id));
 const exTitle = e => e.ru ? `${e.n} · ${e.ru}` : e.n;
 const exHint = e => e.bw?T("вес тела плюс доп. вес"):e.assist?T("противовес: чем меньше, тем тяжелее"):e.per?T("вес одной гантели"):e.plates?T("блины на обе стороны, кг"):e.z==="lf"||e.z==="cable"?T("вес на стеке"):"";
-const XP = {set:5, pr:25, done:30, quest:15, week3:.10};
+/* ---------- points: the level counts training done, the rank measures strength; neither feeds the other ----------
+   A set pays when it is work (WORK of the best of the last WORK_DAYS days), in full for the first SETS_FULL of a group in a week,
+   half up to SETS_MAX, then nothing: warm-ups and endless easy sets do not raise the level. */
+const XP = {set:6, half:3, pr:20, done:20, quest:15, week:{2:15,3:25}};
+const SETS_FULL=10, SETS_MAX=20, WORK=.7, WORK_DAYS=90, DONE_SETS=3, PR_STEP=1.005, REP_CAP=15;
 const levelNeed = L => 100 + 50*(L-1);
-const rankOf = L => L>=15?T("Легенда"):L>=10?T("Силач"):L>=6?T("Атлет"):L>=3?T("Любитель"):T("Новичок");
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1091,7 +1124,9 @@ const NF = {};
 const fmt = (n,d=0) => (NF[d]||(NF[d]=new Intl.NumberFormat(LOCALE[LANG],{minimumFractionDigits:d,maximumFractionDigits:d}))).format(n);
 const fmtW = n => new Intl.NumberFormat(LOCALE[LANG],{maximumFractionDigits:1}).format(n);
 const sign = (n,d) => (n>0?"+":n<0?"−":"")+fmt(Math.abs(n),d);
-const e1rm = (w,r) => r<=0?0: r===1? w : w*(1+r/30);
+/* Epley; more than REP_CAP reps say little about the maximum, so they count as REP_CAP */
+const e1rm = (w,r) => r<=0?0: r===1? w : w*(1+Math.min(r,REP_CAP)/30);
+const beats = (v,best) => best>0&&v>=best*PR_STEP;
 const today = () => dkey(new Date());
 function dkey(d){const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
 function parseD(k){const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)}
@@ -1432,45 +1467,53 @@ const S = {profile:null, workouts:[], demo:false, tab:"home", active:null, summa
 rebuildEx();
 
 /* ---------- derived numbers: all XP is recomputed from the log, so it never drifts ---------- */
-function derive(){
-  const bw = (S.profile&&+S.profile.bw)||75;
-  const ws = [...S.workouts].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t||0)-(b.t||0));
-  const best = {}, bestW = {}, weekCount = {}, weekGroups = {};
-  let xp=0, prs=0, volume=0, level=1, into=0, maxStreak=0;
+function derive(extra){
+  const bw = (S.profile&&+S.profile.bw)||75, sex=S.profile&&S.profile.sex;
+  const ws = S.workouts.concat(extra?[extra]:[]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t||0)-(b.t||0));
+  const best = {}, bestW = {}, weekCount = {}, weekGroups = {}, weekWork = {}, weekDone = {}, streaks = {}, days = {}, hist = {};
+  let xp=0, prs=0, volume=0, level=1, into=0, maxStreak=0, top={}, score=0;
   const unlocked = {}; const perW = {}; let cum=null;
   for(const w of ws){
-    const wk = weekKey(w.date);
-    weekCount[wk]=(weekCount[wk]||0)+1;
-    const lagG = lagging(groupStrength(best,bw));
-    let gained = XP.done, wPR=[], setsBy={}, vol=0, prSets=0, nSets=0;
+    const wk = weekKey(w.date), work=weekWork[wk]||(weekWork[wk]={});
+    if(!days[w.date]){days[w.date]={}; weekCount[wk]=(weekCount[wk]||0)+1; if(weekCount[wk]===2) streaks[wk]=(streaks[addDays(wk,-7)]||0)+1}
+    const day = days[w.date], from=addDays(w.date,-WORK_DAYS), levelBefore=level, scoreBefore=score;
+    const lagG = lagging(groupStrength(top));
+    const setsBy={}, workBy={}, before={}, wPR=[]; let vol=0, nSets=0, nWork=0, xpSets=0;
     for(const ex of w.exercises||[]){
       const e=EXM[ex.ex]; if(!e) continue;
-      for(const s of ex.sets||[]){
-        const r=+s.r||0; if(r<=0) continue;
-        const v = e1rm(loadW(ex.ex,s,bw),r);
-        gained += XP.set; nSets++;
+      const sets=(ex.sets||[]).filter(s=>+s.r>0); if(!sets.length) continue;
+      if(!(ex.ex in before)) before[ex.ex]=best[ex.ex]||0;
+      const vs=sets.map(s=>e1rm(loadW(ex.ex,s,bw),+s.r)), max=Math.max(...vs), h=hist[ex.ex]||(hist[ex.ex]=[]);
+      let ref=max; for(let i=h.length-1;i>=0&&h[i].d>=from;i--) ref=Math.max(ref,h[i].v);
+      h.push({d:w.date,v:max});
+      sets.forEach((s,i)=>{
+        const r=+s.r; nSets++; setsBy[e.g]=(setsBy[e.g]||0)+1;
         vol += e.assist?loadW(ex.ex,s,bw)*r:(e.per?2:1)*(+s.w||0)*r + (e.bw?bw*r:0);
-        setsBy[e.g]=(setsBy[e.g]||0)+1;
-        if(best[ex.ex]!=null && v>best[ex.ex]+0.01){gained+=XP.pr;prs++;prSets++;if(!wPR.includes(ex.ex))wPR.push(ex.ex)}
-        if(best[ex.ex]==null||v>best[ex.ex]) best[ex.ex]=v;
         bestW[ex.ex]=Math.max(bestW[ex.ex]||0,+s.w||0);
-      }
+        if(vs[i]<ref*WORK) return;
+        nWork++; workBy[e.g]=(workBy[e.g]||0)+1; const n=work[e.g]=(work[e.g]||0)+1;
+        xpSets += n<=SETS_FULL?XP.set:n<=SETS_MAX?XP.half:0;
+      });
+      if(beats(max,before[ex.ex])&&!wPR.includes(ex.ex)) wPR.push(ex.ex);
+      best[ex.ex]=Math.max(best[ex.ex]||0,max);
     }
-    const questDone = !!lagG && (setsBy[lagG]||0)>=3;
-    if(questDone) gained += XP.quest;
-    const base = gained;
-    if(weekCount[wk]>=3) gained = Math.round(gained*(1+XP.week3));
+    /* finishing, the quest and the week bonus are paid once a day, however the workout is split up */
+    const done = !day.done&&nWork>=DONE_SETS, questDone = !day.quest&&(workBy[lagG]||0)>=3; let weekXp=0;
+    if(done){day.done=true; weekDone[wk]=(weekDone[wk]||0)+1; weekXp=XP.week[weekDone[wk]]||0}
+    if(questDone) day.quest=true;
+    const gained = xpSets + wPR.length*XP.pr + (done?XP.done:0) + (questDone?XP.quest:0) + weekXp;
     weekGroups[wk] = Object.assign(weekGroups[wk]||{}, setsBy);
-    xp += gained; volume += vol;
+    xp += gained; volume += vol; prs += wPR.length;
     level=1; let rest=xp; while(rest>=levelNeed(level)){rest-=levelNeed(level);level++} into=rest;
-    const st=streakAt(weekCount,wk); maxStreak=Math.max(maxStreak,st);
-    cum = {workouts:Object.keys(perW).length+1, prs, volume, level, bestW:{...bestW}, streak:maxStreak, weekGroups:weekGroups[wk], bw};
+    top=groupTop(best,bw,sex); score=overall(groupStrength(top));
+    maxStreak=Math.max(maxStreak,streaks[wk]||0);
+    cum = {workouts:Object.keys(perW).length+1, prs, volume, level, score:pts(score), bestW:{...bestW}, streak:maxStreak, weekGroups:weekGroups[wk], bw};
     const newAch=[];
     for(const a of ACH){ if(!unlocked[a.id] && a.test(cum)){unlocked[a.id]=w.date;newAch.push(a.id)} }
-    perW[w.id] = {xp:gained, base, bonus:gained-base, prs:wPR, prSets, nSets, vol, questDone, lagG, newAch, setsBy, levelAfter:level};
+    perW[w.id] = {xp:gained, xpSets, weekXp, weekDay:weekDone[wk], done, prs:wPR, nPR:wPR.length, nSets, nWork, vol, questDone, lagG, newAch, setsBy, workBy, levelBefore, levelAfter:level, scoreBefore, scoreAfter:score};
   }
-  if(!cum) cum={workouts:0,prs:0,volume:0,level:1,bestW:{},streak:0,weekGroups:{},bw};
-  const g = groupStrength(best,bw);
+  if(!cum) cum={workouts:0,prs:0,volume:0,level:1,score:0,bestW:{},streak:0,weekGroups:{},bw};
+  const g = groupStrength(top);
   const lag = lagging(g);
   const now = today(); const cw = weekKey(now);
   const curStreak = streakAt(weekCount, (weekCount[cw]||0)>=2 ? cw : addDays(cw,-7));
@@ -1478,27 +1521,58 @@ function derive(){
   const load30 = {}; let sets30=0;
   for(const w of last30) for(const ex of w.exercises||[]){const e=EXM[ex.ex];if(!e)continue;const n=(ex.sets||[]).filter(s=>+s.r>0).length;load30[e.g]=(load30[e.g]||0)+n;sets30+=n}
   const vol30 = last30.reduce((a,w)=>a+(perW[w.id]?perW[w.id].vol:0),0);
-  const avgStr = GROUP_KEYS.reduce((a,k)=>a+g[k],0)/GROUP_KEYS.length;
   const workedToday = new Set(); for(const w of ws.filter(w=>w.date===now)) for(const ex of w.exercises||[]) if(EXM[ex.ex]) workedToday.add(EXM[ex.ex].g);
   const thisWeek = weekCount[cw]||0;
-  return {ws, best, bestW, g, lag, xp, level, into, need:levelNeed(level), prs, volume, curStreak, weekCount, thisWeek, load30, sets30, vol30, last30, avgStr, workedToday, unlocked, perW, bw, cum};
+  return {ws, best, bestW, g, top, score, lag, xp, level, into, need:levelNeed(level), prs, volume, curStreak, weekCount, thisWeek, load30, sets30, vol30, last30, workedToday, unlocked, perW, bw, sex, cum};
 }
-function groupStrength(best,bw){
-  const g={}; for(const k of GROUP_KEYS) g[k]=0;
-  for(const id in best){const e=EXM[id];if(!e)continue;g[e.g]=Math.max(g[e.g],Math.min(1,best[id]/(bw*e.t)))}
-  return g;
+/* ---------- strength: 0–1 against the "advanced" one-rep max ----------
+   The standard grows with bodyweight to the power 0.67, not in a straight line, so heavy people are not marked down; women have their own share of it.
+   With bodyweight exercises even a beginner moves most of the standard, so their scale starts at BW_FLOOR of it. */
+const FEMALE = {chest:.7,back:.75,legs:.75,shoulders:.7,arms:.7,core:.7};
+const BW_FLOOR = .3;
+const standard = (e,bw,sex) => e.t*80*Math.pow(bw/80,.67)*(sex==="f"?FEMALE[e.g]||1:1);
+const floorOf = e => e.bw||e.assist?BW_FLOOR:0;
+/* a side raise or an own machine without a known standard is too weak a proof for Platinum: that takes a press, a pull or a squat */
+const ISO_CAP = .74;
+const strengthOf = (e,max,bw,sex) => Math.max(0,Math.min(e.iso?ISO_CAP:1,(max/standard(e,bw,sex)-floorOf(e))/(1-floorOf(e))));
+/* the one-rep max that gives p points in this exercise */
+const maxFor = (e,p,bw,sex) => standard(e,bw,sex)*(floorOf(e)+(1-floorOf(e))*p/100);
+/* the strongest exercise of each group; one without a standard (t) gives XP but no rank */
+function groupTop(best,bw,sex){
+  const top={};
+  for(const id in best){const e=EXM[id]; if(!e||!e.t||!best[id]) continue;
+    const v=strengthOf(e,best[id],bw,sex); if(!top[e.g]||v>top[e.g].v) top[e.g]={id,v,max:best[id]}}
+  return top;
 }
+const groupStrength = top => Object.fromEntries(GROUP_KEYS.map(k=>[k,top[k]?top[k].v:0]));
+/* overall strength: the big groups count twice, a group without a result counts as 0 */
+const SHARE = {chest:2,back:2,legs:2,shoulders:1,arms:1,core:1};
+const overall = g => GROUP_KEYS.reduce((a,k)=>a+SHARE[k]*(g[k]||0),0)/GROUP_KEYS.reduce((a,k)=>a+SHARE[k],0);
+const pts = v => Math.floor(Math.max(0,Math.min(1,+v||0))*100+1e-6);
+/* whole kilograms, but one decimal for light dumbbells; a target is rounded up */
+const fmtMax = (x,up) => {const k=x<30?10:1; return fmtW((up?Math.ceil(x*k-1e-6):Math.floor(x*k+1e-6))/k)};
+const weekGoal = () => (S.profile&&schedOf(S.profile).length)||3;
 /* ---------- insights: rank of a muscle group, recovery since the last workout ---------- */
-const RANK_GEN = {"Серебро":"серебра","Золото":"золота","Платина":"платины","Элита":"элиты"};
-const TIERS = [["Бронза",0],["Серебро",.25],["Золото",.5],["Платина",.7],["Элита",.9]];
+const RANK_GEN = {"Бронза":"бронзы","Серебро":"серебра","Золото":"золота","Платина":"платины","Элита":"элиты"};
+/* in points: about a beginner, a novice, an intermediate and an advanced lifter */
+const TIERS = [["Бронза",0],["Серебро",35],["Золото",55],["Платина",75],["Элита",90]];
 function groupRank(v){
-  v=Math.max(0,Math.min(1,+v||0));
-  let i=0; while(i+1<TIERS.length&&v>=TIERS[i+1][1]) i++;
+  const p=pts(v);
+  let i=0; while(i+1<TIERS.length&&p>=TIERS[i+1][1]) i++;
   const nx=TIERS[i+1];
-  return {i,name:TIERS[i][0],next:nx?nx[0]:null,
-    toNext:nx?Math.round((nx[1]-v)*100):0,
-    pct:nx?Math.round((v-TIERS[i][1])/(nx[1]-TIERS[i][1])*100):100};
+  return {i,name:TIERS[i][0],next:nx?nx[0]:null,at:nx?nx[1]:100,
+    toNext:nx?nx[1]-p:0,
+    pct:nx?Math.round((p-TIERS[i][1])/(nx[1]-TIERS[i][1])*100):100};
 }
+/* the overall rank: every tier below Elite has three steps, I to III, so progress shows more often */
+function strengthRank(v){
+  const p=pts(v), r=groupRank(v); if(!r.next) return {...r,step:0,nextStep:0};
+  const lo=TIERS[r.i][1], at=k=>lo+Math.round((r.at-lo)*k/3);
+  let k=0; while(k<2&&p>=at(k+1)) k++;
+  const last=k===2;
+  return {...r,step:k+1,next:last?r.next:r.name,nextStep:last?(r.i+1<TIERS.length-1?1:0):k+2,toNext:at(k+1)-p,pct:Math.round((p-at(k))/(at(k+1)-at(k))*100)};
+}
+const rankName = (n,step,gen) => (gen&&LANG==="ru"?RANK_GEN[n]||n:T(n))+(step?" "+"I".repeat(step):"");
 const dayDiff=(a,b)=>Math.round((parseD(a)-parseD(b))/864e5);
 /* a group trained today or yesterday is still recovering; everything else is fresh */
 function recovery(ws,now,groupOf){
@@ -1531,6 +1605,9 @@ const ACH = [
  {id:"b100",t:"Жим лёжа 100 кг",p:c=>[benchW(c),100],u:"кг"},
  {id:"bbw",t:"Жим лёжа своего веса",p:c=>[benchW(c),c.bw],u:"кг"},
  {id:"all6",t:"Все 6 групп за неделю",p:c=>[GROUP_KEYS.filter(k=>(c.weekGroups||{})[k]).length,6]},
+ {id:"r35",t:"Ранг Серебро",p:c=>[c.score,35]},
+ {id:"r55",t:"Ранг Золото",p:c=>[c.score,55]},
+ {id:"r75",t:"Ранг Платина",p:c=>[c.score,75]},
  {id:"l5",t:"Уровень 5",p:c=>[c.level,5]},
  {id:"l10",t:"Уровень 10",p:c=>[c.level,10]}
 ];
@@ -1670,10 +1747,10 @@ const INTRO = [
   rows:[["Фулбади","3 раза в неделю, для начала"],["Верх-низ","4 раза в неделю"],["Пуш-пул-ноги","3 или 6 раз в неделю"],["Следующий день","программа сама знает, какой день дальше"],["Своя программа","«Профиль → Программа»: измени любую или собери свою, с днями, упражнениями, подходами и повторами"]]},
  {t:"Календарь",p:"Вкладка «Календарь» показывает, что уже сделано, что ждёт тебя в ближайшие дни и когда отдых.",
   rows:[["Залитый кружок","день с тренировкой"],["Жёлтый кружок","в этот день был рекорд"],["Кружок с обводкой","тренировка по плану"],["Без отметки","день отдыха"],["Дни тренировок","отметь, когда ты занимаешься: план подстроится"]]},
- {t:"Опыт и уровни",p:"За тренировки начисляется опыт. Уровни, рекорды и достижения считаются по журналу: удалишь тренировку, и опыт честно уменьшится.",
-  rows:[["Подход","+"+XP.set+" XP"],["Рекорд в упражнении","+"+XP.pr+" XP"],["Тренировка завершена","+"+XP.done+" XP"],["Задание на сегодня","+"+XP.quest+" XP"],["Третья тренировка за неделю","+10%"]]},
- {t:"Ранги и отдых",p:"У каждой группы мышц свой ранг по силе. Группе, которую ты качал сегодня или вчера, лучше дать отдохнуть.",
-  rows:[["Бронза → Элита","пять рангов, сила от 0 до 100"],["Отдыхает","группу качали сегодня или вчера"],["Перерыв","дней с прошлой тренировки"],["Серия","недели подряд с двумя и больше тренировками"]]},
+ {t:"Ранг силы",p:"Ранг показывает только одно: насколько ты силён для своего веса тела и пола. Он растёт, когда растут твои лучшие результаты.",
+  rows:[["Бронза → Элита","пять рангов, от 0 до 100 очков, в каждом, кроме последнего, три ступени"],["Группы мышц","у каждой группы свой ранг, грудь, спина и ноги считаются вдвойне"],["Отдыхает","группу качали сегодня или вчера"]]},
+ {t:"Опыт и уровни",p:"Уровень показывает, сколько ты тренировался. Он считается по журналу: удалишь тренировку, и опыт честно уменьшится.",
+  rows:[["Рабочий подход","+"+XP.set+" XP"],["Рекорд в упражнении","+"+XP.pr+" XP"],["Тренировка завершена","+"+XP.done+" XP"],["Задание на сегодня","+"+XP.quest+" XP"],["2-й и 3-й день за неделю","+"+XP.week[2]+" / +"+XP.week[3]+" XP"],["Серия","недели подряд с двумя и больше тренировками"]]},
  {t:"Твой зал и данные",p:"Записи хранятся только на этом телефоне. Время от времени сохраняй копию в файл.",
   rows:[["Карта зала","на вкладке «Тренировка», на весь экран: двигай и приближай пальцами, нажми на тренажёр и начни упражнение"],["Разметить зал","на карте: перетащи и поверни тренажёры, как они стоят в твоём зале, и сохрани в файл"],["Мой зал","убери тренажёры, которых нет, и добавь свои"],["Сохранить в файл","резервная копия в «Файлы» или iCloud"],["Загрузить из файла","перенос на новый телефон"],["ИИ-тренер","разбор тренировок, когда приложение открыто в Claude"]]}
 ];
@@ -1718,7 +1795,7 @@ function viewOnboard(){
 function finding(d){
   if(!d.ws.length) return T("Запиши первую тренировку, и персонаж начнёт расти.");
   const n=d.load30[d.lag]||0;
-  return T("Отстаёт {0}: сила {1} из 100, {2} за 30 дней.",low(GROUPS[d.lag]),Math.round(d.g[d.lag]*100),n+" "+plural(n,"подход","подхода","подходов"));
+  return T("Отстаёт {0}: сила {1} из 100, {2} за 30 дней.",low(GROUPS[d.lag]),pts(d.g[d.lag]),n+" "+plural(n,"подход","подхода","подходов"));
 }
 /* ---------- calendar: what was done, what the program puts on the next days, and the rest days in between ---------- */
 const WD = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
@@ -1762,7 +1839,7 @@ function viewCalendar(){
   const dayName=id=>{const d=prog&&prog.days.find(x=>x.id===id);return d?d.n:""};
   const st=k=>{
     const w=byDate[k];
-    if(w) return {st:"done",ws:w,pr:w.some(x=>(D.perW[x.id]||{}).prSets>0)};
+    if(w) return {st:"done",ws:w,pr:w.some(x=>(D.perW[x.id]||{}).nPR>0)};
     if(plan[k]) return {st:"plan",day:plan[k]};
     if(k<now&&firstDate&&k>=firstDate&&sched.has(isoWd(k))) return {st:"miss"};
     return {st:"rest"};
@@ -1790,9 +1867,9 @@ function viewCalendar(){
   const sel=cal.sel, ss=st(sel);
   let body="";
   if(ss.st==="done"){
-    body=ss.ws.map(w=>{const r=D.perW[w.id]||{xp:0,prSets:0,nSets:0,setsBy:{}};
+    body=ss.ws.map(w=>{const r=D.perW[w.id]||{xp:0,nPR:0,nSets:0,setsBy:{}};
       const d=w.prog&&progDay(w.prog,w.day);
-      return `<div class="list"><div class="li" style="min-height:48px"><span class="grow"><span class="t">${esc(d?d.n:T("Тренировка"))}</span><span class="s">${Object.keys(r.setsBy).map(g=>low(GROUPS[g])).join(", ")||T("без подходов")} · ${r.nSets} ${plural(r.nSets,"подход","подхода","подходов")}${r.prSets?" · "+T("рекордов: {0}",r.prSets):""}</span></span><span class="fig" style="color:var(--accent);font-weight:600">+${fmt(r.xp)} XP</span></div>
+      return `<div class="list"><div class="li" style="min-height:48px"><span class="grow"><span class="t">${esc(d?d.n:T("Тренировка"))}</span><span class="s">${Object.keys(r.setsBy).map(g=>low(GROUPS[g])).join(", ")||T("без подходов")} · ${r.nSets} ${plural(r.nSets,"подход","подхода","подходов")}${r.nPR?" · "+T("рекордов: {0}",r.nPR):""}</span></span><span class="fig" style="color:var(--accent);font-weight:600">+${fmt(r.xp)} XP</span></div>
       ${(w.exercises||[]).filter(e=>EXM[e.ex]&&(e.sets||[]).some(x=>+x.r>0)).map(e=>{const good=e.sets.filter(x=>+x.r>0), top=topSet(good);
         return `<div class="li" style="min-height:44px"><span class="grow">${esc(EXM[e.ex].n)}</span><span class="fig sub num">${good.length} × · ${fmtW(+top.w)} ${T("кг")} × ${esc(top.r)}</span></div>`}).join("")}</div>`}).join("");
   }else if(ss.st==="plan"){
@@ -1829,9 +1906,8 @@ function viewCalendar(){
 }
 function viewHome(){
   const p=S.profile, d=D;
-  const pct = Math.round(100*d.into/d.need);
   const todayQ = d.ws.filter(w=>w.date===today()).some(w=>d.perW[w.id]&&d.perW[w.id].questDone);
-  const qSets = d.ws.filter(w=>w.date===today()).reduce((a,w)=>a+((d.perW[w.id]&&d.perW[w.id].setsBy[d.lag])||0),0);
+  const qSets = d.ws.filter(w=>w.date===today()).reduce((a,w)=>a+((d.perW[w.id]&&d.perW[w.id].workBy[d.lag])||0),0);
   const rec = recovery(d.ws,today(),id=>EXM[id]&&EXM[id].g);
   return `<div class="stack">
     ${S.demo?`<div class="notice"><span>${T("Пример за 8 недель. Он не сохраняется.")}</span><button class="btn small" data-act="demo-clear">${T("Убрать")}</button></div>`:""}
@@ -1840,19 +1916,13 @@ function viewHome(){
       <span class="pill" title="${T("Недели подряд с двумя и больше тренировками")}">${T("{0} подряд",d.curStreak+" "+plural(d.curStreak,"неделя","недели","недель"))}</span>
     </div>
     <div class="card">
-      <div class="lead">
-        <div><div class="kpi-l">${T("Уровень")}</div><div class="lead-v">${d.level}</div></div>
-        <div class="tight" style="padding-bottom:3px">
-          <div class="row between"><span style="font-weight:500">${rankOf(d.level)}</span><span class="meta num">${T("{0} из {1} XP до {2}-го",fmt(d.into),fmt(d.need),d.level+1)}</span></div>
-          <div class="track" role="progressbar" aria-label="${T("Опыт до следующего уровня")}" aria-valuenow="${d.into}" aria-valuemin="0" aria-valuemax="${d.need}"><i style="width:${pct}%"></i></div>
-        </div>
-      </div>
+      ${viewLead(d)}
       <div class="hero">
         <div class="fig-col">${figure(p.sex,d.g,{worked:d.workedToday,lag:d.lag,view:S.figView,label:T("Персонаж {0}: сила по группам мышц",p.name)})}
           <div class="seg" role="group" aria-label="${T("Сторона персонажа")}">${[["front",T("Спереди")],["back",T("Сзади")]].map(([k,n])=>`<button data-figview="${k}" aria-pressed="${S.figView===k}">${n}</button>`).join("")}</div></div>
         <div class="groups-list" aria-label="${T("Сила по группам, из 100")}">
           <div class="meta">${T("Сила по группам, из 100")}</div>
-          ${GROUP_KEYS.map(k=>`<div class="g-row"><span style="color:${k===d.lag?"var(--muted)":"var(--text)"}">${GROUPS[k]}</span><div class="track grey"><i style="width:${Math.round(d.g[k]*100)}%;${d.workedToday.has(k)?"background:var(--accent)":""}"></i></div><span>${Math.round(d.g[k]*100)}</span></div>`).join("")}
+          ${GROUP_KEYS.map(k=>`<div class="g-row"><span style="color:${k===d.lag?"var(--muted)":"var(--text)"}">${GROUPS[k]}</span><div class="track grey"><i style="width:${Math.round(d.g[k]*100)}%;${d.workedToday.has(k)?"background:var(--accent)":""}"></i></div><span>${pts(d.g[k])}</span></div>`).join("")}
         </div>
       </div>
       <div class="key"><span><i style="background:var(--accent)"></i>${T("Проработано сегодня")}</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--text)"></i>${T("Отстаёт: {0}",low(GROUPS[d.lag]))}</span></div>
@@ -1861,27 +1931,45 @@ function viewHome(){
     <div class="kpis">
       <div><div class="kpi-l">${T("Тренировки, 30 дн")}</div><div class="kpi-v">${d.last30.length}</div></div>
       <div><div class="kpi-l">${T("Объём, 30 дн")}</div><div class="kpi-v">${fmt(d.vol30/1000,1)}<small>${T("т")}</small></div></div>
-      <div><div class="kpi-l">${T("На этой неделе")}</div><div class="kpi-v">${d.thisWeek}<small>${T("из 3")}</small></div></div>
+      <div><div class="kpi-l">${T("На этой неделе")}</div><div class="kpi-v">${d.thisWeek}<small>${T("из {0}",weekGoal())}</small></div></div>
       <div><div class="kpi-l" title="${T("Дней с последней тренировки")}">${T("Перерыв")}</div><div class="kpi-v">${rec.days===null?"—":rec.days+"<small>"+plural(rec.days,"день","дня","дней")+"</small>"}</div></div>
     </div>
     <div class="card">
       <div class="row between"><h2>${T("Задание на сегодня")}</h2><span class="num" style="font-weight:600;color:${todayQ?"var(--accent)":"var(--text)"}">+${XP.quest} XP</span></div>
-      <p class="sub">${todayQ?T("Выполнено."):T("3 подхода на {0}: эта группа отстаёт сильнее всего.",low(GROUPS[d.lag]))}</p>
+      <p class="sub">${todayQ?T("Выполнено."):T("3 рабочих подхода на {0}: эта группа отстаёт сильнее всего.",low(GROUPS[d.lag]))}</p>
       <div class="track" aria-hidden="true"><i style="width:${Math.min(100,Math.round(qSets/3*100))}%"></i></div>
-      <span class="meta num">${T("{0} из 3 подходов сегодня",Math.min(qSets,3))}</span>
+      <span class="meta num">${T("{0} из 3 рабочих подходов сегодня",Math.min(qSets,3))}</span>
     </div>
     <button class="btn primary block" data-act="${S.active?"go-workout":"start"}">${S.active?T("Продолжить тренировку"):T("Начать тренировку")}</button>
     ${viewCoachCard()}
   </div>`;
 }
 
+/* the two numbers of the character: the rank is how strong it is, the level how much it has trained */
+function viewLead(d){
+  const r=strengthRank(d.score), ranked=!!Object.keys(d.top).length, none=GROUP_KEYS.filter(k=>!d.top[k]);
+  return `<div class="lead">
+        <div class="tight" style="gap:8px">
+          <div><div class="kpi-l">${T("Ранг силы")}</div>
+            <div class="row between"><span class="lead-v">${ranked?rankName(r.name,r.step):T("Пока нет")}</span><span class="meta num">${T("{0} из 100",pts(d.score))}</span></div></div>
+          <div class="track white" role="progressbar" aria-label="${T("Сила до следующего ранга")}" aria-valuenow="${ranked?r.pct:0}" aria-valuemin="0" aria-valuemax="100"><i style="width:${ranked?r.pct:0}%"></i></div>
+          <span class="meta num">${!ranked?T("Появится после первого упражнения с весом."):r.next?T("ещё {0} до {1}",r.toNext,rankName(r.next,r.nextStep,true)):T("высший ранг")}${ranked&&none.length?". "+T("Пока без результата: {0}.",none.map(k=>low(GROUPS[k])).join(", ")):""}</span>
+        </div>
+        <div class="tight" style="gap:6px">
+          <div class="row between"><span style="font-weight:500">${T("Уровень {0}",d.level)}</span><span class="meta num">${T("{0} из {1} XP до {2}-го",fmt(d.into),fmt(d.need),d.level+1)}</span></div>
+          <div class="track thin" role="progressbar" aria-label="${T("Опыт до следующего уровня")}" aria-valuenow="${d.into}" aria-valuemin="0" aria-valuemax="${d.need}"><i style="width:${Math.round(100*d.into/d.need)}%"></i></div>
+        </div>
+      </div>`;
+}
 /* rank per muscle group from its strength, with how far the next rank is and whether it is resting */
 function viewRanks(d,rec){
   return `<div class="card"><div class="row between"><h2>${T("Ранги мышц")}</h2><span class="meta num">${T("Отдохнули {0} из {1}",rec.fresh,GROUP_KEYS.length)}</span></div>
-    <div class="list">${GROUP_KEYS.map(k=>{const r=groupRank(d.g[k]);
-      return `<div class="rank-row"><div class="row between"><span>${GROUPS[k]}</span><span style="font-weight:500">${T(r.name)}</span></div>
+    <p class="meta">${T("Считается лучшее упражнение группы: расчётный максимум на 1 раз и сколько нужно для следующего ранга.")}</p>
+    <div class="list">${GROUP_KEYS.map(k=>{const r=groupRank(d.g[k]), b=d.top[k], e=b&&EXM[b.id], capped=b&&e.iso&&b.v>=ISO_CAP;
+      return `<div class="rank-row"><div class="row between"><span>${GROUPS[k]}</span><span style="font-weight:500">${b?T(r.name):"—"}</span></div>
         <div class="track grey" role="progressbar" aria-label="${T("{0}: до следующего ранга",GROUPS[k])}" aria-valuenow="${r.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${r.pct}%"></i></div>
-        <span class="meta num">${r.next?T("ещё {0} до {1}",r.toNext,LANG==="ru"?RANK_GEN[r.next]:T(r.next)):T("высший ранг")}${rec.recovering.has(k)?" · "+T("отдыхает"):""}</span></div>`}).join("")}</div></div>`;
+        <span class="meta num">${!b?T("ещё нет результата"):r.next?T("ещё {0} до {1}",r.toNext,rankName(r.next,0,true)):T("высший ранг")}${rec.recovering.has(k)?" · "+T("отдыхает"):""}</span>
+        ${b?`<span class="meta num">${esc(e.n)}: ${capped?T("выше только с жимом, тягой или приседом"):r.next?T("{0} из {1} кг",fmtMax(b.max),fmtMax(maxFor(e,r.at,d.bw,d.sex),1)):fmtMax(b.max)+" "+T("кг")}</span>`:""}</div>`}).join("")}</div></div>`;
 }
 function viewCoachCard(){
   const c=S.coach; let body;
@@ -1933,19 +2021,25 @@ function progCard(pl){
     <div class="list">${pl.list.map(x=>`<div class="li g">${exGear(x.ex)}<span class="grow">${esc(EXM[x.ex].n)}</span><span class="fig">${x.s} × ${esc(x.r)}</span></div>`).join("")||(d.sl.length?`<p class="sub">${T("В твоём зале нет тренажёров для этого дня. Включи их в «Мой зал».")}</p>`:`<p class="sub">${T("В этом дне пока нет упражнений. Добавь их в «Профиль → Программа → Изменить».")}</p>`)}</div>
     <button class="btn primary block" data-act="start-prog" ${pl.list.length?"":"disabled"}>${T("Начать: {0}",esc(d.n))}</button></div>`;
 }
+/* what gives XP: [what, how much, when] */
+const xpRules = () => [
+  [T("Рабочий подход"),"+"+XP.set+" XP",T("от {0}% твоего лучшего результата. С {1}-го подхода на группу за неделю +{2}, с {3}-го ничего",WORK*100,SETS_FULL+1,XP.half,SETS_MAX+1)],
+  [T("Рекорд в упражнении"),"+"+XP.pr+" XP",T("один раз на упражнение за тренировку")],
+  [T("Тренировка завершена"),"+"+XP.done+" XP",T("от {0} рабочих подходов, раз в день",DONE_SETS)],
+  [T("Задание на сегодня"),"+"+XP.quest+" XP",T("3 рабочих подхода на отстающую группу")],
+  [T("2-й и 3-й день за неделю"),"+"+XP.week[2]+" / +"+XP.week[3]+" XP",""]
+];
+const liveXp = () => (derive(S.active).perW[S.active.id]||{xp:0}).xp;
 function viewWorkout(){
   const a=S.active;
   const pl=a?null:planToday();
   if(!a) return `<div class="stack">
-      <div class="titlerow"><div class="grow"><h1>${T("Тренировка")}</h1><p class="sub" style="font-size:13px">${T("На этой неделе {0} из 3. Третья даёт +10% опыта.",D.thisWeek)}</p></div></div>
+      <div class="titlerow"><div class="grow"><h1>${T("Тренировка")}</h1><p class="sub" style="font-size:13px">${T("На этой неделе {0} из {1}.",D.thisWeek,weekGoal())}</p></div></div>
       ${pl?progCard(pl):""}
       <div class="card">
         <h2>${T("Как начисляется опыт")}</h2>
         <div class="list">
-          <div class="li" style="min-height:40px"><span class="grow">${T("Каждый подход")}</span><span class="fig">+${XP.set} XP</span></div>
-          <div class="li" style="min-height:40px"><span class="grow">${T("Рекорд в упражнении")}</span><span class="fig">+${XP.pr} XP</span></div>
-          <div class="li" style="min-height:40px"><span class="grow">${T("Задание на сегодня")}</span><span class="fig">+${XP.quest} XP</span></div>
-          <div class="li" style="min-height:40px"><span class="grow">${T("Тренировка завершена")}</span><span class="fig">+${XP.done} XP</span></div>
+          ${xpRules().map(([a,b,c])=>`<div class="li" style="min-height:40px"><span class="grow">${a}${c?`<span class="meta" style="display:block">${c}</span>`:""}</span><span class="fig">${b}</span></div>`).join("")}
         </div>
       </div>
       ${pl?`<button class="btn block" data-act="start">${T("Пустая тренировка")}</button>`:`<button class="btn primary block" data-act="start">${T("Начать тренировку")}</button><button class="link" data-tab="profile" style="align-self:center">${T("Выбрать программу")}</button>`}
@@ -1954,7 +2048,7 @@ function viewWorkout(){
     </div>`;
   const nSets=a.exercises.reduce((s,e)=>s+e.sets.filter(x=>+x.r>0).length,0);
   return `<div class="stack">
-    <div class="titlerow"><div class="grow"><h1>${T("Тренировка")}</h1><p class="sub" style="font-size:13px">${relDate(a.date)} · ${esc(gymName())} · ${T("идёт запись")}</p></div><span class="num" style="font-weight:600" id="xp-now">+${nSets*XP.set} XP</span></div>
+    <div class="titlerow"><div class="grow"><h1>${T("Тренировка")}</h1><p class="sub" style="font-size:13px">${relDate(a.date)} · ${esc(gymName())} · ${T("идёт запись")}</p></div><span class="num" style="font-weight:600" id="xp-now">+${liveXp()} XP</span></div>
     ${a.exercises.length?"":`<div class="card"><p class="sub">${T("Добавь первое упражнение: подскажу вес по прошлому разу.")}</p></div>`}
     ${a.exercises.map((ex,i)=>EXM[ex.ex]?exCard(ex,i):"").join("")}
     <div class="grid2"><button class="btn" data-act="open-lib">${T("Добавить упражнение")}</button><button class="btn" data-act="open-map">${T("Карта зала")}</button></div>
@@ -1973,7 +2067,7 @@ function exCard(ex,i){
     ${sug?`<div class="well sub" style="font-size:13px">${esc(sug)}</div>`:""}
     <div class="sets">
       <span class="h"></span><span class="h">${e.bw?T("Доп. вес, кг"):e.assist?T("Противовес, кг"):e.plates?T("Блины, кг"):T("Вес, кг")}</span><span class="h">${T("Повторы")}</span><span></span>
-      ${ex.sets.map((s,j)=>{const isPR=prev!=null&&+s.r>0&&e1rm(loadW(ex.ex,s,D.bw),+s.r)>prev+0.01;
+      ${ex.sets.map((s,j)=>{const isPR=+s.r>0&&beats(e1rm(loadW(ex.ex,s,D.bw),+s.r),prev);
         return `<span class="n${isPR?" pr":""}" id="n-${i}-${j}">${isPR?"PR":j+1}</span>
         <input id="w-${i}-${j}" name="w-${i}-${j}" inputmode="decimal" autocomplete="off" value="${esc(s.w)}" data-set="${i}.${j}.w" aria-label="${esc(e.n)}: ${T("вес, подход {0}",j+1)}">
         <input id="r-${i}-${j}" name="r-${i}-${j}" inputmode="numeric" autocomplete="off" value="${esc(s.r)}" data-set="${i}.${j}.r" aria-label="${esc(e.n)}: ${T("повторы, подход {0}",j+1)}">
@@ -2023,7 +2117,7 @@ const GM_KIND = {
   lever:{n:"Рычажный тренажёр",b:[23,16],ex:[]},
   legpress:{n:"Жим ногами 45°",b:[26,30],ex:["hs-legp","press"]},
   hack:{n:"Гакк-присед",b:[23,24],ex:["hs-hack"]},
-  smith:{n:"Машина Смита",b:[33,13],ex:["smith"]},
+  smith:{n:"Машина Смита",b:[30,17],ex:["smith"]},
   platform:{n:"Помост",b:[28,16],ex:["dead","rdl","row","hipthr"]},
   rig:{n:"Рама SYNRGY360",b:[40,20],ex:["s360-kbs","s360-gob","s360-trx","s360-slam"]},
   turf:{n:"Газон для саней",b:[90,14],ex:["sled"]},
@@ -2073,7 +2167,9 @@ const GYM_MODELS = [
   {id:"hs-vsquat-m",n:"Hammer Strength V-Squat",k:"hack",art:"hs-vsquat",ex:["hs-vsquat"]},
   {id:"hs-gdrive-m",n:"Hammer Strength Glute Drive",k:"lever",art:"hs-gdrive",ex:["hs-gdrive"]},
   {id:"hs-calf-m",n:"Hammer Strength Seated Calf Raise",k:"lever",art:"m-calf",ex:["hs-calf"]},
-  {id:"hs-ab-m",n:"Hammer Strength Abdominal Crunch",k:"lever",art:"hs-ab",ex:["hs-ab"]}
+  {id:"hs-ab-m",n:"Hammer Strength Abdominal Crunch",k:"lever",art:"hs-ab",ex:["hs-ab"]},
+  {id:"hs-smith-m",n:"Hammer Strength Smith Machine",k:"smith",art:"smith",ex:["smith"]},
+  {id:"hs-smithv-m",n:"Hammer Strength Vertical Smith Machine",k:"smith",art:"smith-v",ex:["smith"]}
 ];
 const GMM = Object.fromEntries(GYM_MODELS.map(x=>[x.id,x]));
 const mModel = m => m.model?GMM[m.model]:null;
@@ -2082,7 +2178,7 @@ const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"").replace
    Every machine is a real 3D model (tools/machines, Blender) rendered twice: gear/top/<id>.webp straight from above for
    the map and gear/side/<id>.webp from the person's side for cards and lists. GM_ART: [half width, half depth, soft
    shadow margin] of the top picture in map units (27 to a metre), written by tools/machines/build.py. */
-const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[30.2,15.8,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
+const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
 const KIND_ART = {bic:"m-bic",cablat:"cab-lat",cabrow:"cab-row"};
 const kindArt = k => KIND_ART[k]||k;
 /* exercise → picture; Hammer Strength and Life Fitness come from their models, the rest is listed */
@@ -2583,27 +2679,33 @@ function viewGymSheet(){
 function viewSummary(){
   const w=S.workouts.find(x=>x.id===S.summary); const r=w&&D.perW[w.id];
   if(!w||!r){S.summary=null;return viewHome()}
-  const lvlUp = r.levelAfter > (S.summaryLevelBefore||r.levelAfter);
+  const lvlUp=r.levelAfter>r.levelBefore, r0=strengthRank(r.scoreBefore), r1=strengthRank(r.scoreAfter), name=rankName(r1.name,r1.step);
+  const rankUp=r.scoreBefore>0&&(r1.i>r0.i||r1.i===r0.i&&r1.step>r0.step), gain=(r.scoreAfter-r.scoreBefore)*100;
   return `<div class="stack">
     <div class="titlerow"><div class="grow"><h1>${T("Итоги тренировки")}</h1><p class="sub" style="font-size:13px">${relDate(w.date)} · ${Object.keys(r.setsBy).map(g=>low(GROUPS[g])).join(", ")}</p></div></div>
     <div class="card">
       <div class="kpi-l">${T("Получено опыта")}</div>
       <div class="big-xp">+${fmt(r.xp)} XP</div>
-      <p class="sub">${lvlUp?T("Новый уровень: {0}, {1}.",r.levelAfter,low(rankOf(r.levelAfter))):T("Уровень {0}: {1} из {2} XP до следующего.",D.level,fmt(D.into),fmt(D.need))}</p>
+      <p class="sub">${lvlUp?T("Новый уровень: {0}.",r.levelAfter):T("Уровень {0}: {1} из {2} XP до следующего.",D.level,fmt(D.into),fmt(D.need))}</p>
       <div class="track"><i style="width:${Math.round(100*D.into/D.need)}%"></i></div>
     </div>
+    ${r.scoreAfter>0?`<div class="card">
+      <div class="kpi-l">${T("Ранг силы")}</div>
+      <div class="row between"><span class="kpi-v" style="font-weight:600;margin:0">${name}</span><span class="fig num">${gain>=.05?"+"+fmt(gain,1):T("без изменений")}</span></div>
+      <p class="sub">${rankUp?T("Новый ранг. Сила {0} из 100.",pts(r.scoreAfter)):T("Сила {0} из 100. Ранг растёт, когда растёт твой лучший результат.",pts(r.scoreAfter))}</p>
+    </div>`:""}
     <div class="kpis three">
       <div><div class="kpi-l">${T("Объём")}</div><div class="kpi-v">${fmt(r.vol/1000,2)}<small>${T("т")}</small></div></div>
       <div><div class="kpi-l">${T("Подходов")}</div><div class="kpi-v">${r.nSets}</div></div>
-      <div><div class="kpi-l">${T("Рекордов")}</div><div class="kpi-v" style="color:${r.prSets?"var(--accent)":"var(--text)"}">${r.prSets}</div></div>
+      <div><div class="kpi-l">${T("Рекордов")}</div><div class="kpi-v" style="color:${r.nPR?"var(--accent)":"var(--text)"}">${r.nPR}</div></div>
     </div>
     <div class="card"><h2>${T("Как начислен опыт")}</h2>
       <div class="list">
-        <div class="li" style="min-height:44px"><span class="grow">${T("{0} по {1} XP",r.nSets+" "+plural(r.nSets,"подход","подхода","подходов"),XP.set)}</span><span class="fig">+${r.nSets*XP.set}</span></div>
-        ${r.prSets?`<div class="li" style="min-height:44px"><span class="grow">${r.prSets} ${plural(r.prSets,"рекордный подход","рекордных подхода","рекордных подходов")}: ${r.prs.map(id=>esc(low(EXM[id].n))).join(", ")}</span><span class="fig" style="color:var(--accent)">+${r.prSets*XP.pr}</span></div>`:""}
+        <div class="li" style="min-height:44px"><span class="grow">${r.nWork} ${plural(r.nWork,"рабочий подход","рабочих подхода","рабочих подходов")}${r.nSets>r.nWork?`<span class="meta" style="display:block">${T("лёгких без опыта: {0}",r.nSets-r.nWork)}</span>`:""}${r.xpSets<r.nWork*XP.set?`<span class="meta" style="display:block">${T("после {0} подходов на группу за неделю опыта меньше",SETS_FULL)}</span>`:""}</span><span class="fig">+${r.xpSets}</span></div>
+        ${r.nPR?`<div class="li" style="min-height:44px"><span class="grow">${T("Рекорды: {0}",r.prs.map(id=>esc(low(EXM[id].n))).join(", "))}</span><span class="fig" style="color:var(--accent)">+${r.nPR*XP.pr}</span></div>`:""}
         ${r.questDone?`<div class="li" style="min-height:44px"><span class="grow">${T("Задание: {0}",low(GROUPS[r.lagG]))}</span><span class="fig">+${XP.quest}</span></div>`:""}
-        <div class="li" style="min-height:44px"><span class="grow">${T("Тренировка завершена")}</span><span class="fig">+${XP.done}</span></div>
-        ${r.bonus?`<div class="li" style="min-height:44px"><span class="grow">${T("3-я тренировка за неделю, +10%")}</span><span class="fig">+${r.bonus}</span></div>`:""}
+        ${r.done?`<div class="li" style="min-height:44px"><span class="grow">${T("Тренировка завершена")}</span><span class="fig">+${XP.done}</span></div>`:""}
+        ${r.weekXp?`<div class="li" style="min-height:44px"><span class="grow">${T("{0}-й день тренировок за неделю",r.weekDay)}</span><span class="fig">+${r.weekXp}</span></div>`:""}
         <div class="li" style="min-height:44px"><span class="grow" style="font-weight:600">${T("Итого")}</span><span class="fig" style="font-weight:600">+${fmt(r.xp)}</span></div>
       </div>
     </div>
@@ -2622,10 +2724,10 @@ function achRow(a,date){
   </div>`;
 }
 function histRow(w,canDelete=true){
-  const r=D.perW[w.id]||{xp:0,vol:0,prSets:0}; const gs=[...new Set((w.exercises||[]).map(e=>EXM[e.ex]&&EXM[e.ex].g).filter(Boolean))].map(g=>GROUPS[g]);
+  const r=D.perW[w.id]||{xp:0,vol:0,nPR:0}; const gs=[...new Set((w.exercises||[]).map(e=>EXM[e.ex]&&EXM[e.ex].g).filter(Boolean))].map(g=>GROUPS[g]);
   const confirm = S.confirm==="del:"+w.id;
   return `<div class="li">
-    <span class="grow"><span class="t">${gs.join(", ")||T("Тренировка")}</span><span class="s num">${relDate(w.date)} · ${fmt(r.vol/1000,2)} ${T("т")}${r.prSets?` · <span style="color:var(--accent)">${r.prSets} PR</span>`:""}</span></span>
+    <span class="grow"><span class="t">${gs.join(", ")||T("Тренировка")}</span><span class="s num">${relDate(w.date)} · ${fmt(r.vol/1000,2)} ${T("т")}${r.nPR?` · <span style="color:var(--accent)">${r.nPR} PR</span>`:""}</span></span>
     <span class="fig num">+${fmt(r.xp)} XP</span>
     ${S.demo||!canDelete?"":`<button class="btn small ${confirm?"danger":"ghost"}" data-act="${confirm?"del-yes":"del"}" data-id="${esc(w.id)}" aria-label="${confirm?T("Подтвердить удаление"):T("Удалить тренировку")} ${niceDate(w.date)}">${confirm?T("Удалить"):"×"}</button>`}
   </div>`;
@@ -2637,7 +2739,7 @@ function viewProgress(){
   const from = addDays(now,-days);
   const ws = d.ws.filter(w=>w.date>from);
   const vol = ws.reduce((a,w)=>a+(d.perW[w.id]?d.perW[w.id].vol:0),0);
-  const prsP = ws.reduce((a,w)=>a+(d.perW[w.id]?d.perW[w.id].prSets:0),0);
+  const prsP = ws.reduce((a,w)=>a+(d.perW[w.id]?d.perW[w.id].nPR:0),0);
   const nW = S.period==="4w"?6:S.period==="3m"?13:Math.min(26,Math.max(6,Object.keys(d.weekCount).length+1));
   const cw=weekKey(now); const weeks=[]; for(let i=nW-1;i>=0;i--) weeks.push(addDays(cw,-7*i));
   const wv = weeks.map(k=>d.ws.filter(w=>weekKey(w.date)===k).reduce((a,w)=>a+(d.perW[w.id]?d.perW[w.id].vol:0),0)/1000);
@@ -2704,7 +2806,7 @@ function viewProfile(){
   const p=S.profile, d=D; const on=Object.keys(d.unlocked).length;
   const sorted=[...ACH].sort((a,b)=>{const ua=d.unlocked[a.id]?1:0, ub=d.unlocked[b.id]?1:0; if(ua!==ub) return ua-ub; const [ha,na]=a.p(d.cum),[hb,nb]=b.p(d.cum); return hb/nb-ha/na});
   return `<div class="stack">
-    <div class="titlerow"><div class="grow"><h1>${T("Профиль")}</h1><p class="sub" style="font-size:13px">${T("Уровень {0} · {1} XP за всё время · {2} из {3} достижений",d.level,fmt(d.xp),on,ACH.length)}</p></div></div>
+    <div class="titlerow"><div class="grow"><h1>${T("Профиль")}</h1><p class="sub" style="font-size:13px">${(Object.keys(d.top).length?(r=>rankName(r.name,r.step))(strengthRank(d.score))+" · ":"")+T("Уровень {0} · {1} XP за всё время · {2} из {3} достижений",d.level,fmt(d.xp),on,ACH.length)}</p></div></div>
     <div class="card">
       <h2>${T("Персонаж")}</h2>
       <div class="field"><label for="p-name">${T("Имя")}</label><input id="p-name" name="nickname" maxlength="24" value="${esc(p.name)}" autocomplete="nickname" spellcheck="false"></div>
@@ -2726,7 +2828,15 @@ function viewProfile(){
     <div class="card"><div class="row between"><h2>${T("Достижения")}</h2><span class="meta num">${T("{0} из {1}",on,ACH.length)}</span></div>
       <div class="list">${sorted.map(a=>achRow(a,d.unlocked[a.id])).join("")}</div></div>
     <div class="card"><h2>${T("Как считается")}</h2>
-      <p class="sub" style="font-size:13px">${T("Рекорд: лучший расчётный максимум на 1 раз в упражнении по формуле Эпли, вес × (1 + повторы ÷ 30). Сила группы: твой лучший результат относительно веса тела, где 100 = уверенный продвинутый уровень. Серия: недели подряд, в которых было 2 или больше тренировок. Опыт пересчитывается из записей, поэтому после удаления тренировки он тоже уменьшится.")}</p>
+      <div class="list">${[
+        [T("Ранг силы"),T("Только сила. В каждой группе берётся лучшее упражнение и сравнивается с нормой для твоего веса тела и пола: 100 очков — сильнее примерно 4 из 5 тех, кто записывает свои веса. Грудь, спина и ноги считаются вдвойне.")],
+        [T("Ступени ранга"),TIERS.map(([n,p])=>T("{0} от {1}",T(n),p)).join(", ")],
+        [T("Уровень"),T("Только проделанная работа: рабочие подходы, рекорды и дни тренировок. На ранг не влияет.")],
+        [T("Рекорд"),T("Лучший расчётный максимум на 1 раз в упражнении: вес × (1 + повторы ÷ 30). Больше {0} повторов считаются как {0}.",REP_CAP)],
+        [T("Без ранга"),T("Махи гирей, броски, сани, планка, петли и гиперэкстензия дают опыт, но не ранг: по ним нельзя судить о максимуме. Махи в стороны, сведения, сгибания ног и свои тренажёры поднимают группу только до золота.")],
+        [T("Серия"),T("Недели подряд, в которых было 2 или больше дней тренировок.")]
+      ].map(([a,b])=>`<div class="li" style="align-items:flex-start"><span class="grow"><span style="font-weight:500;display:block">${a}</span><span class="meta">${b}</span></span></div>`).join("")}</div>
+      <p class="sub" style="font-size:13px">${T("Всё пересчитывается из записей: если удалить тренировку, очки тоже уменьшатся.")}</p>
       <button class="btn" data-act="intro-open" style="align-self:flex-start">${T("Как пользоваться")}</button></div>
     ${viewCloud()}
     <div class="card"><h2>${T("Язык")}</h2>${langSeg()}</div><div class="card"><h2>${T("Данные")}</h2>
@@ -2767,7 +2877,7 @@ async function askCoach(){
   const d=D; const recent=d.ws.slice(-10).map(w=>`${w.date}: `+(w.exercises||[]).map(e=>`${EXM[e.ex]?EXM[e.ex].n:e.ex} ${e.sets.filter(s=>+s.r>0).map(s=>`${s.w}×${s.r}`).join(", ")}`).join("; ")).join("\n");
   const prompt=`Ты персональный тренер в фитнес-приложении. Ответь на ${LANG==="de"?"немецком":LANG==="en"?"английском":"русском"} языке, коротко и конкретно, обращайся на «ты».
 Атлет: пол ${S.profile.sex==="f"?"женский":"мужской"}, вес ${S.profile.bw} кг, рост ${S.profile.height||"?"} см, возраст ${S.profile.age||"?"}.
-Сила групп мышц (0-100, относительно веса тела): ${GROUP_KEYS.map(g=>GROUPS[g]+" "+Math.round(d.g[g]*100)).join(", ")}. Отстаёт: ${GROUPS[d.lag]}.
+Сила групп мышц (0-100, относительно веса тела и пола): ${GROUP_KEYS.map(g=>GROUPS[g]+" "+pts(d.g[g])).join(", ")}. Отстаёт: ${GROUPS[d.lag]}. Общий ранг силы: ${T(groupRank(d.score).name)}, ${pts(d.score)} из 100.
 Подходов по группам за 30 дней: ${GROUP_KEYS.map(g=>GROUPS[g]+" "+(d.load30[g]||0)).join(", ")}. Тренировок за 30 дней: ${d.last30.length}.
 В зале (${gymName()}) есть: ${ALL.filter(e=>!isHidden(e.id)).map(e=>e.n).join(", ")}. Советуй только то, что есть в этом списке, и называй тренажёры так же.
 Последние тренировки (вес×повторы; для подтягиваний, брусьев и подъёма ног вес дополнительный):
@@ -2876,7 +2986,6 @@ document.addEventListener("click",async ev=>{
       w.exercises=raw.map(e=>({ex:e.ex,sets:e.sets.filter(s=>parseInt(s.r)>0).map(s=>({w:String(s.w||"0").replace(",","."),r:String(parseInt(s.r)||0)}))})).filter(e=>e.sets.length);
       if(!w.exercises.length){toast(T("Добавь хотя бы один подход с повторами"));return}
       if(S.demo){S.demo=false;S.workouts=[]}
-      S.summaryLevelBefore=derive().level;
       S.workouts.push(w); S.active=null; S.pday=null; draft.set(null); S.summary=w.id; S.coach=null;
       await store.saveWorkout(w); render(); window.scrollTo(0,0); announce(T("Тренировка сохранена")); break}
     case "summary-done": S.summary=null; S.tab="home"; render(); window.scrollTo(0,0); break;
@@ -3000,10 +3109,10 @@ document.addEventListener("input",ev=>{
   if(el.dataset&&el.dataset.set&&S.active){
     const [i,j,k]=el.dataset.set.split(".");const s=S.active.exercises[+i].sets[+j];s[k]=el.value.replace(",",".");draft.set(S.active);
     const n=S.active.exercises.reduce((a,e)=>a+e.sets.filter(x=>+x.r>0).length,0);
-    const xpEl=document.getElementById("xp-now"); if(xpEl) xpEl.textContent="+"+(n*XP.set)+" XP";
+    const xpEl=document.getElementById("xp-now"); if(xpEl) xpEl.textContent="+"+liveXp()+" XP";
     const fin=document.querySelector('[data-act="finish"]'); if(fin) fin.disabled=!n;
     const ex=S.active.exercises[+i], prev=D.best[ex.ex], lab=document.getElementById("n-"+i+"-"+j);
-    if(lab){const isPR=prev!=null&&+s.r>0&&e1rm(loadW(ex.ex,s,D.bw),+s.r)>prev+0.01;const was=lab.classList.contains("pr");lab.textContent=isPR?"PR":(+j+1);lab.classList.toggle("pr",isPR); if(isPR&&!was) announce(T("Рекорд: {0}",EXM[ex.ex].n))}
+    if(lab){const isPR=+s.r>0&&beats(e1rm(loadW(ex.ex,s,D.bw),+s.r),prev);const was=lab.classList.contains("pr");lab.textContent=isPR?"PR":(+j+1);lab.classList.toggle("pr",isPR); if(isPR&&!was) announce(T("Рекорд: {0}",EXM[ex.ex].n))}
   }
   if(el.id==="m-name"&&S.sheet&&S.sheet.edit){
     if(!S.map) S.map=GYM_MAP.machines.map(m=>({...m}));
@@ -3019,7 +3128,7 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
 window.ironLevelBackup={makeBackup,parseBackup};
 window.ironLevelCloud={cloudMerge};
 window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,machines:GYM_MAP.machines};
-window.ironLevelInsights={groupRank,recovery,figMix,figure,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
+window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figure,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPrograms={PROGRAMS,nextDay,buildDay,cleanPrograms,progList,rebuildPrograms,MAX_PROGS,MAX_DAYS,MAX_SLOTS,EX_IDS:EX.map(e=>({id:e.id,g:e.g}))};
 
 /* ---------- language switch: the tables below keep their Russian originals and are rewritten in place ---------- */
@@ -3050,7 +3159,9 @@ function setLang(l){
   LANG=l; try{localStorage.setItem(LANG_LS,l)}catch(e){}
   applyLang(); render();
 }
-window.ironLevelLang={T,plural,guessLang,keys:Object.keys(TR),get:()=>LANG,set:l=>{LANG=l;applyLang();rebuildEx()}};
+window.ironLevelLang={
+  /* texts kept in tables and translated where they are shown */
+  shown:()=>[...INTRO.flatMap(x=>[x.t,x.p,...x.rows.flat()]),...ACH.map(a=>a.t),...TIERS.map(t=>t[0])],T,plural,guessLang,keys:Object.keys(TR),get:()=>LANG,set:l=>{LANG=l;applyLang();rebuildEx()}};
 
 /* ---------- boot ---------- */
 (async function boot(){

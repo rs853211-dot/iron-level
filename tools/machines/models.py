@@ -1,4 +1,8 @@
 """Every machine of the gym, built from kit.py. MODELS: name -> builder. Front (the person's side) is −y."""
+import bmesh
+import bpy
+from mathutils.geometry import tessellate_polygon
+import kit
 from kit import *
 
 MODELS, PORTRAIT, OPTS = {}, {}, {}
@@ -867,25 +871,88 @@ def rack():
     box((0, 0.14, 0.012), (1.04, 0.90, 0.024), RUBBER(), 0.006)
 
 
-@model("smith")
-def smith():
-    """Smith machine: the bar runs on two steel rods, counterweights inside the side columns"""
-    f = FRAME()
-    w = 0.66
+def smith_hs(lean):
+    """Hammer Strength Smith machine, 127 × 220 × 237 cm: front uprights with the hook plates, chrome rods right behind
+    them, counterweights in the dark columns at the back. lean = angle of the bar's path (HSSM 7°, HSSMV 0°)"""
+    f, w, top = FRAME(), 0.66, 2.26
+    k = math.tan(math.radians(lean))
+    front = lambda z: -0.46 + (z - 0.09) * k if lean else -0.30      # y of the upright at height z
+    rod = lambda z: front(z) + 0.155
+    n = V((0, k, 1)).normalized()                                    # along the upright
+    b = V((0, 1, -k)).normalized()                                   # towards the back, square to it
+    bar_z = 1.13
+
+    def side(s):
+        x = s * w
+        beam([(x, -0.62, 0.05), (x, 0.62, 0.05)], 0.10, 0.075, f, 0)
+        for y in (-0.60, 0.60):
+            foot((x, y)); cyl((x, y * 0.95, 0.085), (x, y * 0.95, 0.094), 0.012, DARK(), 0.002)
+        beam([(x, front(0.09), 0.09), (x, front(top), top)], 0.075, 0.115, f, 0)
+        # dark cover of the counterweight, bent tube from its top to the upright
+        box((x, 0.43, 1.03), (0.17, 0.25, 1.88), DARK(), 0.012)
+        beam([(x, 0.47, 1.40), (x, 0.47, top - 0.045), (x, front(top) + 0.03, top - 0.045)], 0.07, 0.07, f, 0.16).data.twist_mode = "MINIMUM"
+        for y in (0.33, rod(top) - 0.05):                            # pulleys of the counterweight cable
+            box((x, y, top - 0.10), (0.012, 0.09, 0.13), STEEL(), 0.004)
+            cyl((x - 0.018, y, top - 0.12), (x + 0.018, y, top - 0.12), 0.042, DARK(), 0.004)
+        box((x, front(top) + 0.05, top + 0.035), (0.05, 0.07, 0.06), STEEL(), 0.008)
+        # rod with its sockets
+        cyl((x, rod(0.13), 0.13), (x, rod(top - 0.06), top - 0.06), 0.0155, CHROME(), 0.002)
+        for z, h in ((0.10, 0.07), (top - 0.20, 0.10)):
+            cyl((x, rod(z), z), (x, rod(z + h), z + h), 0.028, STEEL(), 0.004)
+        cyl((x, rod(top - 0.24), top - 0.24), (x, rod(top - 0.20), top - 0.20), 0.032, RUBBER(), 0.006)
+        # plate with eleven hooks on the inner side of the upright
+        prof, u = [(0.24, 0.0)], 0.27
+        prof.append((0.24, 0.115))
+        for _ in range(11):
+            prof += [(u + 0.050, 0.125), (u + 0.036, 0.122), (u + 0.026, 0.096), (u + 0.026, 0.080), (u + 0.036, 0.066), (u + 0.052, 0.062), (u + 0.070, 0.070), (u + 0.095, 0.092), (u + 0.130, 0.104)]
+            u += 0.163
+        prof += [(u + 0.03, 0.115), (u + 0.03, 0.0)]
+        o = V((s * (w - 0.043), front(0.09), 0.09))
+        pts = [o + n * a + b * c + V((d, 0, 0)) for d in (-0.005, 0.005) for a, c in prof]
+        m = len(prof)
+        me = bpy.data.meshes.new("hooks")
+        tri = tessellate_polygon([[V((a, c, 0)) for a, c in prof]])
+        me.from_pydata(pts, [], [t[::-1] for t in tri] + [tuple(m + i for i in t) for t in tri] + [(i, m + i, m + (i + 1) % m, (i + 1) % m) for i in range(m)])
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        kit._add(me, STEEL())
+        # safety stop low on the rod
+        c = V((x, rod(0.40), 0.40))
+        cyl(c - n * 0.05, c + n * 0.05, 0.036, DARK(), 0.006)
+        box(c + b * -0.05 + V((-s * 0.02, 0, 0)), (0.05, 0.12, 0.05), DARK(), 0.012, rot(x=-lean))
+        cyl(c + V((s * 0.03, 0, 0)), c + V((s * 0.11, 0, 0)), 0.013, RUBBER(), 0.004)
+        # carriage of the bar with its hook
+        c = V((x, rod(bar_z), bar_z))
+        cyl(c - n * 0.085, c + n * 0.085, 0.036, DARK(), 0.006)
+        cyl(c + V((-s * 0.075, 0, 0)), c + V((s * 0.075, 0, 0)), 0.036, DARK(), 0.006)
+        box(c + b * -0.05 + n * 0.02 + V((-s * 0.055, 0, 0)), (0.022, 0.09, 0.05), DARK(), 0.008, rot(x=-lean))
+        # plate horns on the outside of the column
+        for z in (0.42, 0.87, 1.32, 1.77):
+            box((s * (w + 0.088), 0.47, z), (0.012, 0.07, 0.13), STEEL(), 0.004)
+            a = V((s * (w + 0.09), 0.47, z))
+            cyl(a, a + V((s * 0.03, 0, 0.002)), 0.034, DARK(), 0.004)
+            cyl(a, a + V((s * 0.19, 0, 0.018)), 0.023, DARK(), 0.005)
+            cyl(a + V((s * 0.19, 0, 0.018)), a + V((s * 0.194, 0, 0.0184)), 0.024, STEEL(), 0.001)
+    sides(side)
+    # ties: top front, back with the name plate and two braces
+    beam([(-w, front(top) + 0.02, top - 0.045), (w, front(top) + 0.02, top - 0.045)], 0.05, 0.075, f, 0)
+    beam([(-w, 0.47, 1.80), (w, 0.47, 1.80)], 0.05, 0.09, f, 0)
+    sides(lambda s: beam([(s * 0.24, 0.47, 1.77), (s * (w - 0.08), 0.47, 1.40)], 0.045, 0.06, f, 0))
+    box((0, 0.443, 1.80), (0.20, 0.006, 0.075), DARK(), 0.003)
+    # the bar: black grip, long chrome sleeves
+    y = rod(bar_z)
+    cyl((-w, y, bar_z), (w, y, bar_z), 0.0150, DARK(), 0.002)
     for s in (-1, 1):
-        beam([(s * w, -0.56, 0.05), (s * w, 0.52, 0.05)], 0.09, 0.09, f, 0)
-        beam([(s * w, 0.42, 0.05), (s * w, 0.34, 2.18)], 0.09, 0.12, f, 0)
-        beam([(s * w, 0.34, 2.18), (s * w, -0.16, 2.18)], 0.09, 0.09, f, 0)
-        cyl((s * w, -0.04, 0.10), (s * w, -0.14, 2.16), 0.020, CHROME())
-        cyl((s * (w - 0.10), -0.02, 1.16), (s * (w + 0.10), -0.02, 1.16), 0.045, STEEL())
-        for i in range(8):
-            box((s * w, 0.375 - i * 0.003, 0.5 + i * 0.18), (0.10, 0.10, 0.02), STEEL(), 0.004)
-        foot((s * w, -0.54)); foot((s * w, 0.5))
-        horn((s * (w + 0.05), 0.36, 0.60), (s, 0, 0), 2, 0.2, 0.2)
-        box((s * (w - 0.02), -0.18, 0.55), (0.05, 0.24, 0.05), STEEL(), 0.01)
-    beam([(-w, 0.34, 2.18), (w, 0.34, 2.18)], 0.10, 0.10, f, 0)
-    beam([(-w, 0.48, 0.05), (w, 0.48, 0.05)], 0.09, 0.09, f, 0)
-    olybar((0, -0.12, 1.16), 1.12, sizes=[0.225, 0.225], sleeve=0.32)
+        cyl((s * (w + 0.075), y, bar_z), (s * 1.10, y, bar_z), 0.025, CHROME(), 0.004)
+
+
+@model("smith", az=-52, el=17)
+def smith():
+    smith_hs(7)
+
+
+@model("smith-v", az=-52, el=17)
+def smith_v():
+    smith_hs(0)
 
 
 @model("platform")

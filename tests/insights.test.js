@@ -1,6 +1,6 @@
 // Browser tests for muscle ranks and recovery. Run on http://localhost:8000:
 //   (await import('/tests/insights.test.js?'+Date.now())).run()
-const {groupRank, recovery, figMix, figure, loadW, catalog} = window.ironLevelInsights;
+const {groupRank, strengthRank, strengthOf, overall, e1rm, recovery, figMix, figure, loadW, catalog} = window.ironLevelInsights;
 
 const S = o => JSON.stringify(o);
 const eq = (a, b) => S(a) === S(b);
@@ -9,10 +9,40 @@ const gOf = id => G[id];
 const wk = (date, ...ex) => ({id:date+ex.join(), date, exercises: ex.map(e => ({ex:e, sets:[{w:"50",r:"5"}]}))});
 
 const cases = {
-  "rank-zero": () => { const r = groupRank(0); return r.name === "Бронза" && r.next === "Серебро" && r.toNext === 25 && r.pct === 0 || r; },
-  "rank-edges": () => [[.249,"Бронза"],[.25,"Серебро"],[.5,"Золото"],[.7,"Платина"],[.9,"Элита"]].every(([v,n]) => groupRank(v).name === n) || [.249,.25,.5,.7,.9].map(v => groupRank(v).name),
-  "rank-mid": () => { const r = groupRank(.6); return r.name === "Золото" && r.next === "Платина" && r.toNext === 10 && r.pct === 50 || r; },
+  "strength-standard": () => strengthOf("bench", 120, 80, "m") === 1 && Math.abs(strengthOf("bench", 60, 80, "m") - .5) < 1e-9,
+  /* the ratio alone would put the heavy man far below the light one */
+  "strength-fair-by-bodyweight": () => { const light = strengthOf("bench", 65, 65, "m"), heavy = strengthOf("bench", 120, 120, "m"); return heavy > light && heavy - light < .2 || [light, heavy]; },
+  "strength-fair-by-sex": () => strengthOf("bench", 60, 65, "f") > strengthOf("bench", 60, 65, "m"),
+  "strength-pull-up-starts-low": () => { const v = strengthOf("pull", 80, 80, "m"); return v > .35 && v < .5 || v; },
+  "strength-isolation-is-capped": () => strengthOf("lat-r", 60, 80, "m") === .74 && strengthOf("ohp", 90, 80, "m") === 1,
+  "strength-of-arms-is-not-capped": () => strengthOf("curl", 60, 80, "m") === 1,
+  "big-groups-count-twice": () => Math.abs(overall({legs: 1}) - 2 / 9) < 1e-9 && Math.abs(overall({arms: 1}) - 1 / 9) < 1e-9 && overall({}) === 0,
+  "max-stops-at-15-reps": () => e1rm(60, 15) === e1rm(60, 100) && e1rm(60, 1) === 60 && e1rm(60, 0) === 0,
+  "rank-zero": () => { const r = groupRank(0); return r.name === "Бронза" && r.next === "Серебро" && r.toNext === 35 && r.pct === 0 || r; },
+  "rank-edges": () => [[.349,"Бронза"],[.35,"Серебро"],[.55,"Золото"],[.75,"Платина"],[.9,"Элита"]].every(([v,n]) => groupRank(v).name === n) || [.349,.35,.55,.75,.9].map(v => groupRank(v).name),
+  "rank-mid": () => { const r = groupRank(.6); return r.name === "Золото" && r.next === "Платина" && r.toNext === 15 && r.pct === 25 || r; },
   "rank-top": () => { const r = groupRank(1); return r.name === "Элита" && r.next === null && r.toNext === 0 && r.pct === 100 || r; },
+  "rank-steps": () => {
+    const at = p => { const r = strengthRank(p / 100); return r.name + r.step; };
+    const got = [0, 12, 23, 34, 35, 54, 55, 62, 68, 74, 75, 89, 90, 100].map(at);
+    const want = ["Бронза1","Бронза2","Бронза3","Бронза3","Серебро1","Серебро3","Золото1","Золото2","Золото3","Золото3","Платина1","Платина3","Элита0","Элита0"];
+    return got.join() === want.join() || got;
+  },
+  "rank-next-step": () => {
+    const a = strengthRank(.55), b = strengthRank(.7), c = strengthRank(.88);
+    return a.next === "Золото" && a.nextStep === 2 && a.toNext === 7 && b.next === "Платина" && b.nextStep === 1 && b.toNext === 5
+      && c.next === "Элита" && c.nextStep === 0 && c.toNext === 2 || [a, b, c];
+  },
+  /* the whole way from 0 to 100: a step never goes back, and the promised points lead exactly to the next step */
+  "rank-climbs": () => {
+    const bad = []; let last = -1;
+    for (let p = 0; p <= 100; p++) {
+      const r = strengthRank(p / 100), n = r.i * 3 + r.step; if (n < last) bad.push(p); last = n;
+      if (r.next) { const q = strengthRank((p + r.toNext) / 100), was = strengthRank((p + r.toNext - 1) / 100);
+        if (q.name !== r.next || q.step !== r.nextStep || was.name !== r.name || was.step !== r.step) bad.push([p, r.toNext]); }
+    }
+    return bad.length === 0 || bad;
+  },
   "rank-clamps": () => groupRank(-1).name === "Бронза" && groupRank(2).name === "Элита",
   "rec-empty": () => { const r = recovery([], "2026-10-22", gOf); return r.days === null && r.fresh === 6 && r.recovering.size === 0 || {...r, recovering:[...r.recovering]}; },
   "rec-today": () => { const r = recovery([wk("2026-10-22","bench")], "2026-10-22", gOf); return r.days === 0 && eq([...r.recovering], ["chest"]) && r.fresh === 5 || {...r, recovering:[...r.recovering]}; },

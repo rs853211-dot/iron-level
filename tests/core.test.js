@@ -12,14 +12,48 @@ const wk = (id, date, ...ex) => ({id, date, t:1, exercises: ex.map(([e, ...s]) =
 
 const cases = {
   "no-workouts": () => { const d = derive(P, []); return d.xp === 0 && d.level === 1 && d.prs === 0 || d; },
-  "first-workout-xp": () => {
-    // 1 set, no record to beat, the lagging group is not trained 3 times: 30 for the workout + 5 for the set
+  "one-set-pays-only-the-set": () => {
+    // too short for the bonus of a finished workout, and no record to beat yet
     const d = derive(P, [wk("a", "2026-10-05", ["row", set(60, 8)])]);
-    return d.xp === XP.done + XP.set && d.prs === 0 || d.xp;
+    return d.xp === XP.set && d.prs === 0 || d.xp;
   },
-  "pr-set-bonus": () => {
+  "finished-workout-xp": () => {
+    const d = derive(P, [wk("a", "2026-10-05", ["row", set(60, 8), set(60, 8), set(60, 8)])]);
+    return d.xp === 3 * XP.set + XP.done && d.perW.a.done === true || d.perW.a;
+  },
+  "pr-bonus": () => {
     const d = derive(P, [wk("a", "2026-10-05", ["row", set(60, 8)]), wk("b", "2026-10-06", ["row", set(70, 8)])]);
-    return d.prs === 1 && d.perW.b.prSets === 1 && d.perW.b.xp === XP.done + XP.set + XP.pr || d.perW;
+    return d.prs === 1 && d.perW.b.nPR === 1 && d.perW.b.xp === XP.set + XP.pr || d.perW;
+  },
+  "pr-once-per-exercise": () => {
+    // every set beats the one before, it is still one record
+    const d = derive(P, [wk("a", "2026-10-05", ["row", set(60, 8)]), wk("b", "2026-10-06", ["row", set(65, 8), set(70, 8)], ["row", set(75, 8)])]);
+    return d.prs === 1 && eq(d.perW.b.prs, ["row"]) || d.perW.b;
+  },
+  "pr-needs-a-real-step": () => {
+    const at = w => derive(P, [wk("a", "2026-10-05", ["row", set(100, 8)]), wk("b", "2026-10-06", ["row", set(w, 8)])]).prs;
+    return at(100.4) === 0 && at(101) === 1 || [at(100.4), at(101)];
+  },
+  "reps-above-15-are-no-record": () => derive(P, [wk("a", "2026-10-05", ["row", set(60, 15)]), wk("b", "2026-10-06", ["row", set(60, 40)])]).prs === 0,
+  "warm-up-pays-nothing": () => {
+    // 40 × 10 is 53 kg for one rep, 80 × 8 is 101 kg: below 70 %
+    const d = derive(P, [wk("a", "2026-10-05", ["row", set(40, 10), set(80, 8)])]);
+    return d.perW.a.nSets === 2 && d.perW.a.nWork === 1 && d.xp === XP.set || d.perW.a;
+  },
+  "light-again-after-a-long-break": () => {
+    // measured against the last 90 days: a comeback with light weights is work again
+    const ws = date => [wk("a", "2026-01-05", ["row", set(100, 8)]), wk("b", date, ["row", set(50, 8)])];
+    return derive(P, ws("2026-01-12")).perW.b.nWork === 0 && derive(P, ws("2026-06-01")).perW.b.nWork === 1;
+  },
+  "sets-taper-over-the-week": () => {
+    const many = n => Array.from({length: n}, () => set(60, 8));
+    const d = derive(P, [wk("a", "2026-10-05", ["row", ...many(15)]), wk("b", "2026-10-06", ["row", ...many(15)]), wk("c", "2026-10-12", ["row", ...many(5)])]);
+    return d.perW.a.xpSets === 10 * XP.set + 5 * XP.half && d.perW.b.xpSets === 5 * XP.half && d.perW.c.xpSets === 5 * XP.set || d.perW;
+  },
+  "split-day-pays-once": () => {
+    const s3 = [set(60, 8), set(60, 8), set(60, 8)];
+    const d = derive(P, [wk("a", "2026-10-05", ["bench", ...s3]), wk("b", "2026-10-05", ["bench", ...s3])]);
+    return d.perW.a.done && !d.perW.b.done && !d.perW.b.questDone && d.weekCount["2026-10-05"] === 1 || d.perW;
   },
   "lighter-set-no-pr": () => {
     const d = derive(P, [wk("a", "2026-10-05", ["row", set(70, 8)]), wk("b", "2026-10-06", ["row", set(60, 8)])]);
@@ -29,14 +63,15 @@ const cases = {
     const d = derive(P, [wk("a", "2026-10-05", ["row", set(60, 0), set(60, 8)])]);
     return d.perW.a.nSets === 1 || d.perW.a;
   },
-  "third-workout-week-bonus": () => {
-    const ws = [wk("a", "2026-10-05", ["row", set(60, 8)]), wk("b", "2026-10-06", ["row", set(60, 8)]), wk("c", "2026-10-07", ["row", set(60, 8)])];
-    const d = derive(P, ws);
-    return d.perW.c.bonus > 0 && d.perW.b.bonus === 0 || d.perW;
+  "week-bonus-by-day": () => {
+    const s3 = [set(60, 8), set(60, 8), set(60, 8)];
+    const d = derive(P, [5, 6, 7, 8].map(n => wk("d" + n, "2026-10-0" + n, ["row", ...s3])));
+    const got = [5, 6, 7, 8].map(n => d.perW["d" + n].weekXp);
+    return eq(got, [0, XP.week[2], XP.week[3], 0]) || got;
   },
   "level-curve": () => levelNeed(1) === 100 && levelNeed(2) === 150 && levelNeed(10) === 550,
   "level-up": () => {
-    // enough sets for 100+ XP gets level 2
+    // 10 full and 10 half sets plus the finished workout: 100+ XP gets level 2
     const sets = Array.from({length:20}, () => set(50, 10));
     const d = derive(P, [wk("a", "2026-10-05", ["row", ...sets])]);
     return d.xp >= 100 && d.level === 2 || {xp:d.xp, level:d.level};
@@ -52,12 +87,26 @@ const cases = {
   },
   "unknown-exercise-ignored": () => {
     const d = derive(P, [wk("a", "2026-10-05", ["gone-id", set(60, 8)])]);
-    return d.xp === XP.done && d.prs === 0 || d.xp;
+    return d.xp === 0 && d.prs === 0 || d.xp;
   },
   "bench-achievement-barbell": () => !!derive(P, [wk("a", "2026-10-05", ["bench", set(100, 1)])]).unlocked.b100,
   "bench-achievement-plate-loaded": () => !!derive(P, [wk("a", "2026-10-05", ["hs-bench", set(100, 1)])]).unlocked.b100,
   "bench-achievement-needs-100": () => !derive(P, [wk("a", "2026-10-05", ["hs-bench", set(99, 1)])]).unlocked.b100,
   "bench-bodyweight-achievement": () => !!derive(P, [wk("a", "2026-10-05", ["hs-bench", set(80, 1)])]).unlocked.bbw,
+  "level-ignores-the-weight": () => {
+    // the same work with twice the weight: same XP, higher rank
+    const at = w => derive(P, [wk("a", "2026-10-05", ["bench", set(w, 8), set(w, 8), set(w, 8)])]);
+    return at(40).xp === at(80).xp && at(80).score > at(40).score;
+  },
+  "rank-achievement": () => {
+    const lifts = k => wk("a", "2026-10-05", ["bench", set(120 * k, 1)], ["row", set(104 * k, 1)], ["squat", set(160 * k, 1)], ["ohp", set(76 * k, 1)], ["curl", set(60 * k, 1)], ["cable-cr", set(88 * k, 1)]);
+    const low = derive(P, [lifts(.4)]).unlocked, high = derive(P, [lifts(.8)]).unlocked;
+    return !!low.r35 && !low.r55 && !!high.r75 || [low, high];
+  },
+  "preview-leaves-the-log-alone": () => {
+    const ws = [wk("a", "2026-10-05", ["row", set(60, 8)])];
+    derive(P, ws); return ws.length === 1;
+  },
   "group-keys": () => GROUP_KEYS.length === 6 || GROUP_KEYS,
 
   // calendar: which program day falls on which date

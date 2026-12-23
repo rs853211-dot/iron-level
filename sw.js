@@ -6,7 +6,7 @@ const CACHE = "ironlevel-shell-1";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/inter-cyrillic.woff2", "fonts/inter-latin.woff2"];
 /* pictures of the machines: GEAR has a top view (map) and a side view (cards, lists), SMALL only a side view */
-const GEAR = ("m-chest m-fly m-shp m-row hs-bench legpress mach m-lat m-back m-legp m-ext m-scurl m-pcurl m-bic m-bicd m-tri m-tpress m-abd m-glute m-had m-habd m-torso hs-incl hs-super hs-decl hs-shp hs-wpull hs-flat hs-hrow hs-row hs-lrow hs-legp hack hs-vsquat hs-gdrive m-calf hs-ab lever bench incl decl rack smith platform dbrack cable cab-lat cab-row chin rig turf bag tread ellip stair bike recumb row").split(" ");
+const GEAR = ("m-chest m-fly m-shp m-row hs-bench legpress mach m-lat m-back m-legp m-ext m-scurl m-pcurl m-bic m-bicd m-tri m-tpress m-abd m-glute m-had m-habd m-torso hs-incl hs-super hs-decl hs-shp hs-wpull hs-flat hs-hrow hs-row hs-lrow hs-legp hack hs-vsquat hs-gdrive m-calf hs-ab lever bench incl decl rack smith smith-v platform dbrack cable cab-lat cab-row chin rig turf bag tread ellip stair bike recumb row").split(" ");
 const SMALL = ("i-dumbbell i-barbell i-ezbar i-plate i-kettlebell i-slamball i-trx i-pullup i-dip i-chair i-hyper i-rope i-vbar i-curlbar").split(" ");
 /* the character: per person and side four levels and the map of muscle groups */
 const BODY = ["m-front", "m-back", "f-front", "f-back"].flatMap(k => ["0", "1", "2", "3", "map"].map(n => `body/${k}-${n}.webp`));

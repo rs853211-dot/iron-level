@@ -1,6 +1,6 @@
 // Tests for the languages (Russian source text, English and German in TR). Run on http://localhost:8000:
 //   (await import('/tests/i18n.test.js?'+Date.now())).run()
-const {T, plural, guessLang, keys, get, set} = window.ironLevelLang;
+const {T, plural, guessLang, keys, shown, get, set} = window.ironLevelLang;
 const {PROGRAMS} = window.ironLevelPrograms;
 const {groupRank} = window.ironLevelInsights;
 
@@ -25,6 +25,10 @@ const cases = {
   "no-russian-left": () => { const bad = [];
     inLang("de", () => { for (const k of keys) if (CYR.test(T(k))) bad.push("de: " + k); });
     inLang("en", () => { for (const k of keys) if (CYR.test(T(k)) && /^[А-ЯЁ{«]/.test(k)) bad.push("en: " + k); });
+    return bad.length === 0 || bad; },
+  /* the walkthrough, achievements and rank names have no T("…") around them, so a missing translation shows only on screen */
+  "tables-are-translated": () => { const bad = [];
+    for (const l of ["en", "de"]) inLang(l, () => { for (const t of shown()) if (CYR.test(T(t))) bad.push(l + ": " + t); });
     return bad.length === 0 || bad; },
   "plural-ru": () => [1, 2, 5, 11, 21].map(n => plural(n, "подход", "подхода", "подходов")).join() === "подход,подхода,подходов,подходов,подход",
   "plural-en-de": () => inLang("en", () => plural(1, "подход", "подхода", "подходов") + plural(4, "подход", "подхода", "подходов")) === "setsets"
