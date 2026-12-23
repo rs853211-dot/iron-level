@@ -1699,17 +1699,18 @@ function figDraw(k){
   if(!f||f===1) return figOne(k,i+f);
   const a=figOne(k,i), b=figOne(k,i+1), flow=figPic(k.s+"-"+k.v+"-flow");
   figPic(k.s+"-"+(k.v==="back"?"front":"back")+"-flow");
-  return a&&b&&flow?figMorph(a,b,flow,i,f):null;
+  return a&&b&&flow?figMorph(a,b,flow,i,f,k.g.reduce((a,b)=>a+b,0)/k.g.length):null;
 }
 /* bends build i towards the next one by the share f: every point of the result is looked up in both pictures along the way the body
    takes from one to the other (tools/body/flow.py), so the outline stays sharp */
-function figMorph(a,b,flow,step,f){
+function figMorph(a,b,flow,step,f,level){
   const {w,h}=FIG, fw=w/4, fh=h/4, out=figCanvas(), o=out.getContext("2d");
   let A,B,F;
   try{
     A=a.getContext("2d").getImageData(0,0,w,h).data; B=b.getContext("2d").getImageData(0,0,w,h).data;
     const c=document.createElement("canvas"); c.width=fw; c.height=fh; const x=c.getContext("2d");
-    x.drawImage(flow,step*fw,0,fw,fh,0,0,fw,fh); F=x.getImageData(0,0,fw,fh).data;
+    x.drawImage(flow,step*fw,0,fw,fh,0,0,fw,fh); x.globalAlpha=level; x.drawImage(flow,step*fw,fh,fw,fh,0,0,fw,fh);   // upper row untrained, lower one strong
+    F=x.getImageData(0,0,fw,fh).data;
   }catch(e){return f<.5?a:b}                       // pixels not readable (opened as a file): the nearer build
   const img=o.createImageData(w,h), R=img.data;
   let r0=0, g0=0, b0=0, a0=0;

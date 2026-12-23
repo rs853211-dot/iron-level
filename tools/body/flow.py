@@ -1,6 +1,6 @@
 """flow.py: how the body moves in the picture from one build to the next -> body/<sex>-<view>-flow.webp,
 and the table FIG_KG of index.html (printed): kilograms per cubic metre of body height, per build and strength level.
-One tile per step (build 0 to 1, 1 to 2, 2 to 3), a quarter of the picture's size: red and green are the way to the right and
+One tile per step (build 0 to 1, 1 to 2, 2 to 3), the upper row untrained, the lower one strong, a quarter of the picture's size: red and green are the way to the right and
 down in quarter pixels of the 400 × 1000 picture, 128 is none. It belongs to the point half way between the two builds."""
 import os
 import numpy as np
@@ -21,9 +21,9 @@ def project(P, sex, view):
     return np.stack([W / 2 + x * s, H / 2 - (P[:, 2] - (HEIGHT[sex] / 2 - .02)) * s], 1)
 
 
-def field(sex, view, b):
-    p, q = (M.blender(B.person(sex, .5, k)) for k in (b, b + 1))
-    n = M.normals(B.person(sex, .5, b))
+def field(sex, view, b, v):
+    p, q = (M.blender(B.person(sex, v, k)) for k in (b, b + 1))
+    n = M.normals(B.person(sex, v, b))
     face = (n[:, 2] if view == "front" else -n[:, 2])[:BODY] > -.15        # MakeHuman looks along +z
     a, c = project(p, sex, view)[:BODY][face], project(q, sex, view)[:BODY][face]
     mid, d = (a + c) / 2, c - a
@@ -47,7 +47,7 @@ def field(sex, view, b):
 if __name__ == "__main__":
     for sex in "mf":
         for view in ("front", "back"):
-            f = np.concatenate([field(sex, view, b) for b in range(3)], 1)
+            f = np.concatenate([np.concatenate([field(sex, view, b, v) for b in range(3)], 1) for v in (0, 1)])
             print(sex, view, "largest step", np.abs(f).max().round(1), "px")
             im = np.full((*f.shape[:2], 3), 128, np.uint8)
             im[..., :2] = (128 + 4 * f).round().clip(0, 255)
