@@ -2023,7 +2023,7 @@ const GM_KIND = {
   lever:{n:"Рычажный тренажёр",b:[23,16],ex:[]},
   legpress:{n:"Жим ногами 45°",b:[26,30],ex:["hs-legp","press"]},
   hack:{n:"Гакк-присед",b:[23,24],ex:["hs-hack"]},
-  smith:{n:"Машина Смита",b:[33,13],ex:["smith"]},
+  smith:{n:"Машина Смита",b:[30,17],ex:["smith"]},
   platform:{n:"Помост",b:[28,16],ex:["dead","rdl","row","hipthr"]},
   rig:{n:"Рама SYNRGY360",b:[40,20],ex:["s360-kbs","s360-gob","s360-trx","s360-slam"]},
   turf:{n:"Газон для саней",b:[90,14],ex:["sled"]},
@@ -2073,7 +2073,9 @@ const GYM_MODELS = [
   {id:"hs-vsquat-m",n:"Hammer Strength V-Squat",k:"hack",art:"hs-vsquat",ex:["hs-vsquat"]},
   {id:"hs-gdrive-m",n:"Hammer Strength Glute Drive",k:"lever",art:"hs-gdrive",ex:["hs-gdrive"]},
   {id:"hs-calf-m",n:"Hammer Strength Seated Calf Raise",k:"lever",art:"m-calf",ex:["hs-calf"]},
-  {id:"hs-ab-m",n:"Hammer Strength Abdominal Crunch",k:"lever",art:"hs-ab",ex:["hs-ab"]}
+  {id:"hs-ab-m",n:"Hammer Strength Abdominal Crunch",k:"lever",art:"hs-ab",ex:["hs-ab"]},
+  {id:"hs-smith-m",n:"Hammer Strength Smith Machine",k:"smith",art:"smith",ex:["smith"]},
+  {id:"hs-smithv-m",n:"Hammer Strength Vertical Smith Machine",k:"smith",art:"smith-v",ex:["smith"]}
 ];
 const GMM = Object.fromEntries(GYM_MODELS.map(x=>[x.id,x]));
 const mModel = m => m.model?GMM[m.model]:null;
@@ -2082,7 +2084,7 @@ const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"").replace
    Every machine is a real 3D model (tools/machines, Blender) rendered twice: gear/top/<id>.webp straight from above for
    the map and gear/side/<id>.webp from the person's side for cards and lists. GM_ART: [half width, half depth, soft
    shadow margin] of the top picture in map units (27 to a metre), written by tools/machines/build.py. */
-const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[30.2,15.8,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
+const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
 const KIND_ART = {bic:"m-bic",cablat:"cab-lat",cabrow:"cab-row"};
 const kindArt = k => KIND_ART[k]||k;
 /* exercise → picture; Hammer Strength and Life Fitness come from their models, the rest is listed */
