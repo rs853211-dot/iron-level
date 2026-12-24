@@ -30,7 +30,9 @@ const cases = {
   "size-default-omitted": () => { const f = mk([{id:"a",k:"rack",x:1,y:1,r:0,s:1}], "X"); const r = pm(file([{id:"b",k:"rack",x:1,y:1,s:1}])); return !("s" in f.machines[0]) && !("s" in r.machines[0]) || [f, r]; },
   "size-clamped": () => { const r = pm(file([{id:"a",k:"rack",x:1,y:1,s:0.01},{id:"b",k:"rack",x:1,y:1,s:99},{id:"c",k:"rack",x:1,y:1,s:"2"}])); return r.machines[0].s === 0.4 && r.machines[1].s === 3 && !("s" in r.machines[2]) || r; },
   "angle-normalized": () => { const r = pm(file([{id:"a",k:"rack",x:1,y:1,r:-90},{id:"b",k:"rack",x:1,y:1,r:"x"}])); return r.machines[0].r === 270 && r.machines[1].r === 0 || r; },
-  "name-trimmed": () => { const r = pm(file([{id:"a",k:"mach",x:1,y:1,n:"  " + "x".repeat(60)}])); return r.machines[0].n.length === 40 || r; },
+  "name-trimmed": () => { const r = pm(file([{id:"a",k:"mach",x:1,y:1,n:"  " + "x".repeat(80)}])); return r.machines[0].n.length === 60 || r; },
+  "model-names-fit": () => { const ms = models.map((m, i) => ({id:"m" + i,k:m.k,x:1,y:1,r:0,model:m.id,n:m.n})); const r = pm(S(mk(ms, "X"))); return S(r.machines.map(m => m.n)) === S(models.map(m => m.n)) || r.machines.map(m => m.n); },
+  "cut-model-name-completed": () => { const full = "Hammer Strength Iso-Lateral Shoulder Press"; const r = pm(file([{id:"a",k:"lever",x:1,y:1,model:"hs-shp-m",n:full.slice(0, 40)},{id:"b",k:"lever",x:1,y:1,model:"hs-shp-m",n:"y".repeat(40)},{id:"c",k:"lever",x:1,y:1,model:"hs-shp-m",n:"Hammer Strength"},{id:"d",k:"lever",x:1,y:1,n:full.slice(0, 40)}])); return S(r.machines.map(m => m.n)) === S([full, "y".repeat(40), "Hammer Strength", full.slice(0, 40)]) || r; },
   "ex-sanitized": () => { const r = pm(file([{id:"a",k:"mach",x:1,y:1,ex:["hs-bench",'a"b',"hs-bench",5]}])); return S(r.machines[0].ex) === S(["hs-bench"]) || r; },
   "ex-absent-stays-default": () => { const r = pm(file([{id:"a",k:"rack",x:1,y:1}])); return !("ex" in r.machines[0]) && !("n" in r.machines[0]) || r; },
 };

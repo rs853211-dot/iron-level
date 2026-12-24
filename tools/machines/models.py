@@ -554,24 +554,34 @@ def hs_decl():
     hs_press(tilt=2, seat_z=0.60, by=0.14, bz=1.00, hand=(0.44, -0.44, 0.84), horn_at=(0.62, 0.02, 1.06), top=1.60, blen=0.70, n=3)
 
 
-@model("hs-shp")
+@model("hs-shp", az=-122, el=20)
 def hs_shp():
-    """shoulder press: arms start low behind the seat, handles beside the ears"""
+    """shoulder press, after the drawing on the machine's sticker (catalogue: 132 × 152 × 185 cm): the person lies back and
+    faces the mast, the arms hang from its top, the handles are beside the ears"""
     f = FRAMEH()
-    hs_frame(top=1.30)
-    seat(0, -0.12, 0.50, 0.40, 0.40, 6, f)
-    back(0, 0.17, 0.96, 0.34, 0.80, 6)
-    beam([(0, 0.26, 0.08), (0, 0.26, 1.0)], 0.075, 0.075, f, 0)
+    P = lambda x, y, z: V((x, y - 0.63, z))           # y from the head end of the base, as measured on the drawing
+    beam([P(0, 0.06, 0.05), P(0, 1.30, 0.05)], 0.09, 0.08, f, 0)
+    for y, w in ((0.30, 0.38), (1.27, 0.24)):          # 3 mm lower: faces lying in one plane render black
+        beam([P(-w, y, 0.047), P(w, y, 0.047)], 0.08, 0.08, f, 0)
+        sides(lambda s: foot(P(s * w, y, 0)))
+    bent([P(0, 1.27, 0.06), P(0, 1.27, 1.40), P(0, 0.92, 1.83)], 0.10, 0.09, f, 0.18)
+    beam([P(-0.35, 1.00, 1.74), P(0.35, 1.00, 1.74)], 0.08, 0.08, f, 0)
+    # reclined bench on its own thin rail, the seat rises towards the knees
+    beam([P(0, 0.00, 0.93), P(0, 0.78, 0.08)], 0.06, 0.05, f, 0)
+    beam([P(0, 0.25, 0.64), P(0, 0.20, 0.08)], 0.05, 0.05, f, 0)
+    pad(P(0, 0.29, 0.74), (0.34, 0.09, 0.86), rot(x=42.5))
+    beam([P(0, 0.62, 0.24), P(0, 0.84, 0.34)], 0.06, 0.06, f, 0)
+    pad(P(0, 0.80, 0.39), (0.40, 0.38, 0.09), rot(x=22))
 
-    def arm(s):
-        p = V((s * 0.34, 0.40, 1.26))
-        pivot(p, w=0.16, mat=STEEL())
-        beam([p, (s * 0.60, 0.36, 1.26), (s * 0.64, 0.02, 1.34)], 0.065, 0.075, f, 0.1)
-        beam([(s * 0.60, 0.34, 1.26), (s * 0.60, 0.70, 1.02)], 0.065, 0.07, f, 0)
-        horn((s * 0.61, 0.62, 1.07), (s, 0, 0), 2)
-        grip((s * 0.66, -0.02, 1.35), (s * 0.40, -0.06, 1.37), 0.021)
-        grip((s * 0.64, 0.00, 1.35), (s * 0.64, -0.18, 1.35), 0.021)
-    sides(arm)
+    def side(s):
+        bent([P(s * 0.34, 0.32, 0.07), P(s * 0.32, 0.95, 0.88), P(s * 0.32, 0.79, 1.21)], 0.07, 0.075, f, 0.18)
+        beam([P(s * 0.32, 1.09, 1.62), P(s * 0.32, 0.63, 1.10)], 0.06, 0.065, f, 0)       # fixed: the arm rests on its end
+        pivot(P(s * 0.40, 1.00, 1.74), w=0.14, mat=STEEL())
+        beam([P(s * 0.44, 1.00, 1.74), P(s * 0.47, 0.55, 1.22), P(s * 0.47, 0.41, 1.04)], 0.065, 0.075, f, 0.1)
+        horn(P(s * 0.50, 0.55, 1.22), (s, 0, 0), 2, length=0.25)
+        grip(P(s * 0.46, 0.41, 1.04), P(s * 0.27, 0.37, 1.03), 0.021)
+        grip(P(s * 0.46, 0.42, 1.03), P(s * 0.45, 0.55, 0.95), 0.021)
+    sides(side)
 
 
 def hs_pull(hand, horn_at, top=1.95, thigh=True, chest=False, wide=False, n=2, sy=-0.16, lean=0):
@@ -612,9 +622,40 @@ def hs_flat():
     hs_pull((0.26, -0.06, 1.62), (0.42, 0.80, 1.60), top=1.98)
 
 
-@model("hs-hrow")
+@model("hs-hrow", az=-50, el=19)
 def hs_hrow():
-    hs_pull((0.38, 0.14, 1.46), (0.46, 0.84, 1.34), top=1.86, chest=True, lean=10, n=1)
+    """high row, after the drawing on the machine's sticker (catalogue: 163 × 145 × 201 cm): the person sits with the back to
+    the mast and faces the chest pad; two long levers reach over the head, the plates hang behind the mast"""
+    f = FRAMEH()
+    P = lambda x, y, z: V((x, y - 0.91, z))           # y from the front end of the base, as measured on the drawing
+    beam([P(0, 0.02, 0.05), P(0, 0.92, 0.05)], 0.08, 0.07, f, 0)
+    for y, w in ((0.05, 0.24), (0.88, 0.34), (1.59, 0.34)):          # 3 mm lower: faces lying in one plane render black
+        beam([P(-w, y, 0.047), P(w, y, 0.047)], 0.08, 0.07, f, 0)
+    sides(lambda s: foot(P(s * 0.24, 0.05, 0)))
+    # one bent tube carries the chest pad and the thigh rollers
+    bent([P(0, 0.10, 0.06), P(0, 0.10, 1.03), P(0, 0.46, 1.03), P(0, 0.46, 0.06)], 0.05, 0.05, f, 0.10)
+    pad(P(0, 0.535, 0.87), (0.30, 0.09, 0.40))
+    beam([P(0, 0.04, 0.68), P(0, 0.38, 0.68)], 0.04, 0.04, CHROME(), 0)
+    cyl(P(-0.12, 0.38, 0.66), P(0.12, 0.38, 0.66), 0.018, CHROME())
+    sides(lambda s: roller(P(s * 0.17, 0.38, 0.66), 0.20, 0.06))
+    seat(0, 0.77 - 0.91, 0.49, 0.40, 0.34, 0, f)
+
+    def side(s):
+        beam([P(s * 0.34, 0.83, 0.05), P(s * 0.34, 1.64, 0.05)], 0.08, 0.07, f, 0)
+        foot(P(s * 0.34, 1.60, 0)); foot(P(s * 0.34, 0.87, 0))
+        bent([P(s * 0.34, 0.89, 0.06), P(s * 0.32, 1.20, 0.94), P(s * 0.31, 1.05, 1.53), P(s * 0.31, 1.05, 1.86)], 0.07, 0.075, f, 0.12)
+        bent([P(s * 0.34, 1.46, 0.06), P(s * 0.33, 1.46, 1.26), P(s * 0.31, 1.06, 1.52)], 0.07, 0.075, f, 0.16)
+        for z in (0.41, 0.79):                        # storage for spare plates
+            cyl(P(s * 0.36, 1.46, z), P(s * 0.58, 1.46, z + 0.01), 0.024, CHROME(), 0.004)
+        pivot(P(s * 0.37, 1.05, 1.77), w=0.16, mat=STEEL())
+        beam([P(s * 0.36, 0.02, 1.72), P(s * 0.42, 1.51, 1.985)], 0.06, 0.07, f, 0)       # lever over the head
+        beam([P(s * 0.41, 0.93, 1.85), P(s * 0.43, 1.62, 1.395)], 0.06, 0.07, f, 0)       # weight arm
+        beam([P(s * 0.42, 1.45, 1.96), P(s * 0.425, 1.41, 1.55)], 0.045, 0.05, f, 0)
+        horn(P(s * 0.46, 1.60, 1.41), (s, 0, 0), 1)
+        tube([P(s * 0.36, 0.09, 1.70), P(s * 0.36, 0.11, 1.56), P(s * 0.34, 0.16, 1.55)], 0.016, CHROME(), 0.04)
+        grip(P(s * 0.35, 0.12, 1.555), P(s * 0.27, 0.30, 1.61), 0.021)
+    sides(side)
+    beam([P(-0.31, 1.05, 1.62), P(0.31, 1.05, 1.62)], 0.07, 0.07, f, 0)
 
 
 @model("hs-row")

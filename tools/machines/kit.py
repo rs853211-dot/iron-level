@@ -196,6 +196,33 @@ def beam(pts, w, h, mat, f=0.07, rr=0.016):
     return o
 
 
+def bent(pts, w, h, mat, f=0.12, rr=0.016):
+    """rectangular tube bent in the side plane, w stays along x; beam() twists where such a tube passes the vertical"""
+    ps, rr = _fillet(pts, f, 12), min(rr, w * 0.45, h * 0.45)
+    ring = []
+    for cx, cy, a0 in ((w / 2 - rr, h / 2 - rr, 0), (-w / 2 + rr, h / 2 - rr, 90), (-w / 2 + rr, -h / 2 + rr, 180), (w / 2 - rr, -h / 2 + rr, 270)):
+        for i in range(5):
+            t = math.radians(a0 + 22.5 * i)
+            ring.append((cx + rr * math.cos(t), cy + rr * math.sin(t)))
+    n, vs, fs = len(ring), [], []
+    for i, p in enumerate(ps):
+        t = (ps[min(i + 1, len(ps) - 1)] - ps[max(i - 1, 0)]).normalized()
+        a = (V((1, 0, 0)) - t * t.x).normalized()
+        b = a.cross(t)
+        vs += [p + a * x + b * y for x, y in ring]
+    m = len(ps)
+    for i in range(m - 1):
+        fs += [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for j in range(n)]
+    vs += vs[:n] + vs[(m - 1) * n:m * n]             # the ends have corners of their own, so they stay flat
+    fs += [tuple(m * n + j for j in reversed(range(n))), tuple((m + 1) * n + j for j in range(n))]
+    me = bpy.data.meshes.new("bent")
+    me.from_pydata([tuple(v) for v in vs], [], fs)
+    o = _add(me, mat)
+    for q in me.polygons[:-2]:
+        q.use_smooth = True
+    return o
+
+
 def pad(c, s, r=None, mat=None, shell=None, piping=True):
     """upholstered pad: crowned vinyl on a thin board; the thinnest side of s is its thickness"""
     r = r or Matrix()

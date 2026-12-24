@@ -2387,7 +2387,7 @@ const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"").replace
    Every machine is a real 3D model (tools/machines, Blender) rendered twice: gear/top/<id>.webp straight from above for
    the map and gear/side/<id>.webp from the person's side for cards and lists. GM_ART: [half width, half depth, soft
    shadow margin] of the top picture in map units (27 to a metre), written by tools/machines/build.py. */
-const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
+const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[19.4,24.7,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[20.2,18.5,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
 const KIND_ART = {bic:"m-bic",cablat:"cab-lat",cabrow:"cab-row"};
 const kindArt = k => KIND_ART[k]||k;
 /* exercise → picture; Hammer Strength and Life Fitness come from their models, the rest is listed */
@@ -2598,6 +2598,8 @@ function gmFocus(){
 /* ---------- map layout: stored on this phone, saved to and loaded from a JSON file ---------- */
 const MAP_V=1;
 const GM_SIZE=[.4,3];
+/* longest machine name; it was 40 at first, which cut six model names ("… Shoulder Pre"), so parseMap() completes those */
+const GM_NAME=60;
 const mapStore = {
   get(){try{const r=localStorage.getItem(LS+".map");if(!r)return null;const p=parseMap(r);return p.ok?p.machines:null}catch(e){return null}},
   set(ms){try{ms?localStorage.setItem(LS+".map",JSON.stringify(makeMapFile(ms,gymName()))):localStorage.removeItem(LS+".map")}catch(e){toast(T("Разметка не сохранилась: в браузере не хватило места"))}}
@@ -2621,7 +2623,10 @@ function parseMap(text){
     const out={id:m.id,k:m.k,x:+m.x.toFixed(1),y:+m.y.toFixed(1),r:num(m.r)?((Math.round(m.r)%360)+360)%360:0};
     if(num(m.s)&&m.s!==1) out.s=Math.min(GM_SIZE[1],Math.max(GM_SIZE[0],+m.s.toFixed(2)));
     if(safeId(m.model)) out.model=m.model;
-    if(typeof m.n==="string"&&m.n.trim()) out.n=m.n.trim().slice(0,40);
+    if(typeof m.n==="string"&&m.n.trim()){
+      out.n=m.n.trim().slice(0,GM_NAME);
+      const md=mModel(out); if(md&&out.n.length===40&&md.n.startsWith(out.n)) out.n=md.n;
+    }
     if(m.ex==="cable") out.ex="cable"; else if(Array.isArray(m.ex)) out.ex=[...new Set(m.ex.filter(safeId))];
     machines.push(out);
   }
@@ -2684,7 +2689,7 @@ function viewMapEditor(){
       <div class="row">${gear(mArt(m),"lg")}<h3 id="m-title" class="grow">${esc(mName(m))}</h3>
         <button class="btn small" data-act="m-models">${S.sheet.modelPick?T("Свернуть"):mModel(m)?T("Другая модель"):T("Модель")}</button></div>
       ${S.sheet.modelPick?modelGrid("m-model",m.model||"")+(m.model?`<button class="link" data-act="m-model" data-id="" style="align-self:flex-start">${T("Без модели")}</button>`:""):""}
-      <div class="field"><label for="m-name">${T("Название, как на табличке")}</label><input id="m-name" maxlength="40" value="${esc(m.n||"")}" placeholder="${esc(GM_KIND[m.k].n)}…" autocomplete="off" spellcheck="false" style="background:var(--ground)"></div>
+      <div class="field"><label for="m-name">${T("Название, как на табличке")}</label><input id="m-name" maxlength="${GM_NAME}" value="${esc(m.n||"")}" placeholder="${esc(GM_KIND[m.k].n)}…" autocomplete="off" spellcheck="false" style="background:var(--ground)"></div>
       <div class="grid2">
         <div class="field"><label for="m-rot">${T("Поворот, °")}</label><div class="stepper"><button class="btn" data-act="m-rot" data-d="-15" aria-label="${T("Повернуть на 15° против часовой")}">−</button><input id="m-rot" class="num" inputmode="numeric" enterkeyhint="done" maxlength="4" value="${Math.round(m.r)}" autocomplete="off"><button class="btn" data-act="m-rot" data-d="15" aria-label="${T("Повернуть на 15° по часовой")}">+</button></div></div>
         <div class="field"><label for="m-size">${T("Размер, %")}</label><div class="stepper"><button class="btn" data-act="m-size" data-d="-0.1" aria-label="${T("Меньше на 10%")}" ${mSize(m)<=GM_SIZE[0]?"disabled":""}>−</button><input id="m-size" class="num" inputmode="numeric" enterkeyhint="done" maxlength="3" value="${Math.round(mSize(m)*100)}" autocomplete="off"><button class="btn" data-act="m-size" data-d="0.1" aria-label="${T("Больше на 10%")}" ${mSize(m)>=GM_SIZE[1]?"disabled":""}>+</button></div></div>
@@ -3360,7 +3365,7 @@ document.addEventListener("input",ev=>{
   }
   if(el.id==="m-name"&&S.sheet&&S.sheet.edit){
     if(!S.map) S.map=GYM_MAP.machines.map(m=>({...m}));
-    const m=selM(), v=el.value.trim(); if(v) m.n=v.slice(0,40); else delete m.n; mapStore.set(S.map);
+    const m=selM(), v=el.value.trim(); if(v) m.n=v.slice(0,GM_NAME); else delete m.n; mapStore.set(S.map);
     const h=$("#m-title"); if(h) h.textContent=mName(m); return}
   if(el.id==="pg-q"&&S.sheet&&S.sheet.pick){S.sheet.pick.q=el.value;const q=el.value.toLowerCase();document.querySelectorAll('[data-act="pg-pick"]').forEach(b=>{b.hidden=!!q&&!b.dataset.name.includes(q)});document.querySelectorAll("[data-zone]").forEach(z=>{z.hidden=![...z.querySelectorAll('[data-act="pg-pick"]')].some(b=>!b.hidden)})}
   if(el.id==="lib-q"){S.sheet.q=el.value;const q=el.value.toLowerCase();document.querySelectorAll("[data-add-ex]").forEach(b=>{b.hidden=!!q&&!b.dataset.name.includes(q)});document.querySelectorAll("[data-zone]").forEach(z=>{z.hidden=![...z.querySelectorAll("[data-add-ex]")].some(b=>!b.hidden)})}
