@@ -392,7 +392,7 @@ const TR={
  "Подтягивания":["Pull-ups","Klimmzüge"],
  "Отжимания на брусьях":["Dips","Dips"],
  "Гиперэкстензия":["Hyperextension","Hyperextension"],
- "Подъём ног в висе":["Hanging leg raise","Beinheben im Hang"],
+ "Подъём ног":["Leg raise","Beinheben"],
  "Подтягивания в гравитроне":["Assisted pull-ups","Klimmzüge mit Unterstützung"],
  "Отжимания на брусьях в гравитроне":["Assisted dips","Dips mit Unterstützung"],
  "Фулбади":["Full body","Ganzkörper"],
@@ -745,6 +745,8 @@ const TR={
  "Скамья для жима лёжа":["Flat bench","Flachbank"],
  "Наклонная скамья":["Incline bench","Schrägbank"],
  "Скамья головой вниз":["Decline bench","Negativbank"],
+ "Стойка для подъёма ног":["Leg raise station","Beinhebe-Station"],
+ "Скамья для гиперэкстензии":["Back extension bench","Rücken\u00ADstrecker-Bank"],
  "Гантели":["Dumbbells","Kurzhanteln"],
  "Кабельный блок":["Cable tower","Kabelzug"],
  "Гравитрон Taurus":["Taurus assisted chin/dip","Taurus Klimmzug-Dip-Maschine"],
@@ -1056,7 +1058,7 @@ const EX = [
  {id:"pull",n:"Подтягивания",g:"back",t:1.7,bw:true,z:"bw"},
  {id:"dips",n:"Отжимания на брусьях",g:"chest",t:2,bw:true,z:"bw"},
  {id:"hyper",n:"Гиперэкстензия",g:"back",bw:true,z:"bw"},
- {id:"hang",n:"Подъём ног в висе",g:"core",t:2.2,bw:true,z:"bw"},
+ {id:"hang",n:"Подъём ног",g:"core",t:2.2,bw:true,z:"bw"},
  // Taurus IT95 weight-assisted chin/dip combo
  {id:"as-pull",n:"Подтягивания в гравитроне",ru:"Taurus Chin/Dip",g:"back",t:1.7,assist:true,z:"bw"},
  {id:"as-dip",n:"Отжимания на брусьях в гравитроне",ru:"Taurus Chin/Dip",g:"chest",t:2,assist:true,z:"bw"}
@@ -2316,6 +2318,8 @@ const GM_KIND = {
   bench:{n:"Скамья для жима лёжа",b:[19,23],ex:["bench"]},
   incl:{n:"Наклонная скамья",b:[18,17],ex:["incbb","incdb"]},
   decl:{n:"Скамья головой вниз",b:[19,24],ex:["declbb"]},
+  legr:{n:"Стойка для подъёма ног",b:[11,18],ex:["hang"]},
+  hyper:{n:"Скамья для гиперэкстензии",b:[13,18],ex:["hyper"]},
   dbrack:{n:"Гантели",b:[91,25],ex:["incdb","dbsp","lat-r","hammer","dbrow","lunge"]},
   cable:{n:"Кабельный блок",b:[13,48],ex:"cable"},
   cablat:{n:"Верхняя тяга",b:[14,15],ex:["lat"]},
@@ -2387,7 +2391,7 @@ const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"").replace
    Every machine is a real 3D model (tools/machines, Blender) rendered twice: gear/top/<id>.webp straight from above for
    the map and gear/side/<id>.webp from the person's side for cards and lists. GM_ART: [half width, half depth, soft
    shadow margin] of the top picture in map units (27 to a metre), written by tools/machines/build.py. */
-const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[19.4,24.7,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[20.2,18.5,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
+const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[19.4,24.7,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[20.2,18.5,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"hyper":[13.3,17.8,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"legr":[11.4,17.6,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
 const KIND_ART = {bic:"m-bic",cablat:"cab-lat",cabrow:"cab-row"};
 const kindArt = k => KIND_ART[k]||k;
 /* exercise → picture; Hammer Strength and Life Fitness come from their models, the rest is listed */
@@ -2396,7 +2400,7 @@ const EX_ART = Object.assign(Object.fromEntries(GYM_MODELS.flatMap(md=>md.ex.map
   "s360-kbs":"i-kettlebell","s360-gob":"i-kettlebell","s360-trx":"i-trx","s360-slam":"i-slamball",sled:"turf",
   bench:"bench",incbb:"incl",incdb:"i-dumbbell",declbb:"decl",dead:"platform",row:"i-barbell",dbrow:"i-dumbbell",squat:"rack",smith:"smith",
   rdl:"i-barbell",hipthr:"i-barbell",lunge:"i-dumbbell",press:"legpress",ohp:"i-barbell",dbsp:"i-dumbbell","lat-r":"i-dumbbell",
-  curl:"i-ezbar",hammer:"i-dumbbell",french:"i-ezbar","plank-w":"i-plate",pull:"i-pullup",dips:"i-dip",hyper:"i-hyper",hang:"i-chair",
+  curl:"i-ezbar",hammer:"i-dumbbell",french:"i-ezbar","plank-w":"i-plate",pull:"i-pullup",dips:"i-dip",hyper:"hyper",hang:"legr",
   "as-pull":"chin","as-dip":"chin"});
 /* the side picture; decorative, the name always stands next to it. A picture that does not load is left out */
 const gear = (art,cls) => '<img class="gear'+(cls?' '+cls:'')+'" src="gear/side/'+art+'.webp" alt="" loading="lazy" decoding="async" width="440" height="440" onerror="this.style.visibility=\'hidden\'">';
@@ -2498,7 +2502,10 @@ const GYM_MAP = {
   {id:"mach-mxzg0dmgkiwsk", k:"mach", x:515, y:365, r:180, s:0.6, model:"ins-lat", n:"Insignia Pulldown", ex:["lf-lat"]},
   {id:"platform-mxzxwce6c19si", k:"platform", x:340, y:590, r:350, s:0.8},
   {id:"platform-mxzxxgeursgi7", k:"platform", x:395, y:580, r:350, s:0.8},
-  {id:"rig-mxzxy84fdjqi9", k:"rig", x:305, y:475, r:0, s:1.5}
+  {id:"rig-mxzxy84fdjqi9", k:"rig", x:305, y:475, r:0, s:1.5},
+  /* by the owner's photos: both stand along the slanted wall. Added after that layout, see MAP_ADDED */
+  {id:"legr-1", k:"legr", x:589, y:649, r:240, s:0.6},
+  {id:"hyper-1", k:"hyper", x:576, y:615, r:240, s:0.6}
  ],
  /* names of the parts of the floor, shown while the map is far out */
  labels:[["Кардио",206,318,0],["Тренажёры",520,283,0],["Свободные веса",770,146,0],["Зал справа",770,455,0]],
@@ -2611,15 +2618,22 @@ const MAP_V=1;
 const GM_SIZE=[.4,3];
 /* longest machine name; it was 40 at first, which cut six model names ("… Shoulder Pre"), so parseMap() completes those */
 const GM_NAME=60;
+/* machines that joined the built-in map later, by the base number a layout is stored with (none = 1).
+   A layout stored on this phone before they came gets them once; removed there afterwards, they stay away */
+const MAP_BASE=2, MAP_ADDED={2:["legr-1","hyper-1"]};
 const sameMap = (a,b) => JSON.stringify(makeMapFile(a,"").machines)===JSON.stringify(makeMapFile(b,"").machines);
 const mapStore = {
   /* a layout equal to the built-in one is not kept as this phone's own, so later changes to the built-in map arrive here */
   get(){try{const r=localStorage.getItem(LS+".map");if(!r)return null;const p=parseMap(r);if(!p.ok)return null;
-    if(sameMap(p.machines,GYM_MAP.machines)){this.set(null);return null}return p.machines}catch(e){return null}},
+    const ms=p.machines, late=Object.keys(MAP_ADDED).filter(b=>b>p.base).flatMap(b=>MAP_ADDED[b]);
+    ms.push(...GYM_MAP.machines.filter(m=>late.includes(m.id)&&!ms.some(x=>x.id===m.id)).map(m=>({...m})));
+    if(sameMap(ms,GYM_MAP.machines)){this.set(null);return null}
+    if(late.length) this.set(ms);
+    return ms}catch(e){return null}},
   set(ms){try{ms?localStorage.setItem(LS+".map",JSON.stringify(makeMapFile(ms,gymName()))):localStorage.removeItem(LS+".map")}catch(e){toast(T("Разметка не сохранилась: в браузере не хватило места"))}}
 };
 function makeMapFile(machines,gym){
-  return {app:"iron-level-map",version:MAP_V,exportedAt:new Date().toISOString(),gym,
+  return {app:"iron-level-map",version:MAP_V,base:MAP_BASE,exportedAt:new Date().toISOString(),gym,
     machines:machines.map(m=>{const o={id:m.id,k:m.k,x:m.x,y:m.y,r:m.r||0}; if(m.s&&m.s!==1)o.s=m.s; if(m.model)o.model=m.model; if(m.n)o.n=m.n; if(m.ex!==undefined)o.ex=m.ex; return o})};
 }
 function parseMap(text){
@@ -2644,7 +2658,7 @@ function parseMap(text){
     if(m.ex==="cable") out.ex="cable"; else if(Array.isArray(m.ex)) out.ex=[...new Set(m.ex.filter(safeId))];
     machines.push(out);
   }
-  return {ok:true,machines,skipped};
+  return {ok:true,machines,skipped,base:num(o.base)?o.base:1};
 }
 async function downloadMap(){
   await saveJson("iron-level-map-"+today()+".json",JSON.stringify(makeMapFile(mapMachines(),gymName()),null,1));
@@ -2659,7 +2673,7 @@ async function readMapFile(el){
 }
 /* ---------- map editor: every machine is dragged, turned, renamed and linked to exercises on the phone ---------- */
 const GM_VB = [8,2,898,736];
-const GM_ADD = ["mach","lever","legpress","hack","cable","cablat","cabrow","rack","smith","platform","bench","incl","decl","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
+const GM_ADD = ["mach","lever","legpress","hack","cable","cablat","cabrow","rack","smith","platform","bench","incl","decl","legr","hyper","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
 /* every change: snapshot for Отменить, store, redraw */
 function mapEdit(fn){
   if(!S.map) S.map=GYM_MAP.machines.map(m=>({...m}));

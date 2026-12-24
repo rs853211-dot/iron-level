@@ -20,6 +20,20 @@ const cases = {
       return S(a) === S(own) && b === null && left === null || [a && a.length, b, left];
     } finally { was === null ? L.removeItem(K) : L.setItem(K, was); }
   },
+  /* a layout stored before a machine joined the built-in map (no base in it) gets that machine once */
+  "late-machines-reach-a-stored-layout-once": () => {
+    const L = window.localStorage, K = "ironlevel.v1.map", was = L.getItem(K), late = ["legr-1", "hyper-1"];
+    const old = ms => { const f = mk(ms, "X"); delete f.base; L.setItem(K, S(f)); }, ids = ms => ms && ms.map(m => m.id);
+    try {
+      const before = machines.filter(m => !late.includes(m.id)), own = before.map((m, i) => i ? m : {...m, x: m.x + 5});
+      old(before); const a = mapStore.get(), left = L.getItem(K);
+      old(own); const b = mapStore.get(), again = mapStore.get();
+      mapStore.set(before); const c = mapStore.get();
+      mapStore.set(pm(S({...mk(own, "X"), base: undefined})).machines); const d = mapStore.get();
+      return before.length === machines.length - 2 && a === null && left === null && S(b) === S(own.concat(machines.slice(-2))) && S(again) === S(b)
+        && S(c) === S(before) && S(d) === S(own) || [ids(a), left && 1, ids(b), ids(c), ids(d)];
+    } finally { was === null ? L.removeItem(K) : L.setItem(K, was); }
+  },
   "builtin-ids-unique": () => new Set(machines.map(m => m.id)).size === machines.length,
   "every-kind-drawn": () => { const miss = kinds.filter(k => !Object.hasOwn(art, kindArt(k))); return miss.length === 0 || miss; },
   "every-kind-addable": () => { const miss = kinds.filter(k => !add.includes(k)); return miss.length === 0 && add.length === kinds.length || miss; },
