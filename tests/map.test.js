@@ -1,6 +1,6 @@
 // Browser tests for the gym map layout file. Run on http://localhost:8000:
 //   (await import('/tests/map.test.js?'+Date.now())).run()
-const {parseMap: pm, makeMapFile: mk, kinds, art, kindArt, exArt, add, kindEx, models, machines} = window.ironLevelMap;
+const {parseMap: pm, makeMapFile: mk, mapStore, kinds, art, kindArt, exArt, add, kindEx, models, machines} = window.ironLevelMap;
 
 const S = o => JSON.stringify(o);
 const M = [{id:"rack-1",k:"rack",x:864,y:191,r:0},{id:"m-1",k:"lever",x:500.5,y:300,r:90,n:"Hammer Strength Chest Press",ex:["hs-bench"]},{id:"cab",k:"cable",x:1,y:2,r:0,ex:"cable"}];
@@ -9,7 +9,17 @@ const file = ms => S({app:"iron-level-map",version:1,machines:ms});
 const cases = {
   "roundtrip": () => { const r = pm(S(mk(M, "X"))); return r.ok && S(r.machines) === S(M) && r.skipped === 0 || r; },
   "header": () => { const f = mk(M, "Gym"); return f.app === "iron-level-map" && f.version === 1 && f.gym === "Gym" && typeof f.exportedAt === "string" || f; },
-  "builtin-roundtrip": () => { const r = pm(S(mk(machines, "X"))); return r.ok && r.machines.length === machines.length || r; },
+  "builtin-roundtrip": () => { const r = pm(S(mk(machines, "X"))); return r.ok && r.skipped === 0 && S(r.machines) === S(machines) || r; },
+  "builtin-models-known": () => { const bad = machines.filter(m => "model" in m && !models.some(x => x.id === m.model)).map(m => m.id); return bad.length === 0 || bad; },
+  "own-layout-kept-builtin-copy-dropped": () => {
+    const L = window.localStorage, K = "ironlevel.v1.map", was = L.getItem(K);
+    try {
+      const own = machines.map((m, i) => i ? m : {...m, x: m.x + 5});
+      mapStore.set(own); const a = mapStore.get();
+      mapStore.set(machines); const b = mapStore.get(), left = L.getItem(K);
+      return S(a) === S(own) && b === null && left === null || [a && a.length, b, left];
+    } finally { was === null ? L.removeItem(K) : L.setItem(K, was); }
+  },
   "builtin-ids-unique": () => new Set(machines.map(m => m.id)).size === machines.length,
   "every-kind-drawn": () => { const miss = kinds.filter(k => !Object.hasOwn(art, kindArt(k))); return miss.length === 0 || miss; },
   "every-kind-addable": () => { const miss = kinds.filter(k => !add.includes(k)); return miss.length === 0 && add.length === kinds.length || miss; },

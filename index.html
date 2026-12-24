@@ -2414,8 +2414,8 @@ const GYM_MAP = {
  walls:[[645,313,892,310],[645,313,645,435],[645,470,648,585]],
  screen:[198,415,343,387],
  fixtures:[["Ресепшен",365,26,79,48],["Автоматы",196,101,128,26],["Вода",266,32,62,26]],
- /* the owner's layout from the map editor (export of 2026-11-12, 19:15): positions, turns, sizes and models as he marked them in the gym;
-    the two leg presses, the crunch and the biceps machine were moved or scaled a little so the true-size pictures do not overlap */
+ /* the owner's layout from the map editor, taken over unchanged (export of 2026-12-24, 13:22 UTC, 82 machines).
+    cablat and cabrow are the stations on the end tower of each crossover: pulldown towards the wall, row bench on the other side */
  machines:[
   {id:"tread-1", k:"tread", x:62, y:60, r:0},
   {id:"tread-2", k:"tread", x:75, y:116, r:0},
@@ -2441,36 +2441,31 @@ const GYM_MAP = {
   {id:"row-3", k:"row", x:300, y:222, r:0},
   {id:"row-4", k:"row", x:300, y:286, r:0},
   {id:"row-5", k:"row", x:300, y:316, r:0},
-  {id:"row-6", k:"row", x:300, y:346, r:0},
-  {id:"decl-1", k:"decl", x:655, y:195, r:0},
-  {id:"bench-1", k:"bench", x:705, y:195, r:0},
-  {id:"bench-2", k:"bench", x:755, y:195, r:0},
-  {id:"bench-3", k:"bench", x:805, y:195, r:0},
-  {id:"incl-1", k:"incl", x:802, y:256, r:0},
+  {id:"row-6", k:"row", x:300, y:350, r:0},
+  {id:"decl-1", k:"decl", x:665, y:195, r:0, s:0.7},
+  {id:"bench-1", k:"bench", x:710, y:185, r:0, s:0.7},
+  {id:"bench-2", k:"bench", x:760, y:185, r:0, s:0.7},
+  {id:"bench-3", k:"bench", x:805, y:185, r:0, s:0.7},
+  {id:"incl-1", k:"incl", x:802, y:256, r:0, s:0.7},
   {id:"rack-1", k:"rack", x:864, y:191, r:90},
   {id:"rack-2", k:"rack", x:864, y:238, r:90},
   {id:"rack-3", k:"rack", x:864, y:285, r:90},
-  {id:"dbrack-1", k:"dbrack", x:733.5, y:289, r:0},
+  {id:"dbrack-1", k:"dbrack", x:735, y:285, r:0},
   {id:"cable-1", k:"cable", x:610, y:370, r:0, s:0.8},
   {id:"cable-2", k:"cable", x:610, y:540, r:0},
-  /* the end tower of each crossover on the aisle carries two more stations: pulldown towards the wall, row bench on the other side */
-  {id:"cablat-1", k:"cablat", x:628, y:404, r:270, s:0.8},
-  {id:"cabrow-1", k:"cabrow", x:583.5, y:404, r:90, s:0.8},
-  {id:"cablat-2", k:"cablat", x:629.5, y:497, r:270, s:0.8},
-  {id:"cabrow-2", k:"cabrow", x:582, y:497, r:90, s:0.8},
   {id:"chin-1", k:"chin", x:495, y:385, r:90, s:0.7},
-  {id:"chin-2", k:"chin", x:520, y:385, r:270, s:0.7},
-  {id:"bic-1", k:"bic", x:626, y:307, r:0, s:0.6},
-  {id:"mach-mvsau2rysvdwv", k:"bic", x:415, y:365, r:270, s:0.6, model:"ins-bic", n:"Insignia Biceps Curl", ex:["lf-bic"]},
-  {id:"mach-mvsawb7t7srxd", k:"mach", x:556, y:578, r:60, s:0.6, model:"ins-abd", n:"Insignia Abdominal", ex:["lf-abdc"]},
+  {id:"chin-2", k:"chin", x:530, y:385, r:270, s:0.7},
+  {id:"bic-1", k:"bic", x:630, y:315, r:0, s:0.7},
+  {id:"mach-mvsau2rysvdwv", k:"bic", x:410, y:365, r:270, s:0.6, model:"ins-bic", n:"Insignia Biceps Curl", ex:["lf-bic"]},
+  {id:"mach-mvsawb7t7srxd", k:"mach", x:550, y:570, r:60, s:0.6, model:"ins-abd", n:"Insignia Abdominal", ex:["lf-abdc"]},
   {id:"mach-mvsay9c0zaueb", k:"mach", x:555, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsaykn9yzmqq", k:"mach", x:520, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsayubaiwueo", k:"mach", x:485, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsazp2fudy5c", k:"mach", x:455, y:335, r:0, s:0.6, model:"ins-tpress", n:"Triceps Press", ex:["lf-tpress"]},
   {id:"mach-mvzbc7dvj8fqb", k:"mach", x:430, y:335, r:270, s:0.5, model:"ins-tri", n:"Insignia Triceps Extension", ex:["lf-tri"]},
   {id:"mach-mvzbddjfm2m61", k:"mach", x:410, y:335, r:270, s:0.5, model:"ins-tri", n:"Insignia Triceps Extension", ex:["lf-tri"]},
-  {id:"mach-mvzbgqoiraqlh", k:"mach", x:435, y:395, r:200, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
-  {id:"mach-mvzbijnfhrdf4", k:"mach", x:450, y:370, r:20, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
+  {id:"mach-mvzbgqoiraqlh", k:"mach", x:445, y:395, r:200, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
+  {id:"mach-mvzbijnfhrdf4", k:"mach", x:460, y:385, r:20, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
   {id:"mach-mw1z20f55so6k", k:"mach", x:495, y:560, r:0, s:0.5, model:"ins-pcurl", n:"Insignia Leg Curl", ex:["lf-pcurl"]},
   {id:"mach-mw1z3i73gise3", k:"mach", x:495, y:485, r:0, s:0.5, model:"ins-scurl", n:"Insignia Seated Leg Curl", ex:["lf-scurl"]},
   {id:"lever-mwb9q9fqq93vz", k:"lever", x:505, y:310, r:180, s:0.5, model:"hs-row-m", n:"Hammer Strength Iso-Lateral Row", ex:["hs-row"]},
@@ -2479,18 +2474,34 @@ const GYM_MAP = {
   {id:"lever-mwcf2bf4k5uai", k:"lever", x:470, y:310, r:180, s:0.5, model:"hs-bench-m", n:"Hammer Strength Iso-Lateral Bench Press", ex:["hs-bench"]},
   {id:"legpress-mwdvf15n64irz", k:"legpress", x:570, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
   {id:"legpress-mwdvftr01x6gb", k:"legpress", x:535, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
-  {id:"legpress-mwdvg9u92e1zh", k:"legpress", x:490, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
-  {id:"lever-mwdvgrpq015dq", k:"lever", x:445, y:240, r:180, s:0.5, model:"hs-gdrive-m", n:"Hammer Strength Glute Drive", ex:["hs-gdrive"]},
+  {id:"lever-mwdvgrpq015dq", k:"lever", x:470, y:240, r:180, s:0.5, model:"hs-gdrive-m", n:"Hammer Strength Glute Drive", ex:["hs-gdrive"]},
   {id:"mach-mwdvhsaqgjgvk", k:"mach", x:445, y:485, r:180, s:0.5, model:"ins-ext", n:"Insignia Leg Extension", ex:["lf-ext"]},
   {id:"mach-mwdviklwoluxn", k:"mach", x:469, y:485, r:180, s:0.5, model:"ins-ext", n:"Insignia Leg Extension", ex:["lf-ext"]},
-  {id:"mach-mwdwesjdnbt4d", k:"mach", x:485, y:520, r:180, s:0.5, model:"ins-glute", n:"Insignia Glute", ex:["lf-glute"]},
-  {id:"mach-mwdx4gggre74c", k:"mach", x:520, y:560, r:0, s:0.5, model:"ins-torso", n:"Insignia Torso Rotation", ex:["lf-torso"]},
-  {id:"mach-mwdx5b862gc5c", k:"mach", x:455, y:520, r:0, s:0.5, model:"ins-had", n:"Insignia Hip Adduction", ex:["lf-add"]},
-  {id:"mach-mwdxbwkbe7gfm", k:"mach", x:532, y:497, r:0, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
-  {id:"mach-mwdxce56eenz9", k:"mach", x:551, y:499, r:180, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]}
+  {id:"mach-mwdwesjdnbt4d", k:"mach", x:470, y:565, r:180, s:0.5, model:"ins-glute", n:"Insignia Glute", ex:["lf-glute"]},
+  {id:"mach-mwdx4gggre74c", k:"mach", x:520, y:555, r:0, s:0.5, model:"ins-torso", n:"Insignia Torso Rotation", ex:["lf-torso"]},
+  {id:"mach-mwdx5b862gc5c", k:"mach", x:455, y:520, r:180, s:0.5, model:"ins-had", n:"Insignia Hip Adduction", ex:["lf-add"]},
+  {id:"mach-mwdxbwkbe7gfm", k:"mach", x:525, y:490, r:0, s:0.5, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
+  {id:"mach-mwdxce56eenz9", k:"mach", x:540, y:500, r:180, s:0.5, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
+  {id:"lever-mwdxy36i2yder", k:"lever", x:625, y:250, r:270, s:0.5, model:"hs-calf-m", n:"Hammer Strength Seated Calf Raise", ex:["hs-calf"]},
+  {id:"mach-mwfb23pei9ms7", k:"mach", x:415, y:400, r:90, s:0.5, model:"ins-chest", n:"Insignia Chest Press", ex:["lf-chest"]},
+  {id:"mach-mwfb2t828nswf", k:"mach", x:430, y:425, r:0, s:0.5, model:"ins-chest", n:"Insignia Chest Press", ex:["lf-chest"]},
+  {id:"mach-mwfb4ksl1e1zu", k:"mach", x:475, y:425, r:0, s:0.5, model:"ins-shp", n:"Insignia Shoulder Press", ex:["lf-shp"]},
+  {id:"mach-mwfb5kjkff1so", k:"mach", x:545, y:425, r:0, s:0.5, model:"ins-shp", n:"Insignia Shoulder Press", ex:["lf-shp"]},
+  {id:"hack-mx0obzkryvfvt", k:"hack", x:615, y:190, r:0, s:0.7, model:"hs-vsquat-m", n:"Hammer Strength V-Squat", ex:["hs-vsquat"]},
+  {id:"cablat-mxzfguk3p3qlq", k:"cablat", x:625, y:405, r:270, s:0.5},
+  {id:"cabrow-mxzfhur2i4h9e", k:"cabrow", x:590, y:405, r:90, s:0.5},
+  {id:"cabrow-mxzfidea87c74", k:"cabrow", x:590, y:500, r:90, s:0.5},
+  {id:"cablat-mxzfio3u0vuke", k:"cablat", x:625, y:500, r:270, s:0.5},
+  {id:"mach-mxzfojc3ueu1q", k:"mach", x:490, y:520, r:180, s:0.5, model:"ins-habd", n:"Insignia Hip Abduction", ex:["lf-abd"]},
+  {id:"mach-mxzfz4cszyp7u", k:"mach", x:565, y:595, r:60, s:0.5, model:"ins-back", n:"Insignia Back Extension", ex:["lf-back"]},
+  {id:"mach-mxzfzqcx9m8pu", k:"mach", x:510, y:405, r:0, s:0.6, model:"ins-lat", n:"Insignia Pulldown", ex:["lf-lat"]},
+  {id:"mach-mxzg0dmgkiwsk", k:"mach", x:515, y:365, r:180, s:0.6, model:"ins-lat", n:"Insignia Pulldown", ex:["lf-lat"]},
+  {id:"platform-mxzxwce6c19si", k:"platform", x:340, y:590, r:350, s:0.8},
+  {id:"platform-mxzxxgeursgi7", k:"platform", x:395, y:580, r:350, s:0.8},
+  {id:"rig-mxzxy84fdjqi9", k:"rig", x:305, y:475, r:0, s:1.5}
  ],
  /* names of the parts of the floor, shown while the map is far out */
- labels:[["Кардио",235,492,0],["Тренажёры",520,283,0],["Свободные веса",770,146,0],["Зал справа",770,455,0]],
+ labels:[["Кардио",206,318,0],["Тренажёры",520,283,0],["Свободные веса",770,146,0],["Зал справа",770,455,0]],
  /* rubber floor under the free weights and the cardio rows: one flat step darker than the rest */
  mats:[[[645,164],[890,164],[890,309],[645,311]]]
 };
@@ -2600,8 +2611,11 @@ const MAP_V=1;
 const GM_SIZE=[.4,3];
 /* longest machine name; it was 40 at first, which cut six model names ("… Shoulder Pre"), so parseMap() completes those */
 const GM_NAME=60;
+const sameMap = (a,b) => JSON.stringify(makeMapFile(a,"").machines)===JSON.stringify(makeMapFile(b,"").machines);
 const mapStore = {
-  get(){try{const r=localStorage.getItem(LS+".map");if(!r)return null;const p=parseMap(r);return p.ok?p.machines:null}catch(e){return null}},
+  /* a layout equal to the built-in one is not kept as this phone's own, so later changes to the built-in map arrive here */
+  get(){try{const r=localStorage.getItem(LS+".map");if(!r)return null;const p=parseMap(r);if(!p.ok)return null;
+    if(sameMap(p.machines,GYM_MAP.machines)){this.set(null);return null}return p.machines}catch(e){return null}},
   set(ms){try{ms?localStorage.setItem(LS+".map",JSON.stringify(makeMapFile(ms,gymName()))):localStorage.removeItem(LS+".map")}catch(e){toast(T("Разметка не сохранилась: в браузере не хватило места"))}}
 };
 function makeMapFile(machines,gym){
@@ -3376,7 +3390,7 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
   derive:(profile,workouts)=>{const keep=[S.profile,S.workouts];S.profile=profile;S.workouts=workouts;rebuildEx();try{return derive()}finally{S.profile=keep[0];S.workouts=keep[1];rebuildEx()}}};
 window.ironLevelBackup={makeBackup,parseBackup};
 window.ironLevelCloud={cloudMerge};
-window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,machines:GYM_MAP.machines};
+window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,mapStore,machines:GYM_MAP.machines};
 window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figLevels,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPlan={repRange,rangeFor,nextPlan,rowsAt,repsAt,stepFor,planSets,planText};
 window.ironLevelPrograms={PROGRAMS,nextDay,buildDay,cleanPrograms,progList,rebuildPrograms,MAX_PROGS,MAX_DAYS,MAX_SLOTS,EX_IDS:EX.map(e=>({id:e.id,g:e.g}))};
