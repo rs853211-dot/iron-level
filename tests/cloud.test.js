@@ -63,5 +63,31 @@ export async function run() {
     cloudMerge(local, meta, {workouts: [rw("a", T2)], profile: null});
     return JSON.stringify([meta, local]) === before || "inputs were mutated";
   });
+  /* the running sync() with a fake server: only pull() and api() are replaced */
+  const {cloud, store, S} = window.ironLevelCloud, L = window.localStorage, K = "ironlevel.v1";
+  const live = async (name, fn) => {
+    const keep = [S.profile, S.workouts, S.demo, S.active, cloud.st, cloud.pull, cloud.api, L.getItem(K), L.getItem(K + ".cloud")], sent = [];
+    try {
+      cloud.st = {...empty(), auth: {access: "a", refresh: "r", exp: Date.now() + 1e7, uid: "u", email: ""}, last: 0};
+      cloud.pull = async () => ({workouts: [], profile: null}); cloud.api = async (m, p, b) => { sent.push(...b); return null };
+      S.profile = {...prof}; S.workouts = []; S.demo = false; S.active = {id: "x", exercises: []};   // active: sync() leaves the screen alone
+      const r = await fn(sent); out.push({name, pass: r === true, detail: r === true ? "" : String(r)});
+    } catch (e) { out.push({name, pass: false, detail: e.stack || e}) }
+    clearTimeout(cloud.timer);
+    [S.profile, S.workouts, S.demo, S.active, cloud.st, cloud.pull, cloud.api] = keep;
+    keep[7] === null ? L.removeItem(K) : L.setItem(K, keep[7]); keep[8] === null ? L.removeItem(K + ".cloud") : L.setItem(K + ".cloud", keep[8]);
+  };
+  await live("the example log is neither sent nor stored", async sent => {
+    S.demo = true; S.workouts = [w("demo1")]; await cloud.sync(); await store.saveProfile(S.profile);
+    const kept = JSON.parse(L.getItem(K)).workouts.length;
+    return sent.length === 0 && kept === 0 && S.workouts.length === 1 || JSON.stringify([sent, kept]);
+  });
+  await live("deleted and saved while the pull was running: both survive the merge", async sent => {
+    S.workouts = [w("a"), w("b")]; cloud.st.since = T1;
+    cloud.pull = async () => { S.workouts = S.workouts.filter(x => x.id !== "a").concat(w("c")); cloud.st.del.a = cloud.st.dw.c = Date.now(); return {workouts: [], profile: null} };
+    await cloud.once();
+    const ids = S.workouts.map(x => x.id).join();
+    return ids === "b,c" && sent.filter(r => r.id).map(r => r.id + r.deleted).join() === "cfalse,atrue" || JSON.stringify([ids, sent]);
+  });
   return out;
 }

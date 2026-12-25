@@ -1225,8 +1225,9 @@ const store = {
     }
     return {profile:null,workouts:[]};
   },
+  /* the example log is only shown: it never reaches the storage, a saved profile change included */
   local(){
-    try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,workouts:S.workouts}));return true}
+    try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,workouts:S.demo?[]:S.workouts}));return true}
     catch(e){toast(T("Не сохранилось: в браузере нет места или закрыт доступ. Сохрани резервную копию в «Профиль → Данные»"));return false}
   },
   async saveProfile(p){
@@ -1253,7 +1254,7 @@ const store = {
         return true;
       }catch(e){toast(T("Не получилось загрузить в хранилище. Проверь сеть"));return false}
     }
-    const gone=S.workouts.map(w=>w.id).filter(id=>!workouts.some(w=>w.id===id));
+    const gone=(S.demo?[]:S.workouts).map(w=>w.id).filter(id=>!workouts.some(w=>w.id===id));
     try{localStorage.setItem(LS,JSON.stringify({profile,workouts}))}
     catch(e){toast(T("В браузере не хватило места для этих данных"));return false}
     /* restoring a file replaces everything: all of it goes up, what is no longer there is deleted in the cloud */
@@ -1384,8 +1385,10 @@ const cloud={
     return {workouts:[...rows.values()],profile:p[0]||null};
   },
   async once(){
-    const st=this.st, uid=st.auth.uid, before=JSON.stringify([S.profile,S.workouts]);
-    const res=cloudMerge({profile:S.profile,workouts:S.workouts},st,await this.pull());
+    /* read the local side only after the pull: the user may have saved or deleted something meanwhile */
+    const st=this.st, uid=st.auth.uid, remote=await this.pull();
+    if(S.demo) return false;
+    const before=JSON.stringify([S.profile,S.workouts]), res=cloudMerge({profile:S.profile,workouts:S.workouts},st,remote);
     S.profile=res.profile; S.workouts=res.workouts;
     st.since=res.meta.since; st.dw=res.meta.dw; st.del=res.meta.del; st.dp=res.meta.dp; this.save();
     if(S.profile) store.local();
@@ -1403,7 +1406,7 @@ const cloud={
     return changed;
   },
   async sync(){
-    if(!this.signedIn()) return;
+    if(!this.signedIn()||S.demo) return;   /* the example log must not go up as real workouts; "demo-clear" catches up */
     if(this.busy){this.again=true;return}
     this.busy=true; this.err=""; this.paint();
     let changed=false;
@@ -3259,7 +3262,7 @@ document.addEventListener("click",async ev=>{
       if(!(v.bw>25&&v.bw<300)){toast(T("Введи вес тела от 25 до 300 кг"));$("#p-bw").focus();return}
       Object.assign(S.profile,v); await store.saveProfile(S.profile); render(); toast(T("Профиль сохранён")); break}
     case "demo": S.demo=true; S.workouts=makeDemo(); S.tab="home"; render(); window.scrollTo(0,0); break;
-    case "demo-clear": S.demo=false; S.workouts=[]; S.coach=null; render(); break;
+    case "demo-clear": S.demo=false; S.workouts=[]; S.coach=null; render(); cloud.sync(); break;
     case "cloud-send":{
       keepOnb();
       const email=($("#cl-email").value||"").trim().toLowerCase();
@@ -3272,7 +3275,7 @@ document.addEventListener("click",async ev=>{
       const code=($("#cl-code").value||"").replace(/\D/g,""), email=(S.cloud||{}).email;
       if(code.length<6){toast(T("Введи код из письма: 6 цифр или больше"));$("#cl-code").focus();return}
       cloud.err="";
-      try{await cloud.verify(email,code); S.cloud=null; toast(T("Вход выполнен")); await cloud.sync()}catch(e){cloud.err=e.message; toast(e.message)}
+      try{await cloud.verify(email,code); S.cloud=null; if(S.demo){S.demo=false;S.workouts=[]} toast(T("Вход выполнен")); await cloud.sync()}catch(e){cloud.err=e.message; toast(e.message)}
       render(); break}
     case "cloud-back": keepOnb(); S.cloud={step:"email",email:(S.cloud||{}).email}; render(); break;
     case "cloud-sync": cloud.sync(); break;
@@ -3409,7 +3412,7 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
   /* derive() on given data, without touching the live state */
   derive:(profile,workouts)=>{const keep=[S.profile,S.workouts];S.profile=profile;S.workouts=workouts;rebuildEx();try{return derive()}finally{S.profile=keep[0];S.workouts=keep[1];rebuildEx()}}};
 window.ironLevelBackup={makeBackup,parseBackup};
-window.ironLevelCloud={cloudMerge};
+window.ironLevelCloud={cloudMerge,cloud,store,S};
 window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,mapStore,machines:GYM_MAP.machines};
 window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figLevels,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPlan={repRange,rangeFor,nextPlan,rowsAt,repsAt,stepFor,planSets,planText};
