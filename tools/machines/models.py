@@ -554,24 +554,34 @@ def hs_decl():
     hs_press(tilt=2, seat_z=0.60, by=0.14, bz=1.00, hand=(0.44, -0.44, 0.84), horn_at=(0.62, 0.02, 1.06), top=1.60, blen=0.70, n=3)
 
 
-@model("hs-shp")
+@model("hs-shp", az=-122, el=20)
 def hs_shp():
-    """shoulder press: arms start low behind the seat, handles beside the ears"""
+    """shoulder press, after the drawing on the machine's sticker (catalogue: 132 × 152 × 185 cm): the person lies back and
+    faces the mast, the arms hang from its top, the handles are beside the ears"""
     f = FRAMEH()
-    hs_frame(top=1.30)
-    seat(0, -0.12, 0.50, 0.40, 0.40, 6, f)
-    back(0, 0.17, 0.96, 0.34, 0.80, 6)
-    beam([(0, 0.26, 0.08), (0, 0.26, 1.0)], 0.075, 0.075, f, 0)
+    P = lambda x, y, z: V((x, y - 0.63, z))           # y from the head end of the base, as measured on the drawing
+    beam([P(0, 0.06, 0.05), P(0, 1.30, 0.05)], 0.09, 0.08, f, 0)
+    for y, w in ((0.30, 0.38), (1.27, 0.24)):          # 3 mm lower: faces lying in one plane render black
+        beam([P(-w, y, 0.047), P(w, y, 0.047)], 0.08, 0.08, f, 0)
+        sides(lambda s: foot(P(s * w, y, 0)))
+    bent([P(0, 1.27, 0.06), P(0, 1.27, 1.40), P(0, 0.92, 1.83)], 0.10, 0.09, f, 0.18)
+    beam([P(-0.35, 1.00, 1.74), P(0.35, 1.00, 1.74)], 0.08, 0.08, f, 0)
+    # reclined bench on its own thin rail, the seat rises towards the knees
+    beam([P(0, 0.00, 0.93), P(0, 0.78, 0.08)], 0.06, 0.05, f, 0)
+    beam([P(0, 0.25, 0.64), P(0, 0.20, 0.08)], 0.05, 0.05, f, 0)
+    pad(P(0, 0.29, 0.74), (0.34, 0.09, 0.86), rot(x=42.5))
+    beam([P(0, 0.62, 0.24), P(0, 0.84, 0.34)], 0.06, 0.06, f, 0)
+    pad(P(0, 0.80, 0.39), (0.40, 0.38, 0.09), rot(x=22))
 
-    def arm(s):
-        p = V((s * 0.34, 0.40, 1.26))
-        pivot(p, w=0.16, mat=STEEL())
-        beam([p, (s * 0.60, 0.36, 1.26), (s * 0.64, 0.02, 1.34)], 0.065, 0.075, f, 0.1)
-        beam([(s * 0.60, 0.34, 1.26), (s * 0.60, 0.70, 1.02)], 0.065, 0.07, f, 0)
-        horn((s * 0.61, 0.62, 1.07), (s, 0, 0), 2)
-        grip((s * 0.66, -0.02, 1.35), (s * 0.40, -0.06, 1.37), 0.021)
-        grip((s * 0.64, 0.00, 1.35), (s * 0.64, -0.18, 1.35), 0.021)
-    sides(arm)
+    def side(s):
+        bent([P(s * 0.34, 0.32, 0.07), P(s * 0.32, 0.95, 0.88), P(s * 0.32, 0.79, 1.21)], 0.07, 0.075, f, 0.18)
+        beam([P(s * 0.32, 1.09, 1.62), P(s * 0.32, 0.63, 1.10)], 0.06, 0.065, f, 0)       # fixed: the arm rests on its end
+        pivot(P(s * 0.40, 1.00, 1.74), w=0.14, mat=STEEL())
+        beam([P(s * 0.44, 1.00, 1.74), P(s * 0.47, 0.55, 1.22), P(s * 0.47, 0.41, 1.04)], 0.065, 0.075, f, 0.1)
+        horn(P(s * 0.50, 0.55, 1.22), (s, 0, 0), 2, length=0.25)
+        grip(P(s * 0.46, 0.41, 1.04), P(s * 0.27, 0.37, 1.03), 0.021)
+        grip(P(s * 0.46, 0.42, 1.03), P(s * 0.45, 0.55, 0.95), 0.021)
+    sides(side)
 
 
 def hs_pull(hand, horn_at, top=1.95, thigh=True, chest=False, wide=False, n=2, sy=-0.16, lean=0):
@@ -612,9 +622,40 @@ def hs_flat():
     hs_pull((0.26, -0.06, 1.62), (0.42, 0.80, 1.60), top=1.98)
 
 
-@model("hs-hrow")
+@model("hs-hrow", az=-50, el=19)
 def hs_hrow():
-    hs_pull((0.38, 0.14, 1.46), (0.46, 0.84, 1.34), top=1.86, chest=True, lean=10, n=1)
+    """high row, after the drawing on the machine's sticker (catalogue: 163 × 145 × 201 cm): the person sits with the back to
+    the mast and faces the chest pad; two long levers reach over the head, the plates hang behind the mast"""
+    f = FRAMEH()
+    P = lambda x, y, z: V((x, y - 0.91, z))           # y from the front end of the base, as measured on the drawing
+    beam([P(0, 0.02, 0.05), P(0, 0.92, 0.05)], 0.08, 0.07, f, 0)
+    for y, w in ((0.05, 0.24), (0.88, 0.34), (1.59, 0.34)):          # 3 mm lower: faces lying in one plane render black
+        beam([P(-w, y, 0.047), P(w, y, 0.047)], 0.08, 0.07, f, 0)
+    sides(lambda s: foot(P(s * 0.24, 0.05, 0)))
+    # one bent tube carries the chest pad and the thigh rollers
+    bent([P(0, 0.10, 0.06), P(0, 0.10, 1.03), P(0, 0.46, 1.03), P(0, 0.46, 0.06)], 0.05, 0.05, f, 0.10)
+    pad(P(0, 0.535, 0.87), (0.30, 0.09, 0.40))
+    beam([P(0, 0.04, 0.68), P(0, 0.38, 0.68)], 0.04, 0.04, CHROME(), 0)
+    cyl(P(-0.12, 0.38, 0.66), P(0.12, 0.38, 0.66), 0.018, CHROME())
+    sides(lambda s: roller(P(s * 0.17, 0.38, 0.66), 0.20, 0.06))
+    seat(0, 0.77 - 0.91, 0.49, 0.40, 0.34, 0, f)
+
+    def side(s):
+        beam([P(s * 0.34, 0.83, 0.05), P(s * 0.34, 1.64, 0.05)], 0.08, 0.07, f, 0)
+        foot(P(s * 0.34, 1.60, 0)); foot(P(s * 0.34, 0.87, 0))
+        bent([P(s * 0.34, 0.89, 0.06), P(s * 0.32, 1.20, 0.94), P(s * 0.31, 1.05, 1.53), P(s * 0.31, 1.05, 1.86)], 0.07, 0.075, f, 0.12)
+        bent([P(s * 0.34, 1.46, 0.06), P(s * 0.33, 1.46, 1.26), P(s * 0.31, 1.06, 1.52)], 0.07, 0.075, f, 0.16)
+        for z in (0.41, 0.79):                        # storage for spare plates
+            cyl(P(s * 0.36, 1.46, z), P(s * 0.58, 1.46, z + 0.01), 0.024, CHROME(), 0.004)
+        pivot(P(s * 0.37, 1.05, 1.77), w=0.16, mat=STEEL())
+        beam([P(s * 0.36, 0.02, 1.72), P(s * 0.42, 1.51, 1.985)], 0.06, 0.07, f, 0)       # lever over the head
+        beam([P(s * 0.41, 0.93, 1.85), P(s * 0.43, 1.62, 1.395)], 0.06, 0.07, f, 0)       # weight arm
+        beam([P(s * 0.42, 1.45, 1.96), P(s * 0.425, 1.41, 1.55)], 0.045, 0.05, f, 0)
+        horn(P(s * 0.46, 1.60, 1.41), (s, 0, 0), 1)
+        tube([P(s * 0.36, 0.09, 1.70), P(s * 0.36, 0.11, 1.56), P(s * 0.34, 0.16, 1.55)], 0.016, CHROME(), 0.04)
+        grip(P(s * 0.35, 0.12, 1.555), P(s * 0.27, 0.30, 1.61), 0.021)
+    sides(side)
+    beam([P(-0.31, 1.05, 1.62), P(0.31, 1.05, 1.62)], 0.07, 0.07, f, 0)
 
 
 @model("hs-row")
@@ -745,25 +786,81 @@ def calf():
     tread((0, 0.12, 0.16), (0.60, 0.13, 0.03), rot(x=-14))
 
 
-@model("hs-ab")
-def hs_ab():
-    """ab/oblique crunch: seat, chest rollers on a bent lever, plates behind"""
+@model("hs-ab", az=-42, el=17)
+def hs_ab(swivel=0):
+    """Abdominal Oblique Crunch (PL-AB), sizes measured on the owner's product photo: two A-frames joined by a bail; between
+    them hangs a cradle with the back pads and the tall handles; the seat with the shin rollers turns (swivel, degrees)
+    for the obliques; the lever behind the cradle carries the plates (the photo does not show its horns)"""
     f = FRAMEH()
-    hs_frame(0.80, 0.60, -0.62, 1.20)
-    seat(0, -0.12, 0.52, 0.42, 0.38, 6, f)
-    back(0, 0.12, 0.82, 0.32, 0.40, 2)
-    pivot((0, 0.34, 1.20), w=0.40, mat=STEEL(), r=0.06)
+    bolt = lambda s, x, y, z: cyl((s * x, y, z), (s * (x + 0.008), y, z), 0.011, CHROME(), 0.003, 16)
+    bar = lambda x, y, z, d=0.05, h=0.05: beam([(-x, y, z), (x, y, z)], d, h, f, 0)
 
+    def frame(s):
+        x = s * 0.496
+        bent([(x, -0.50, 0.0375), (x, 0.385, 0.0375)], 0.04, 0.075, f, 0)
+        bent([(x, 0.357, 0.03), (x, 0.357, 0.264), (x, -0.105, 0.947)], 0.037, 0.056, f, 0.12)
+        bent([(x, -0.19, 0.04), (x, 0.162, 0.55)], 0.036, 0.056, f, 0)
+        x = s * 0.536
+        bent([(x, -0.087, 0.868), (x, -0.035, 1.125), (x, 0.297, 1.181)], 0.04, 0.075, f, 0.2)
+        for y, z in ((-0.07, 0.90), (-0.05, 0.99)):
+            bolt(s, 0.556, y, z)
+        for y, z in ((0.13, 0.50), (0.19, 0.51), (-0.025, 0.27), (0.02, 0.34)):
+            bolt(s, 0.516, y, z)
+    sides(frame)
+    bar(0.53, 0.272, 1.16, 0.045, 0.076)
+    bar(0.48, -0.01, 0.31)
+    bar(0.48, 0.15, 0.54, 0.05, 0.045)
+    bar(0.48, 0.07, 0.46, 0.05, 0.045)
+
+    # lever and cradle turn around the pivots at the top of the A-frames
     def arm(s):
-        beam([(s * 0.26, 0.34, 1.20), (s * 0.28, 0.26, 1.50), (s * 0.24, -0.10, 1.40)], 0.055, 0.065, f, 0.14)
-        roller((s * 0.13, -0.12, 1.26), 0.30, 0.062, "z")
-        tube([(s * 0.24, -0.10, 1.40), (s * 0.24, -0.26, 1.36), (s * 0.24, -0.26, 1.18)], 0.017, RUBBER(), 0.05)
-        beam([(s * 0.26, 0.34, 1.20), (s * 0.30, 0.62, 1.10)], 0.06, 0.06, f, 0)
-        horn((s * 0.33, 0.60, 1.10), (s, 0, 0), 1, 0.18)
-        roller((s * 0.15, -0.44, 0.26), 0.20, 0.06)
+        pivot((s * 0.43, -0.075, 0.93), w=0.15, mat=f, r=0.042)
+        bent([(s * 0.444, -0.03, 0.885), (s * 0.444, 0.258, 1.05)], 0.036, 0.063, f, 0)
+        o = bent([(0, s * 0.358, 1.0), (0, s * 0.358, 0.585), (0, s * 0.02, 0.365)], 0.054, 0.036, f, 0.09)     # hanging arm, bent in the plane across
+        for v in o.data.vertices:
+            x, y, z = v.co
+            v.co = (y, x + 0.075 - 0.155 * (z - 0.365) / 0.635, z)
+        horn((s * 0.21, 0.27, 1.04), (0, 1, 0), 1, 0.17, 0.26, 0.04)
     sides(arm)
-    beam([(-0.24, -0.10, 1.41), (0.24, -0.10, 1.41)], 0.05, 0.05, f, 0)
-    beam([(0, -0.44, 0.06), (0, -0.44, 0.26)], 0.05, 0.05, f, 0)
+    bar(0.43, 0.25, 1.04)
+    beam([(-0.40, -0.01, 0.745), (-0.27, 0.11, 0.745), (0.27, 0.11, 0.745), (0.40, -0.01, 0.745)], 0.04, 0.054, f, 0.12)
+    beam([(0, 0.096, 0.345), (0, 0.096, 0.90)], 0.06, 0.056, f, 0)
+    box((0, 0.085, 0.362), (0.12, 0.09, 0.045), f, 0.01)
+    for s in (-1, 1):
+        slab([(-0.04, 0.545), (0.16, 0.54), (0.235, 0.60), (0.235, 0.645), (0.02, 0.665)], s * 0.044, 0.012, f, 0.015, 0.003)
+        bolt(s, 0.05, 0.03, 0.62); bolt(s, 0.05, 0.19, 0.61)
+    cyl((-0.06, 0.235, 0.61), (0.06, 0.235, 0.61), 0.016, RUBBER())
+    bent([(0, 0.16, 0.60), (0, 0.16, 0.95), (0, 0.225, 1.12)], 0.036, 0.044, f, 0.1)
+    tube([(0.018 * math.cos(t * 0.5), 0.212 + 0.028 * t / 220 + 0.018 * math.sin(t * 0.5), 0.63 + 0.30 * t / 220) for t in range(221)], 0.0032, CHROME(), 0)
+    back(0, 0.036, 0.823, 0.255, 0.175, 5, 0.06)
+    back(0, 0.146, 1.092, 0.245, 0.33, 22, 0.06)
+
+    def handle(s):
+        tube([(s * 0.05, 0.225, 1.02), (s * 0.088, 0.282, 1.275), (s * 0.177, 0.063, 1.527)], 0.0155, RUBBER(), 0.05)
+    sides(handle)
+
+    # the seat is wide in front and narrow behind; it sits on a turntable that carries the shin rollers along
+    old = set(bpy.data.objects)
+    pad((0, 0, 0), (0.56, 0.40, 0.072))
+    for o in set(bpy.data.objects) - old:
+        for v in o.data.vertices if o.type == "MESH" else o.data.splines[0].points:
+            v.co.x *= 0.76 - 0.55 * v.co.y
+        o.matrix_world = Matrix.Translation((0, -0.29, 0.69)) @ rot(x=-3) @ o.matrix_world
+    box((0, -0.29, 0.652), (0.24, 0.24, 0.02), DARK(), 0.006, rot(x=-3))
+    box((0, -0.34, 0.59), (0.15, 0.21, 0.12), DARK(), 0.015)
+    beam([(0, -0.30, 0.575), (0, 0.10, 0.575)], 0.06, 0.055, f, 0)
+    beam([(0, -0.50, 0.645), (0, -0.50, 0.345)], 0.05, 0.05, f, 0)
+    beam([(0, -0.42, 0.60), (0, -0.51, 0.60)], 0.05, 0.05, f, 0)
+    tube([(0.06, -0.40, 0.555), (0.16, -0.455, 0.55), (0.20, -0.455, 0.55)], 0.008, CHROME(), 0.03)
+    grip((0.19, -0.455, 0.55), (0.265, -0.455, 0.55), 0.013, False)
+    sides(lambda s: roller((s * 0.172, -0.515, 0.39), 0.25, 0.063))
+    if swivel:
+        M = Matrix.Translation((0, -0.128, 0)) @ rot(z=swivel) @ Matrix.Translation((0, 0.128, 0))
+        for o in set(bpy.data.objects) - old:
+            o.matrix_world = M @ o.matrix_world
+    for o in list(bpy.data.objects):        # heights above are measured from the underside of the base, the feet lift it
+        o.matrix_world = Matrix.Translation((0, 0, 0.018)) @ o.matrix_world
+    sides(lambda s: [foot((s * 0.496, y), 0.14, 0.08) for y in (-0.47, 0.37)])
 
 
 @model("lever")
@@ -840,6 +937,115 @@ def decl():
     roller((0, -0.80, 0.56), 0.46, 0.065)
     beam([(0, -0.62, 0.64), (0, -0.80, 0.56)], 0.05, 0.05, FRAMEH(), 0)
     olybar((0, 0.42, 0.91), 0.86, sizes=[0.225, 0.225], sleeve=0.24)
+
+
+def studs(c, s, r, nx, ny):
+    """foot plate with round corners and rubber studs; s: width, length, thickness"""
+    M = Matrix.Translation(V(c)) @ (r or Matrix())
+    x, y, t = s
+    o = slab([(-y / 2, -x / 2), (y / 2, -x / 2), (y / 2, x / 2), (-y / 2, x / 2)], 0, t, _mat("plate", (0.15, 0.15, 0.148), 0, 0.55), 0.032, 0.008)
+    o.matrix_world = M @ rot(y=90)
+    for i in range(nx):
+        for j in range(ny):
+            p = V((((i + 0.5) / nx - 0.5) * (x - 0.012), ((j + 0.5) / ny - 0.5) * (y - 0.012), t / 2))
+            cyl(M @ p, M @ (p + V((0, 0, 0.004))), 0.0095, _mat("stud", (0.07, 0.07, 0.07), 0, 0.6), 0.002, 14)
+
+
+@model("legr", az=-50, el=15)
+def leg_raise():
+    """Life Fitness leg raise (117 × 84 × 163 cm) as it stands in the gym: black frame, half ball for the back, grey arm pads"""
+    f, cover, cap = DARK(), _mat("cover", (0.21, 0.21, 0.205), 0, 0.5), _mat("cap", (0.10, 0.10, 0.10), 0, 0.5)
+    out, up, c = V((0, -0.962, 0.275)), V((0, 0.275, 0.962)), V((0, 0.122, 1.225))      # the ball leans back a little
+
+    def side(s):
+        x, ax = s * 0.365, s * 0.29
+        bent([(x, 0.57, 0.068), (x, -0.57, 0.068)], 0.10, 0.115, f, 0, 0.045)
+        for y in (-0.578, 0.578):
+            bent([(x, y - 0.007, 0.068), (x, y + 0.007, 0.068)], 0.094, 0.108, cap, 0, 0.042)
+        bent([(x, -0.32, 0.102), (x, -0.565, 0.102)], 0.108, 0.062, cover, 0, 0.026)
+        # upright like a swan neck, slimmer from the bend on, where it turns into the arm
+        bent([(x, 0.145, 0.10), (s * 0.345, 0.09, 0.46), (s * 0.30, 0.01, 0.80), (ax, 0.01, 0.98), (ax, 0.055, 1.085), (ax, -0.19, 1.205), (ax, -0.42, 1.345), (ax, -0.62, 1.48)],
+             0.066, 0.13, f, 0.13, 0.03, lambda t: 1 - 0.34 * min(1, max(0, (t - 0.50) / 0.16)))
+        cyl((ax, -0.62, 1.48), (ax, -0.634, 1.489), 0.036, cap, 0.004)
+        # hand grip through the end of the arm
+        cyl((ax, -0.575, 1.385), (ax, -0.55, 1.48), 0.011, STEEL(), 0.003)
+        cyl((ax, -0.552, 1.478), (ax, -0.545, 1.505), 0.021, CHROME(), 0.004)
+        cyl((ax, -0.545, 1.505), (ax, -0.518, 1.612), 0.0195, RUBBER(), 0.006)
+        cyl((ax, -0.518, 1.612), (ax, -0.5135, 1.63), 0.021, CHROME(), 0.004)
+        # forearm pad on two brackets above the arm
+        px = s * 0.258
+        box((px, -0.258, 1.352), (0.115, 0.305, 0.085), GREYV(), 0.015, rot(x=-22), 4)
+        for y, z in ((-0.17, 1.20), (-0.34, 1.30)):
+            beam([(s * 0.282, y, z), (px, y, z + 0.09)], 0.03, 0.014, f, 0)
+        # step on its own post
+        beam([(x, -0.135, 0.11), (x, -0.125, 0.285)], 0.062, 0.056, f, 0)
+        studs((s * 0.334, -0.10, 0.30), (0.15, 0.355, 0.026), None, 5, 12)
+        for y in (0.22, 0.43):
+            cyl((s * 0.413, y, 0.068), (s * 0.421, y, 0.068), 0.011, CHROME(), 0.003)
+    sides(side)
+    cyl((-0.36, 0.32, 0.09), (0.36, 0.32, 0.09), 0.027, f, 0)
+    # half ball with its grooves on a round base, held by a plate between the uprights
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=64, ring_count=32)
+    o = bpy.context.object
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.01], context="VERTS"); bm.to_mesh(o.data); bm.free()
+    o.matrix_world = Matrix.Translation(c) @ out.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Diagonal((0.302, 0.302, 0.285, 1))
+    o.data.materials.append(_mat("ball", (0.070, 0.115, 0.172), 0, 0.36, 0.25))
+    for p in o.data.polygons:
+        p.use_smooth = True
+    for t in (28, 42, 56, 70):
+        a = math.radians(t)
+        torus(c + out * 0.285 * math.cos(a), 0.302 * math.sin(a), 0.0022, _mat("ring", (0.047, 0.080, 0.122), 0, 0.4), out)
+    torus(c, 0.308, 0.017, RUBBER(), out)
+    cyl(c - out * 0.055, c, 0.315, f, 0.014, 72)
+    box(c - out * 0.10 - up * 0.085, (0.53, 0.045, 0.38), f, 0.014, rot(x=-18))
+    sides(lambda s: box((s * 0.272, 0.085, 1.02), (0.025, 0.13, 0.17), f, 0.01, rot(x=-12)))
+
+
+@model("hyper", az=-38, el=27)
+def back_bench():
+    """Life Fitness back extension bench (127 × 94 cm) as it stands in the gym: grey saddle pads, calf rollers, studded foot plates"""
+    f, g, cap = DARK(), GREYV(), _mat("cap", (0.10, 0.10, 0.10), 0, 0.5)
+    # base: bow in front, spine, cross foot behind
+    tube([(-0.455, -0.595, 0.048), (-0.27, -0.45, 0.048), (0.27, -0.45, 0.048), (0.455, -0.595, 0.048)], 0.046, f, 0.20)
+    bent([(0, -0.44, 0.058), (0, 0.56, 0.058)], 0.09, 0.095, f, 0, 0.038)
+    tube([(-0.345, 0.575, 0.048), (0.345, 0.575, 0.048)], 0.046, f, 0)
+    e = V((0.185, -0.145, 0)).normalized()
+    sides(lambda s: cyl((s * 0.455, -0.595, 0.048), (s * (0.455 + e.x * 0.014), -0.595 + e.y * 0.014, 0.048), 0.044, cap, 0.005))
+    sides(lambda s: cyl((s * 0.345, 0.575, 0.048), (s * 0.359, 0.575, 0.048), 0.044, cap, 0.005))
+    # two leaning links carry the pads: a strut in a sleeve and a post on a hinge
+    bent([(0, -0.175, 0.08), (0, -0.055, 0.38)], 0.062, 0.085, f, 0, 0.026)
+    bent([(0, -0.06, 0.37), (0, 0.055, 0.66)], 0.046, 0.064, f, 0, 0.02)
+    box((0, 0.13, 0.12), (0.115, 0.16, 0.10), f, 0.016)
+    bent([(0, 0.10, 0.12), (0, 0.27, 0.56)], 0.064, 0.08, f, 0, 0.026)
+    sides(lambda s: cyl((s * 0.057, 0.13, 0.13), (s * 0.066, 0.13, 0.13), 0.013, CHROME(), 0.003))
+    bent([(0, -0.10, 0.80), (0, 0.33, 0.54)], 0.062, 0.05, f, 0, 0.022)
+    bent([(0, -0.112, 0.807), (0, -0.10, 0.80)], 0.058, 0.046, STEEL(), 0, 0.02)
+    # toothed plate the strut locks into
+    teeth = [(-0.085, 0.53), (-0.06, 0.73), (0.05, 0.70), (0.125, 0.60), (0.125, 0.515)]
+    for i in range(4):
+        y = 0.095 - i * 0.045
+        teeth += [(y, 0.52), (y - 0.008, 0.565), (y - 0.024, 0.565), (y - 0.024, 0.522)]
+    slab(teeth, -0.052, 0.008, f, 0, 0.002)
+    # saddle pads: the hips bend over the edge, the thighs lie on the slope behind it
+    prof = [(-0.105, 0.625), (-0.115, 0.845), (-0.052, 0.915), (0.14, 0.75), (0.09, 0.67), (0.004, 0.782), (-0.024, 0.778), (-0.030, 0.625)]
+    sides(lambda s: slab(prof, s * 0.19, 0.268, g, 0.045, 0.034, _mat("seam", (0.13, 0.128, 0.122), 0, 0.6)))
+    # one tube under both pads, its ends are the handles
+    tube([(-0.415, -0.25, 0.815), (-0.365, -0.03, 0.80), (-0.30, 0.022, 0.745), (0.30, 0.022, 0.745), (0.365, -0.03, 0.80), (0.415, -0.25, 0.815)], 0.0155, f, 0.05)
+    for s in (-1, 1):
+        a, b = V((s * 0.379, -0.09, 0.804)), V((s * 0.415, -0.25, 0.815))
+        cyl(a, b, 0.0205, RUBBER(), 0.004)
+        cyl(a - (b - a).normalized() * 0.012, a, 0.0225, WHITE(), 0.003)
+    # calf rollers on a curved arm
+    box((0, 0.375, 0.088), (0.12, 0.15, 0.06), f, 0.022)
+    bent([(0, 0.345, 0.08), (0, 0.51, 0.19), (0, 0.63, 0.35), (0, 0.585, 0.53)], 0.056, 0.056, f, 0.13, 0.022)
+    cyl((-0.33, 0.585, 0.495), (0.33, 0.585, 0.495), 0.016, STEEL(), 0)
+    for s in (-1, 1):
+        cyl((s * 0.075, 0.585, 0.495), (s * 0.35, 0.585, 0.495), 0.066, g, 0.014, 56)
+        cyl((s * 0.35, 0.585, 0.495), (s * 0.358, 0.585, 0.495), 0.050, cap, 0.004)
+        cyl((s * 0.358, 0.585, 0.495), (s * 0.362, 0.585, 0.495), 0.030, f, 0.002)
+        studs((s * 0.228, 0.545, 0.205), (0.158, 0.335, 0.028), rot(x=51), 5, 10)
+    cyl((-0.20, 0.525, 0.19), (0.20, 0.525, 0.19), 0.020, STEEL(), 0)
 
 
 def rack_frame(w=0.56, y0=-0.34, y1=0.62, h=2.30, f=None):
@@ -1477,40 +1683,6 @@ def i_dip():
     for z in (0.05, 0.70):
         beam([(-0.30, 0.335, z), (0.30, 0.335, z)], 0.07, 0.07, f, 0)
     tread((0, -0.10, 0.22), (0.54, 0.16, 0.03))
-
-
-@portrait("i-chair", az=-34, el=18)
-def i_chair():
-    """captain's chair: back pad, arm pads with grips, dip-high"""
-    f = FRAMEH()
-    for s in (-1, 1):
-        beam([(s * 0.34, 0.44, 0.05), (s * 0.34, -0.50, 0.05)], 0.08, 0.08, f, 0)
-        beam([(s * 0.34, 0.34, 0.05), (s * 0.26, 0.30, 1.90)], 0.07, 0.07, f, 0)
-        beam([(s * 0.30, 0.32, 1.08), (s * 0.32, -0.28, 1.08)], 0.06, 0.06, f, 0)
-        pad((s * 0.31, 0.0, 1.15), (0.14, 0.42, 0.075))
-        grip((s * 0.32, -0.26, 1.10), (s * 0.32, -0.28, 1.28), 0.021)
-        foot((s * 0.34, -0.48)); foot((s * 0.34, 0.42))
-        grip((s * 0.30, 0.10, 1.96), (s * 0.44, 0.06, 1.90), 0.02)
-    pad((0, 0.24, 1.36), (0.32, 0.09, 0.66), rot(z=180))
-    beam([(-0.27, 0.32, 1.88), (0.27, 0.32, 1.88)], 0.07, 0.07, f, 0)
-    beam([(-0.32, 0.34, 0.30), (0.32, 0.34, 0.30)], 0.07, 0.07, f, 0)
-    cyl((-0.32, 0.10, 1.96), (0.32, 0.10, 1.96), 0.018, CHROME())
-
-
-@portrait("i-hyper", az=-44, el=22)
-def i_hyper():
-    f = FRAMEH()
-    beam([(0, -0.62, 0.05), (0, 0.62, 0.05)], 0.09, 0.08, f, 0)
-    for y in (-0.60, 0.60):
-        beam([(-0.28, y, 0.05), (0.28, y, 0.05)], 0.08, 0.08, f, 0)
-        sides(lambda s: foot((s * 0.27, y)))
-    beam([(0, 0.46, 0.06), (0, -0.42, 0.92)], 0.08, 0.08, f, 0)
-    beam([(0, -0.40, 0.06), (0, -0.30, 0.78)], 0.07, 0.07, f, 0)
-    sides(lambda s: pad((s * 0.12, -0.36, 0.98), (0.20, 0.34, 0.10), rot(x=-42)))
-    tread((0, 0.42, 0.26), (0.50, 0.30, 0.03), rot(x=-42))
-    beam([(0, 0.30, 0.24), (0, 0.18, 0.46)], 0.05, 0.05, f, 0)
-    sides(lambda s: roller((s * 0.13, 0.20, 0.50), 0.20, 0.055))
-    sides(lambda s: grip((s * 0.26, -0.26, 0.86), (s * 0.28, -0.44, 1.04), 0.02))
 
 
 def pulley(z=0.74):

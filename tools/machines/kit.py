@@ -48,6 +48,7 @@ FRAME = lambda: _mat("frame", (0.37, 0.38, 0.395), 0.35, 0.38, 0.25)          # 
 FRAMEH = lambda: _mat("frameh", (0.58, 0.58, 0.565), 0.05, 0.48, 0.12)         # Hammer Strength: light grey powder coat
 DARK = lambda: _mat("dark", (0.055, 0.056, 0.058), 0.2, 0.42, 0.15)          # graphite covers, black frames
 VINYL = lambda: _mat("vinyl", (0.040, 0.040, 0.042), 0, 0.46, 0.12, 0.35, 260)
+GREYV = lambda: _mat("greyv", (0.25, 0.246, 0.236), 0, 0.48, 0.12, 0.35, 260)  # grey vinyl of the black Life Fitness benches
 RUBBER = lambda: _mat("rubber", (0.022, 0.022, 0.023), 0, 0.72, 0, 0.3, 300)
 FOAM = lambda: _mat("foam", (0.030, 0.030, 0.031), 0, 0.6, 0, 0.3, 220)
 CHROME = lambda: _mat("chrome", (0.80, 0.81, 0.82), 1, 0.16)
@@ -193,6 +194,63 @@ def beam(pts, w, h, mat, f=0.07, rr=0.016):
     cu.twist_mode = "Z_UP"
     cu.bevel_mode = "OBJECT"
     cu.bevel_object = po
+    return o
+
+
+def bent(pts, w, h, mat, f=0.12, rr=0.016, taper=None):
+    """rectangular tube bent in the side plane, w stays along x; beam() twists where such a tube passes the vertical.
+    taper: factor for h, given the way along the tube from 0 to 1"""
+    ps, rr = _fillet(pts, f, 12), min(rr, w * 0.45, h * 0.45)
+    way = [0]
+    for p, q in zip(ps, ps[1:]):
+        way.append(way[-1] + (q - p).length)
+    ring = []
+    for cx, cy, a0 in ((w / 2 - rr, h / 2 - rr, 0), (-w / 2 + rr, h / 2 - rr, 90), (-w / 2 + rr, -h / 2 + rr, 180), (w / 2 - rr, -h / 2 + rr, 270)):
+        for i in range(5):
+            t = math.radians(a0 + 22.5 * i)
+            ring.append((cx + rr * math.cos(t), cy + rr * math.sin(t)))
+    n, vs, fs = len(ring), [], []
+    for i, p in enumerate(ps):
+        t = (ps[min(i + 1, len(ps) - 1)] - ps[max(i - 1, 0)]).normalized()
+        a = (V((1, 0, 0)) - t * t.x).normalized()
+        b = a.cross(t)
+        k = taper(way[i] / way[-1]) if taper else 1
+        vs += [p + a * x + b * y * k for x, y in ring]
+    m = len(ps)
+    for i in range(m - 1):
+        fs += [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for j in range(n)]
+    vs += vs[:n] + vs[(m - 1) * n:m * n]             # the ends have corners of their own, so they stay flat
+    fs += [tuple(m * n + j for j in reversed(range(n))), tuple((m + 1) * n + j for j in range(n))]
+    me = bpy.data.meshes.new("bent")
+    me.from_pydata([tuple(v) for v in vs], [], fs)
+    o = _add(me, mat)
+    for q in me.polygons[:-2]:
+        q.use_smooth = True
+    return o
+
+
+def slab(prof, x, w, mat, f=0.03, bev=0.02, welt=None):
+    """block with the side profile [(y, z) …], w wide and centred on x; corners bent with radius f, edges rounded"""
+    q = [V((0, *p)) for p in prof]
+    m = (q[0] + q[-1]) / 2
+    ps = _fillet([m, *q, m], f, 6)[:-1]
+    n = len(ps)
+    me = bpy.data.meshes.new("slab")
+    me.from_pydata([(x + s * w / 2, p.y, p.z) for s in (-1, 1) for p in ps], [],
+                   [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)])
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    o = _add(me, mat)
+    _smooth(o, bev, 4, angle=50)
+    for q in me.polygons[:2]:
+        q.use_smooth = False
+    if welt:                                # seam around both sides
+        for s in (-1, 1):
+            tube([(x + s * (w / 2 - bev * 0.3), p.y, p.z) for p in (*ps, ps[0])], 0.003, welt, 0)
     return o
 
 

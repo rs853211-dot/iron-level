@@ -1,12 +1,15 @@
 // Browser tests for muscle ranks and recovery. Run on http://localhost:8000:
 //   (await import('/tests/insights.test.js?'+Date.now())).run()
-const {groupRank, strengthRank, strengthOf, overall, e1rm, recovery, figMix, figBuild, figure, loadW, catalog} = window.ironLevelInsights;
+const {groupRank, strengthRank, strengthOf, overall, e1rm, recovery, figMix, figBuild, figLevels, figure, loadW, catalog} = window.ironLevelInsights;
 
 const S = o => JSON.stringify(o);
 const eq = (a, b) => S(a) === S(b);
 const G = {bench:"chest", squat:"legs", row:"back", curl:"arms"};
 const gOf = id => G[id];
 const wk = (date, ...ex) => ({id:date+ex.join(), date, exercises: ex.map(e => ({ex:e, sets:[{w:"50",r:"5"}]}))});
+
+const same = v => Object.fromEntries(["chest","back","legs","shoulders","arms","core"].map(k => [k, v]));
+const wishes = (...a) => JSON.parse(figure(...a).match(/data-fig="([^"]+)"/)[1].replace(/&quot;/g,'"'));
 
 const cases = {
   "strength-standard": () => strengthOf("bench", 120, 80, "m") === 1 && Math.abs(strengthOf("bench", 60, 80, "m") - .5) < 1e-9,
@@ -58,12 +61,19 @@ const cases = {
   /* the build follows weight and height */
   "build-grows-with-weight": () => { const at = w => { const b = figBuild("m", w, 178, .4); return b.i + b.f }; const a = [50, 60, 70, 80, 90, 105, 120, 160].map(at); return a.every((x, i) => !i || x >= a[i-1]) && a[0] === 0 && at(120) > at(90) && at(90) > at(80) && a[7] === 3 || a; },
   "build-falls-with-height": () => { const at = h => { const b = figBuild("f", 65, h, .4); return b.i + b.f }; return at(155) > at(165) && at(165) > at(180) || [at(155), at(165), at(180)]; },
-  "average-man-is-near-the-plain-body": () => { const b = figBuild("m", 73, 178, .4); const at = b.i + b.f; return at > .9 && at < 1.1 || b; },
+  "average-man-is-near-the-plain-body": () => { const b = figBuild("m", 76, 178, .4); const at = b.i + b.f; return at > .9 && at < 1.1 || b; },
   "light-but-strong-is-not-thinner": () => { const x = v => { const b = figBuild("m", 65, 178, v); return b.i + b.f }; return x(1) <= x(0) || [x(0), x(1)]; },
   "build-without-numbers": () => [[undefined, null], [0, 0], ["abc", "x"], [80, 1], [NaN, 500]].every(([w, h]) => { const b = figBuild("f", w, h, .3); return b.i >= 0 && b.i <= 2 && b.f >= 0 && b.f <= 1; }) && eq(figBuild("m", null, null, .3), figBuild("m", 78, 178, .3)),
   "build-share-is-never-out-of-range": () => { for (const s of "mf") for (let w = 30; w < 220; w += 3) for (const v of [0, .5, 1]) { const b = figBuild(s, w, 172, v); if (!(b.i >= 0 && b.i <= 2 && b.f >= 0 && b.f <= 1)) return b; } return true; },
-  "fig-wishes": () => { const k = JSON.parse(figure("f", {chest:.5, legs:2}, {worked:new Set(["legs"]), lag:"core", view:"back"}).match(/data-fig="([^"]+)"/)[1].replace(/&quot;/g,'"'));
-    return eq(k, {s:"f", v:"back", g:[.5,0,1,0,0,0], b:figBuild("f", null, null, .25), w:["legs"], l:"core"}) || k; },
+  /* what the body shows follows the rank, a group goes part of the way to its own strength */
+  "level-is-the-rank": () => [0, .2, .5, .84, 1].every(v => { const l = figLevels(same(v)); return l.m === v && l.g.every(x => x === v); }),
+  "level-group-stands-out-a-little": () => { const l = figLevels({...same(.4), arms:.9}), [chest,,,, arms] = l.g; return l.m > .4 && l.m < .5 && arms > l.m && arms < .9 && chest < l.m && chest > .35 || l; },
+  "level-belly-follows-the-whole-body": () => { const l = figLevels({...same(.8), core:0}); return l.g[5] > .45 && l.g[5] < l.m || l; },
+  "level-nothing-trained": () => eq(figLevels({}), {m:0, g:[0,0,0,0,0,0]}) && eq(figLevels({chest:"x", legs:-3}), {m:0, g:[0,0,0,0,0,0]}),
+  "same-weight-other-rank-other-body": () => { const at = v => wishes("m", same(v), {bw:60, height:172}), a = at(.1), b = at(.9); return a.m === .1 && b.m === .9 && !eq(a.g, b.g) || [a, b]; },
+  "same-rank-other-weight-other-body": () => { const at = w => wishes("m", same(.5), {bw:w, height:178}), a = at(60), b = at(95); return eq(a.g, b.g) && a.b.i + a.b.f < b.b.i + b.b.f || [a, b]; },
+  "fig-wishes": () => { const g = {chest:.5, legs:2}, k = wishes("f", g, {worked:new Set(["legs"]), lag:"core", view:"back"}), l = figLevels(g);
+    return eq(k, {s:"f", v:"back", m:l.m, g:l.g, b:figBuild("f", null, null, l.m), w:["legs"], l:"core"}) || k; },
   "fig-lag-hidden-when-worked": () => figure("m", {}, {worked:new Set(["arms"]), lag:"arms"}).includes("&quot;l&quot;:&quot;&quot;"),
   // catalog checked against the gym videos
   "load-plain": () => loadW("bench", {w:"80"}, 80) === 80,

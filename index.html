@@ -129,7 +129,7 @@ p{margin:0}
 .fig-col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .fig-col .seg{padding:4px 0;gap:0}
 .fig-col .seg button{flex:auto}
-@media(max-width:340px){.fig-col .seg button{font-size:12px}}
+@media(max-width:340px){.fig-col .seg button,.seg.tiers button{font-size:12px}}
 .gym-map{width:100%;height:auto;display:block;border-radius:16px;background:var(--ground)}
 .gm-floor{fill:#262625} .gm-mat{fill:#1e1e1d} .gm-seam{fill:none;stroke:rgba(255,255,255,.028);stroke-width:1} .gm-seam.on{stroke:rgba(255,255,255,.07)}
 .gm-route{fill:#2c3f30} .gm-col{fill:#6f6f6b}
@@ -173,6 +173,8 @@ p{margin:0}
 .field .stepper input{flex:1;min-width:0;padding:0 4px;text-align:center;background:var(--ground)}
 .well .btn:not(.primary):not(.danger),.well .chips button:not([aria-pressed="true"]){background:var(--active)}
 .intro-fig .fig-c{height:260px;width:auto}
+.body-fig .fig-c{height:clamp(220px,calc(86vh - 276px),430px);width:auto;max-width:100%}
+.seg.tiers{padding:4px 0;gap:0} .seg.tiers button{flex:auto}
 .dots{display:flex;justify-content:center;gap:8px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--control)}
 .dots i.on{background:var(--text)}
@@ -390,7 +392,7 @@ const TR={
  "Подтягивания":["Pull-ups","Klimmzüge"],
  "Отжимания на брусьях":["Dips","Dips"],
  "Гиперэкстензия":["Hyperextension","Hyperextension"],
- "Подъём ног в висе":["Hanging leg raise","Beinheben im Hang"],
+ "Подъём ног":["Leg raise","Beinheben"],
  "Подтягивания в гравитроне":["Assisted pull-ups","Klimmzüge mit Unterstützung"],
  "Отжимания на брусьях в гравитроне":["Assisted dips","Dips mit Unterstützung"],
  "Фулбади":["Full body","Ganzkörper"],
@@ -479,12 +481,16 @@ const TR={
  "Начать":["Start","Starten"],
  "Дальше":["Next","Weiter"],
  "Это твой персонаж":["This is your character","Das ist dein Charakter"],
- "Он растёт вместе с рабочими весами. Чем сильнее группа мышц, тем она крупнее и рельефнее.":["It grows with your working weights. The stronger a muscle group, the bigger and more defined it gets.","Er wächst mit deinen Arbeitsgewichten. Je stärker eine Muskelgruppe, desto größer und definierter wird sie."],
+ "Вес и рост задают комплекцию, сила — насколько тело тренированное. При том же весе сильный выглядит совсем иначе.":["Weight and height set its build, strength sets how trained it looks. At the same weight a strong person looks entirely different.","Gewicht und Größe bestimmen den Körperbau, die Kraft, wie trainiert er aussieht. Bei gleichem Gewicht sieht ein starker Mensch ganz anders aus."],
  "Жёлтым":["Yellow","Gelb"],
  "группы, которые ты проработал сегодня":["groups you trained today","Gruppen, die du heute trainiert hast"],
- "Телосложение":["Build","Körperbau"],
- "по твоему весу и росту, их можно изменить в профиле":["from your weight and height, which you can change in the profile","nach deinem Gewicht und deiner Größe, änderbar im Profil"],
- "По весу и росту меняется телосложение персонажа.":["Your weight and height change the character's build.","Dein Gewicht und deine Größe bestimmen den Körperbau des Charakters."],
+ "кнопка под персонажем: твоё тело при том же весе на каждом ранге":["button below the character: your body at every rank, at the same weight","Knopf unter dem Charakter: dein Körper auf jedem Rang, bei gleichem Gewicht"],
+ "Вес и рост задают комплекцию персонажа, а ранг силы — насколько тренированным он выглядит.":["Weight and height set the character's build, the strength rank sets how trained it looks.","Gewicht und Größe bestimmen den Körperbau des Charakters, der Kraftrang, wie trainiert er aussieht."],
+ "Тело по рангам":["Body by rank","Körper nach Rang"],
+ "Вес {0} кг, меняется только сила":["Weight {0} kg, only strength changes","Gewicht {0} kg, nur die Kraft ändert sich"],
+ "Твоё тело, ранг: {0}":["Your body, rank: {0}","Dein Körper, Rang: {0}"],
+ "{0}: {1}–{2} очков":["{0}: {1}–{2} points","{0}: {1}–{2} Punkte"],
+ "Ты сейчас здесь.":["You are here now.","Hier stehst du jetzt."],
  "Белым контуром":["White outline","Weißer Umriss"],
  "группа, которая отстаёт сильнее всего":["the group that lags the most","die Gruppe, die am weitesten zurückliegt"],
  "Спереди | Сзади":["Front | Back","Vorne | Hinten"],
@@ -739,6 +745,8 @@ const TR={
  "Скамья для жима лёжа":["Flat bench","Flachbank"],
  "Наклонная скамья":["Incline bench","Schrägbank"],
  "Скамья головой вниз":["Decline bench","Negativbank"],
+ "Стойка для подъёма ног":["Leg raise station","Beinhebe-Station"],
+ "Скамья для гиперэкстензии":["Back extension bench","Rücken\u00ADstrecker-Bank"],
  "Гантели":["Dumbbells","Kurzhanteln"],
  "Кабельный блок":["Cable tower","Kabelzug"],
  "Гравитрон Taurus":["Taurus assisted chin/dip","Taurus Klimmzug-Dip-Maschine"],
@@ -1050,7 +1058,7 @@ const EX = [
  {id:"pull",n:"Подтягивания",g:"back",t:1.7,bw:true,z:"bw"},
  {id:"dips",n:"Отжимания на брусьях",g:"chest",t:2,bw:true,z:"bw"},
  {id:"hyper",n:"Гиперэкстензия",g:"back",bw:true,z:"bw"},
- {id:"hang",n:"Подъём ног в висе",g:"core",t:2.2,bw:true,z:"bw"},
+ {id:"hang",n:"Подъём ног",g:"core",t:2.2,bw:true,z:"bw"},
  // Taurus IT95 weight-assisted chin/dip combo
  {id:"as-pull",n:"Подтягивания в гравитроне",ru:"Taurus Chin/Dip",g:"back",t:1.7,assist:true,z:"bw"},
  {id:"as-dip",n:"Отжимания на брусьях в гравитроне",ru:"Taurus Chin/Dip",g:"chest",t:2,assist:true,z:"bw"}
@@ -1647,25 +1655,25 @@ const ACH = [
 ];
 ACH.forEach(a=>a.test=c=>{const [h,n]=a.p(c);return h>=n});
 
-/* ---------- character (signature element): each group's size follows its strength, the build follows weight and height ----------
-   Rendered people from body/ (tools/body): four builds from light to heavy per person and side, and for each build four pictures
-   from untrained to strong on one skeleton, so they overlay. The two builds around the user's own are drawn and then one is
-   bent into the other (figMorph). figure() only leaves a canvas with its wishes in data-fig; paintFigs() fills it after every render:
-   each group is taken from the two pictures around its strength, through the soft weights of the map picture (its last
-   row; they add up to 1, so "lighter" gives a whole body). Muscles worked today are tinted, the lagging group is outlined;
-   from behind the seat muscles show through the shorts and belong to the legs. */
-const FIG = {w:400, h:1000, tw:300, th:750, top:3};   // picture, tile of the map picture, highest level
+/* ---------- character (signature element): weight and height say how much body there is, the rank what it is made of ----------
+   Rendered people from body/ (tools/body): four builds from light to heavy per person and side, and for each build four pictures from
+   someone who has never trained to a strong athlete of the same weight. The whole body follows the overall strength (the rank); a single
+   group goes part of the way to its own strength, so a weak spot shows but nobody has a belly that only their abs decide about.
+   figure() leaves a canvas with its wishes in data-fig; paintFigs() fills it after every render. No picture is laid over another:
+   all are bent from one body in the middle, and "…-shift" says where each of its points lies in each of them (tools/body/flow.py). */
+const FIG = {w:400, h:1000, n:4, gw:100, gh:250, tw:300, th:750, step:3};   // picture, levels, grid of the shifts, tile of the map picture, shifts per pixel
 const FIG_ORDER = ["chest","back","legs","shoulders","arms","core"];
+const FIG_OWN = {core:.3}, FIG_OWN_REST = .6;   // how far a group follows its own strength instead of the rank
 /* what the rendered bodies weigh: kg per cubic metre of height, per build and strength level (printed by tools/body/flow.py) */
-const FIG_KG = {m:[[10.28,10.73,11.18,11.63],[12.95,12.97,13.12,13.43],[16.66,16.66,16.66,16.66],[21.46,21.46,21.46,21.46]], f:[[11.31,11.43,11.70,11.98],[14.68,14.68,14.68,14.68],[18.43,18.43,18.43,18.42],[23.11,23.11,23.11,23.11]]};
+const FIG_KG = {m:[[10.35,10.59,10.80,11.07],[13.34,13.44,13.55,13.73],[16.37,16.39,16.53,16.84],[20.78,20.69,20.90,21.47]], f:[[11.42,11.65,11.86,12.10],[14.41,14.38,14.36,14.37],[17.78,17.64,17.56,17.60],[22.09,21.85,21.81,21.98]]};
 const FIG_BODY = {m:[78,178], f:[62,166]};   // weight and height as long as the user has not given them
 /* strength 0..1 -> the level below it and the share of the next one */
 function figMix(v){
-  v=Math.max(0,Math.min(1,+v||0))*FIG.top;
-  const i=Math.min(FIG.top-1,Math.floor(v));
+  v=Math.max(0,Math.min(1,+v||0))*(FIG.n-1);
+  const i=Math.min(FIG.n-2,Math.floor(v));
   return {i, f:v-i};
 }
-/* weight, height and mean strength -> the build that weighs less and the share of the next one. The stronger of two people of the
+/* weight, height and overall strength -> the build that weighs less and the share of the next one. The stronger of two people of the
    same size has the same mass with more muscle in it, so the pictures of each strength have their own weights */
 function figBuild(sex,bw,height,level){
   const d=FIG_BODY[sex], m=figMix(level), kg=x=>x[m.i]*(1-m.f)+x[m.i+1]*m.f, t=FIG_KG[sex].map(kg);
@@ -1674,13 +1682,27 @@ function figBuild(sex,bw,height,level){
   const f=Math.round(Math.max(0,Math.min(1,(own-t[i])/(t[i+1]-t[i])))*20)/20;
   return f===1&&i<t.length-2?{i:i+1,f:0}:{i,f};
 }
-function figure(sex,g,opt){
-  opt=opt||{}; const w=opt.worked||new Set(), back=opt.view==="back"; sex=sex==="f"?"f":"m";
-  const lv=FIG_ORDER.map(x=>Math.round(Math.max(0,Math.min(1,g[x]||0))*50)/50);
-  const k={s:sex, v:back?"back":"front", g:lv, b:figBuild(sex,opt.bw,opt.height,lv.reduce((a,b)=>a+b,0)/lv.length),
-    w:FIG_ORDER.filter(x=>w.has(x)), l:opt.lag&&!w.has(opt.lag)?opt.lag:""};
-  return `<canvas class="fig-c" width="${FIG.w}" height="${FIG.h}" role="img" aria-label="${esc((opt.label||T("Персонаж"))+(back?T(", вид сзади"):""))}" data-fig="${esc(JSON.stringify(k))}"></canvas>`;
+/* what the body shows: the rank for all of it, and each group on its way from there to its own strength */
+function figLevels(g){
+  const c=v=>Math.max(0,Math.min(1,+v||0)), all=overall(Object.fromEntries(FIG_ORDER.map(k=>[k,c(g[k])]))), r=v=>Math.round(v*50)/50;
+  return {m:r(all), g:FIG_ORDER.map(k=>r(all+(c(g[k])-all)*(FIG_OWN[k]||FIG_OWN_REST)))};
 }
+function figWish(sex,g,opt){
+  const w=opt.worked||new Set(), lv=figLevels(g); sex=sex==="f"?"f":"m";
+  return {s:sex, v:opt.view==="back"?"back":"front", ...lv, b:figBuild(sex,opt.bw,opt.height,lv.m), w:FIG_ORDER.filter(x=>w.has(x)), l:opt.lag&&!w.has(opt.lag)?opt.lag:""};
+}
+function figure(sex,g,opt){
+  opt=opt||{}; const k=figWish(sex,g,opt);
+  return `<canvas class="fig-c" width="${FIG.w}" height="${FIG.h}" role="img" aria-label="${esc((opt.label||T("Персонаж"))+(k.v==="back"?T(", вид сзади"):""))}" data-fig="${esc(JSON.stringify(k))}"></canvas>`;
+}
+/* the pictures a person is bent from: one or two builds, and every level its groups lie between; i, share: level and share of the build */
+function figParts(k){
+  const lv=[...k.g,k.m].map(v=>v*(FIG.n-1)), lo=Math.floor(Math.min(...lv)), hi=Math.ceil(Math.max(...lv)), out=[];
+  for(const [b,share] of k.b.f?[[k.b.i,1-k.b.f],[k.b.i+1,k.b.f]]:[[k.b.i,1]]) for(let i=lo;i<=hi;i++) out.push({n:b+""+i,i,share});
+  return out;
+}
+/* has them loaded before they are asked for */
+const figWarm = (k,view) => ["map","shift",...figParts(k).map(q=>q.n)].forEach(n=>figPic(k.s+"-"+(view||k.v)+"-"+n));
 const figPics = {}, figDone = new Map();
 function figPic(n){
   let p=figPics[n];
@@ -1692,93 +1714,92 @@ function figPic(n){
   }
   return p.ok?p:null;
 }
-function figCanvas(){const c=document.createElement("canvas"); c.width=FIG.w; c.height=FIG.h; return c}
+function figCanvas(w,h){const c=document.createElement("canvas"); c.width=w||FIG.w; c.height=h||FIG.h; return c}
+/* the pixels of a part of a picture */
+function figPixels(p,x,y,w,h){const t=figCanvas(w,h).getContext("2d",{willReadFrequently:true}); t.drawImage(p,x,y,w,h,0,0,w,h); return t.getImageData(0,0,w,h).data}
+function figHue(n){const t=figCanvas(1,1).getContext("2d"); t.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); t.fillRect(0,0,1,1); return t.getImageData(0,0,1,1).data}
 /* one finished person, or null while its pictures are still on their way */
 function figDraw(k){
-  const {i,f}=k.b;
-  if(!f||f===1) return figOne(k,i+f);
-  const a=figOne(k,i), b=figOne(k,i+1), flow=figPic(k.s+"-"+k.v+"-flow");
-  figPic(k.s+"-"+(k.v==="back"?"front":"back")+"-flow");
-  return a&&b&&flow?figMorph(a,b,flow,i,f,k.g.reduce((a,b)=>a+b,0)/k.g.length):null;
+  let ok=true; const get=n=>{const p=figPic(k.s+"-"+k.v+"-"+n); if(!p) ok=false; return p};
+  const pics=figParts(k).map(q=>({...q,p:get(q.n)})), map=get("map"), shift=get("shift");
+  if(!ok) return null;
+  figWarm(k,k.v==="back"?"front":"back");          // the other side is one tap away
+  try{return figBend(k,pics,map,shift)}
+  catch(e){                                        // pixels not readable (opened as a file): the nearest picture as it is
+    const c=figCanvas(), near=q=>Math.abs(q.i-k.m*(FIG.n-1))+1-q.share;
+    c.getContext("2d").drawImage(pics.reduce((a,b)=>near(b)<near(a)?b:a).p,0,0); return c;
+  }
 }
-/* bends build i towards the next one by the share f: every point of the result is looked up in both pictures along the way the body
-   takes from one to the other (tools/body/flow.py), so the outline stays sharp */
-function figMorph(a,b,flow,step,f,level){
-  const {w,h}=FIG, fw=w/4, fh=h/4, out=figCanvas(), o=out.getContext("2d");
-  let A,B,F;
-  try{
-    A=a.getContext("2d").getImageData(0,0,w,h).data; B=b.getContext("2d").getImageData(0,0,w,h).data;
-    const c=document.createElement("canvas"); c.width=fw; c.height=fh; const x=c.getContext("2d");
-    x.drawImage(flow,step*fw,0,fw,fh,0,0,fw,fh); x.globalAlpha=level; x.drawImage(flow,step*fw,fh,fw,fh,0,0,fw,fh);   // upper row untrained, lower one strong
-    F=x.getImageData(0,0,fw,fh).data;
-  }catch(e){return f<.5?a:b}                       // pixels not readable (opened as a file): the nearer build
-  const img=o.createImageData(w,h), R=img.data;
-  let r0=0, g0=0, b0=0, a0=0;
-  const add=(S,x,y,k)=>{                            // one point between four pixels, colours weighted by their opacity
-    const X=Math.floor(x), Y=Math.floor(y); if(X<0||Y<0||X>=w-1||Y>=h-1) return;
-    const u=x-X, v=y-Y; let n=(Y*w+X)*4, q=S[n+3]*k*(1-u)*(1-v);
-    if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-    n+=4; q=S[n+3]*k*u*(1-v); if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-    n+=w*4; q=S[n+3]*k*u*v; if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-    n-=4; q=S[n+3]*k*(1-u)*v; if(q){r0+=S[n]*q; g0+=S[n+1]*q; b0+=S[n+2]*q; a0+=q}
-  };
-  for(let y=0;y<h;y++){
-    const gy=Math.max(0,Math.min(fh-1.001,(y+.5)/4-.5)), y0=Math.floor(gy), v=gy-y0;
-    for(let x=0;x<w;x++){
-      const gx=Math.max(0,Math.min(fw-1.001,(x+.5)/4-.5)), x0=Math.floor(gx), u=gx-x0, n=(y0*fw+x0)*4, m=n+fw*4;
-      const dx=((F[n]*(1-u)+F[n+4]*u)*(1-v)+(F[m]*(1-u)+F[m+4]*u)*v-128)/4, dy=((F[n+1]*(1-u)+F[n+5]*u)*(1-v)+(F[m+1]*(1-u)+F[m+5]*u)*v-128)/4;
-      r0=g0=b0=a0=0;
-      add(A,x-f*dx,y-f*dy,1-f); add(B,x+(1-f)*dx,y+(1-f)*dy,f);
-      if(a0){const r=(y*w+x)*4; R[r]=r0/a0; R[r+1]=g0/a0; R[r+2]=b0/a0; R[r+3]=a0}
+/* bends the pictures into one person. The body in the middle is covered with a grid; every grid point knows its place in each picture
+   and, from the soft weights of the muscle groups there, how much each picture has to say. The same mix of the places is where the
+   point lies in the result, so outlines stay sharp and each group can have its own strength. Muscles worked today are tinted, the
+   lagging group is outlined; from behind the seat shows through the shorts and belongs to the legs. */
+function figBend(k,pics,map,shift){
+  const {w,h,gw,gh,tw,th}=FIG, lv=[...k.g,k.m].map(v=>v*(FIG.n-1)), N=gw*gh, P=pics.length, out=figCanvas(), o=out.getContext("2d"), img=o.createImageData(w,h), R=img.data;
+  const soft=figPixels(map,0,2*th,8*gw,gh), W=new Float32Array(N*P), X=new Float32Array(N*P), Y=new Float32Array(N*P), GX=new Float32Array(N), GY=new Float32Array(N), on=new Uint8Array(N);
+  const level=new Float32Array(N), cloth=new Float32Array(N);
+  for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
+    const q=y*gw+x; let a=0, s=0;
+    for(let j=0;j<7;j++){const v=soft[(y*8*gw+j*gw+x)*4+3]; a+=v*lv[j]; s+=v}
+    level[q]=s?a/s:lv[6]; cloth[q]=soft[(y*8*gw+7*gw+x)*4+3]/255;
+  }
+  const S=pics.map((pic,n)=>{
+    const {p,i,share}=pic, F=figPixels(shift,+pic.n[0]*gw,i*gh,gw,gh);
+    for(let q=0;q<N;q++){
+      const c=Math.max(0,1-Math.abs(level[q]-i))*share, x=4*(q%gw)+1.5+(F[q*4]-128)/FIG.step, y=4*Math.floor(q/gw)+1.5+(F[q*4+1]-128)/FIG.step;
+      W[q*P+n]=c; X[q*P+n]=x; Y[q*P+n]=y; GX[q]+=c*x; GY[q]+=c*y; if(F[q*4+2]>128) on[q]=1;
     }
+    return figPixels(p,0,0,w,h);
+  });
+  const mask=(g,row)=>figPixels(map,FIG_ORDER.indexOf(g)*tw,row*th,tw,th), worked=k.w.map(g=>mask(g,0)), ring=k.l?mask(k.l,1):null;
+  const tint=worked.length?figHue("--accent"):null, line=ring?figHue("--text"):null;
+  const peek=(M,x,y)=>{                             // opacity of the map between four of its pixels
+    x=Math.max(0,Math.min(tw-1.001,x*.75-.125)); y=Math.max(0,Math.min(th-1.001,y*.75-.125));
+    const i=Math.floor(x), j=Math.floor(y), u=x-i, v=y-j, n=(j*tw+i)*4+3;
+    return ((M[n]*(1-u)+M[n+4]*u)*(1-v)+(M[n+tw*4]*(1-u)+M[n+tw*4+4]*u)*v)/255;
+  };
+  const from=new Int32Array(w*h).fill(-1);          // which cell a pixel came from
+  const tri=(a,b,c,cell)=>{
+    const ax=GX[a], ay=GY[a], bx=GX[b]-ax, by=GY[b]-ay, cx=GX[c]-ax, cy=GY[c]-ay, det=bx*cy-cx*by; if(det<1e-6) return;   // turned over: a gap that has closed
+    const x0=Math.max(0,Math.ceil(ax+Math.min(0,bx,cx))), x1=Math.min(w-1,Math.floor(ax+Math.max(0,bx,cx)));
+    const y0=Math.max(0,Math.ceil(ay+Math.min(0,by,cy))), y1=Math.min(h-1,Math.floor(ay+Math.max(0,by,cy)));
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+      const v=((x-ax)*cy-cx*(y-ay))/det, u=(bx*(y-ay)-(x-ax)*by)/det, t=1-u-v; if(v<-1e-4||u<-1e-4||t<-1e-4) continue;
+      let r=0, g=0, l=0, o=0;
+      for(let n=0;n<P;n++){
+        const c0=W[a*P+n]*t+W[b*P+n]*v+W[c*P+n]*u; if(c0<.004) continue;
+        const sx=X[a*P+n]*t+X[b*P+n]*v+X[c*P+n]*u, sy=Y[a*P+n]*t+Y[b*P+n]*v+Y[c*P+n]*u, i=Math.floor(sx), j=Math.floor(sy);
+        if(i<0||j<0||i>=w-1||j>=h-1) continue;
+        const D=S[n], e=sx-i, f=sy-j; let m=(j*w+i)*4, z=D[m+3]*c0*(1-e)*(1-f);          // colours weighted by their opacity
+        if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+        m+=4; z=D[m+3]*c0*e*(1-f); if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+        m+=w*4; z=D[m+3]*c0*e*f; if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+        m-=4; z=D[m+3]*c0*(1-e)*f; if(z){r+=D[m]*z; g+=D[m+1]*z; l+=D[m+2]*z; o+=z}
+      }
+      const at=y*w+x, q=at*4; if(o<1){if(!ring) continue; r=g=l=o=0} else {r/=o; g/=o; l/=o}
+      if(worked.length||ring){
+        const mx=4*((a%gw)*t+(b%gw)*v+(c%gw)*u)+1.5, my=4*(Math.floor(a/gw)*t+Math.floor(b/gw)*v+Math.floor(c/gw)*u)+1.5;
+        let m=0; for(const M of worked) m=Math.max(m,peek(M,mx,my));
+        if(m&&o){          // the lit skin squared for contrast, brightened, then multiplied with the accent, so the muscle keeps its form; dark cloth is only brightened
+          const d=cloth[a]*t+cloth[b]*v+cloth[c]*u, lit=(x,h)=>x*(1-m)+m*h*(.24+.76*Math.min(1,(1-d)*Math.min(1,2.65*x*x/65025)+d*1.7*x/255));
+          r=lit(r,tint[0]); g=lit(g,tint[1]); l=lit(l,tint[2]);
+        }
+        const e=ring?peek(ring,mx,my):0;
+        if(e){const n=e*255+o*(1-e); r=(line[0]*e*255+r*o*(1-e))/n; g=(line[1]*e*255+g*o*(1-e))/n; l=(line[2]*e*255+l*o*(1-e))/n; o=n}
+      }
+      const was=from[at], under=R[q+3]*(1-o/255);                                         // an arm over the hip, a thigh over the other
+      if(was>=0&&under>0&&(Math.abs(was%gw-cell%gw)>1||Math.abs(was-cell)>gw+1)){
+        const n=o+under; r=(r*o+R[q]*under)/n; g=(g*o+R[q+1]*under)/n; l=(l*o+R[q+2]*under)/n; o=n;
+      }
+      from[at]=cell; R[q]=r; R[q+1]=g; R[q+2]=l; R[q+3]=o;
+    }
+  };
+  for(let y=0;y<gh-1;y++) for(let i=0;i<gw-1;i++){
+    const x=i%2?gw/2+(i-1)/2:gw/2-1-i/2, q=y*gw+x;                                       // from the middle outwards: the arms lie over the hips
+    if(x<0||x>=gw-1||!(on[q]||on[q+1]||on[q+gw]||on[q+gw+1])) continue;
+    tri(q,q+1,q+gw,q); tri(q+1,q+gw+1,q+gw,q);
   }
   o.putImageData(img,0,0); return out;
-}
-/* the person in one build */
-function figOne(k,build){
-  const base=k.s+"-"+k.v+"-"+build+"-", mean=k.g.reduce((a,b)=>a+b,0)/k.g.length;
-  const mixes=[...k.g,mean].map(figMix), need=new Set(mixes.flatMap(m=>m.f>0?[m.i,m.i+1]:[m.i]));
-  const lv={}; let ok=true;
-  for(const i of need) if(!(lv[i]=figPic(base+i))) ok=false;
-  const map=figPic(base+"map"); if(!ok||!map) return null;
-  const {w,h,tw,th}=FIG, out=figCanvas(), o=out.getContext("2d"), tmp=figCanvas(), t=tmp.getContext("2d");
-  const wipe=()=>{t.globalCompositeOperation="source-over"; t.globalAlpha=1; t.clearRect(0,0,w,h)};
-  o.globalCompositeOperation="lighter";
-  mixes.forEach((m,n)=>{
-    wipe();
-    t.globalAlpha=1-m.f; t.drawImage(lv[m.i],0,0,w,h);
-    if(m.f>0){t.globalCompositeOperation="lighter"; t.globalAlpha=m.f; t.drawImage(lv[m.i+1],0,0,w,h)}
-    t.globalAlpha=1; t.globalCompositeOperation="destination-in"; t.drawImage(map,n*tw/3,2*th,tw/3,th/3,0,0,w,h);
-    o.drawImage(tmp,0,0);
-  });
-  const css=getComputedStyle(document.documentElement), hue=n=>css.getPropertyValue(n).trim();
-  /* worked today: the lit skin squared for contrast, brightened, then multiplied with the accent, so the muscle keeps its form;
-     dark cloth over a muscle is only brightened */
-  if(k.w.length){
-    const lit=figCanvas(), l=lit.getContext("2d");
-    wipe(); t.drawImage(out,0,0); t.globalCompositeOperation="multiply"; t.drawImage(out,0,0);
-    l.globalCompositeOperation="lighter"; l.drawImage(tmp,0,0); l.drawImage(tmp,0,0); l.globalAlpha=.65; l.drawImage(tmp,0,0);
-    wipe(); t.drawImage(out,0,0); t.globalCompositeOperation="destination-in"; t.drawImage(map,7*tw/3,2*th,tw/3,th/3,0,0,w,h);
-    l.globalAlpha=1; l.globalCompositeOperation="source-over"; l.drawImage(tmp,0,0);
-    l.globalCompositeOperation="lighter"; l.globalAlpha=.7; l.drawImage(tmp,0,0);
-    l.globalAlpha=1; l.globalCompositeOperation="multiply"; l.fillStyle=hue("--accent"); l.fillRect(0,0,w,h);
-    l.globalCompositeOperation="source-over"; l.globalAlpha=.24; l.fillRect(0,0,w,h);
-    o.globalCompositeOperation="source-atop";
-    for(const g of k.w){
-      wipe(); t.drawImage(lit,0,0);
-      t.globalCompositeOperation="destination-in";
-      t.drawImage(map,FIG_ORDER.indexOf(g)*tw,0,tw,th,0,0,w,h); o.drawImage(tmp,0,0);
-    }
-  }
-  if(k.l){
-    wipe(); t.drawImage(map,FIG_ORDER.indexOf(k.l)*tw,th,tw,th-3,0,0,w,h*(th-3)/th);   // the row below must not bleed in
-    t.globalCompositeOperation="source-in"; t.fillStyle=hue("--text"); t.fillRect(0,0,w,h);
-    o.globalCompositeOperation="source-over"; o.drawImage(tmp,0,0);
-  }
-  /* the other side is one tap away: have its pictures ready */
-  const other=k.s+"-"+(k.v==="back"?"front":"back")+"-"+build+"-";
-  for(const i of [...need,"map"]) figPic(other+i);
-  return out;
 }
 function paintFigs(){
   document.querySelectorAll("canvas[data-fig]").forEach(c=>{
@@ -1786,7 +1807,7 @@ function paintFigs(){
     const key=c.dataset.fig; let pic=figDone.get(key);
     if(!pic){
       pic=figDraw(JSON.parse(key)); if(!pic) return;
-      if(figDone.size>8) figDone.delete(figDone.keys().next().value);
+      if(figDone.size>11) figDone.delete(figDone.keys().next().value);
       figDone.set(key,pic);
     }
     c.getContext("2d").drawImage(pic,0,0); c.dataset.done="1";
@@ -1828,8 +1849,8 @@ function toast(msg){const el=document.createElement("div");el.className="toast";
 /* ---------- views ---------- */
 /* first-use walkthrough: one screen per part of the app; reopened from Профиль → Как считается */
 const INTRO = [
- {t:"Это твой персонаж",p:"Он растёт вместе с рабочими весами. Чем сильнее группа мышц, тем она крупнее и рельефнее.",fig:true,
-  rows:[["Жёлтым","группы, которые ты проработал сегодня"],["Белым контуром","группа, которая отстаёт сильнее всего"],["Телосложение","по твоему весу и росту, их можно изменить в профиле"],["Спереди | Сзади","переключатель под персонажем"]]},
+ {t:"Это твой персонаж",p:"Вес и рост задают комплекцию, сила — насколько тело тренированное. При том же весе сильный выглядит совсем иначе.",fig:true,
+  rows:[["Жёлтым","группы, которые ты проработал сегодня"],["Белым контуром","группа, которая отстаёт сильнее всего"],["Тело по рангам","кнопка под персонажем: твоё тело при том же весе на каждом ранге"],["Спереди | Сзади","переключатель под персонажем"]]},
  {t:"Тренировка",p:"На вкладке «Тренировка» начни запись, добавь упражнения и вводи вес и повторы по подходам.",
   rows:[["Вес подставляется сам","из прошлого раза, а когда пора, приложение прибавит"],["Галочка","подход сделан: серые повторы запишутся, другое число можно ввести"],["PR","номер подхода меняется на PR, если это новый рекорд"],["Черновик","запись сохраняется, даже если закрыть приложение"]]},
  {t:"Программы",p:"В профиле выбери программу. Тогда на вкладке «Тренировка» появится день с готовыми упражнениями, подходами и повторами.",
@@ -1865,7 +1886,7 @@ function viewOnboard(){
     <p class="sub">${T("Он растёт вместе с твоими рабочими весами. Вес тела нужен, чтобы считать силу честно: 100 кг в жиме для человека весом 60 кг и для 100 кг значат разное.")}</p></div>
     <div class="grid2" role="group" aria-label="${T("Персонаж")}">
       ${["m","f"].map(s=>`<button class="card" data-onb-sex="${s}" aria-pressed="${p.sex===s}" style="padding:10px;align-items:center;gap:6px;${p.sex===s?"background:var(--raised)":""}">
-        ${figure(s,{chest:.3,back:.3,legs:.3,shoulders:.3,arms:.3,core:.3},{bw:String(p.bw||"").replace(",","."),height:p.height,label:s==="m"?T("Мужской персонаж"):T("Женский персонаж")})}<span style="font-weight:500;color:${p.sex===s?"var(--text)":"var(--faint)"}">${s==="m"?T("Мужской"):T("Женский")}</span></button>`).join("")}
+        ${figure(s,{},{bw:String(p.bw||"").replace(",","."),height:p.height,label:s==="m"?T("Мужской персонаж"):T("Женский персонаж")})}<span style="font-weight:500;color:${p.sex===s?"var(--text)":"var(--faint)"}">${s==="m"?T("Мужской"):T("Женский")}</span></button>`).join("")}
     </div>
     <div class="field"><label for="o-name">${T("Имя персонажа")}</label><input id="o-name" name="nickname" maxlength="24" value="${esc(p.name||"")}" placeholder="${T("Например, Артём…")}" autocomplete="nickname" spellcheck="false"></div>
     <div class="grid3">
@@ -2015,6 +2036,7 @@ function viewHome(){
         </div>
       </div>
       <div class="key"><span><i style="background:var(--accent)"></i>${T("Проработано сегодня")}</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--text)"></i>${T("Отстаёт: {0}",low(GROUPS[d.lag]))}</span></div>
+      <button class="btn block" data-act="open-body">${T("Тело по рангам")}</button>
     </div>
     ${viewRanks(d,rec)}
     <div class="kpis">
@@ -2049,6 +2071,19 @@ function viewLead(d){
           <div class="track thin" role="progressbar" aria-label="${T("Опыт до следующего уровня")}" aria-valuenow="${d.into}" aria-valuemin="0" aria-valuemax="${d.need}"><i style="width:${Math.round(100*d.into/d.need)}%"></i></div>
         </div>
       </div>`;
+}
+/* the own body at every rank: weight and height stay, only the strength changes */
+const tierEnd = i => i+1<TIERS.length?TIERS[i+1][1]-1:100;
+const tierBody = i => Object.fromEntries(GROUP_KEYS.map(k=>[k,(TIERS[i][1]+tierEnd(i))/200]));      // the middle of the rank
+function viewBodySheet(){
+  const p=S.profile, i=S.sheet.t, now=Object.keys(D.top).length?groupRank(D.score).i:-1;
+  return `<div class="sheet-bg" data-act="close-sheet"><div class="sheet stack" role="dialog" aria-modal="true" aria-labelledby="sheet-h" data-stop>
+    <div class="row between"><div><h2 id="sheet-h">${T("Тело по рангам")}</h2><p class="meta num">${T("Вес {0} кг, меняется только сила",fmtW(+p.bw))}</p></div><button class="btn small" data-act="close-sheet">${T("Готово")}</button></div>
+    <div class="body-fig">${figure(p.sex,tierBody(i),{view:S.figView,bw:p.bw,height:p.height,label:T("Твоё тело, ранг: {0}",T(TIERS[i][0]))})}</div>
+    <p class="sub num" style="text-align:center" aria-live="polite">${T("{0}: {1}–{2} очков",T(TIERS[i][0]),TIERS[i][1],tierEnd(i))}${i===now?". "+T("Ты сейчас здесь."):""}</p>
+    <div class="seg tiers" role="group" aria-label="${T("Ранг силы")}">${TIERS.map(([n],j)=>`<button data-tier="${j}" aria-pressed="${i===j}">${T(n)}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="${T("Сторона персонажа")}">${[["front",T("Спереди")],["back",T("Сзади")]].map(([k,n])=>`<button data-figview="${k}" aria-pressed="${S.figView===k}">${n}</button>`).join("")}</div>
+  </div></div>`;
 }
 /* rank per muscle group from its strength, with how far the next rank is and whether it is resting */
 function viewRanks(d,rec){
@@ -2255,6 +2290,7 @@ function viewSheet(){
   if(S.sheet.mode==="gym") return viewGymSheet();
   if(S.sheet.mode==="map") return viewMapSheet();
   if(S.sheet.mode==="prog") return viewProgSheet();
+  if(S.sheet.mode==="body") return viewBodySheet();
   const q=(S.sheet.q||"").toLowerCase(), gsel=S.sheet.g||"all";
   const items=ALL.filter(e=>!isHidden(e.id)&&(gsel==="all"||e.g===gsel));
   const zones=ZONE_ORDER.filter(z=>items.some(e=>e.z===z));
@@ -2282,6 +2318,8 @@ const GM_KIND = {
   bench:{n:"Скамья для жима лёжа",b:[19,23],ex:["bench"]},
   incl:{n:"Наклонная скамья",b:[18,17],ex:["incbb","incdb"]},
   decl:{n:"Скамья головой вниз",b:[19,24],ex:["declbb"]},
+  legr:{n:"Стойка для подъёма ног",b:[11,18],ex:["hang"]},
+  hyper:{n:"Скамья для гиперэкстензии",b:[13,18],ex:["hyper"]},
   dbrack:{n:"Гантели",b:[91,25],ex:["incdb","dbsp","lat-r","hammer","dbrow","lunge"]},
   cable:{n:"Кабельный блок",b:[13,48],ex:"cable"},
   cablat:{n:"Верхняя тяга",b:[14,15],ex:["lat"]},
@@ -2342,7 +2380,7 @@ const GYM_MODELS = [
   {id:"hs-vsquat-m",n:"Hammer Strength V-Squat",k:"hack",art:"hs-vsquat",ex:["hs-vsquat"]},
   {id:"hs-gdrive-m",n:"Hammer Strength Glute Drive",k:"lever",art:"hs-gdrive",ex:["hs-gdrive"]},
   {id:"hs-calf-m",n:"Hammer Strength Seated Calf Raise",k:"lever",art:"m-calf",ex:["hs-calf"]},
-  {id:"hs-ab-m",n:"Hammer Strength Abdominal Crunch",k:"lever",art:"hs-ab",ex:["hs-ab"]},
+  {id:"hs-ab-m",n:"Hammer Strength Abdominal Oblique Crunch",k:"lever",art:"hs-ab",ex:["hs-ab"]},
   {id:"hs-smith-m",n:"Hammer Strength Smith Machine",k:"smith",art:"smith",ex:["smith"]},
   {id:"hs-smithv-m",n:"Hammer Strength Vertical Smith Machine",k:"smith",art:"smith-v",ex:["smith"]}
 ];
@@ -2353,7 +2391,7 @@ const modelShort = md => md.n.replace(/^(Insignia|Hammer Strength) /,"").replace
    Every machine is a real 3D model (tools/machines, Blender) rendered twice: gear/top/<id>.webp straight from above for
    the map and gear/side/<id>.webp from the person's side for cards and lists. GM_ART: [half width, half depth, soft
    shadow margin] of the top picture in map units (27 to a metre), written by tools/machines/build.py. */
-const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.9,21.1,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[20.2,28.8,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[23.5,22.8,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
+const GM_ART = {"bag":[5.3,5.3,2.4],"bench":[23.2,21.7,2.4],"bike":[14.7,8.6,2.4],"cab-lat":[15.3,14.2,2.4],"cab-row":[11.5,24.5,2.4],"cable":[11.2,46.8,2.5],"chin":[14.2,16.7,2.1],"dbrack":[91.2,25.1,2.4],"decl":[23.2,23.4,2.4],"ellip":[26.6,9.5,2.4],"hack":[19.2,28.2,2.4],"hs-ab":[15.3,15.6,2.4],"hs-bench":[22.5,18.0,2.4],"hs-decl":[23.0,18.0,2.4],"hs-flat":[19.2,27.7,2.4],"hs-gdrive":[16.7,26.9,2.4],"hs-hrow":[19.4,24.7,2.4],"hs-incl":[23.0,18.0,2.4],"hs-legp":[21.6,24.0,2.4],"hs-lrow":[20.8,29.3,2.4],"hs-row":[20.2,26.6,2.4],"hs-shp":[20.2,18.5,2.4],"hs-super":[18.0,27.0,2.4],"hs-vsquat":[19.2,31.5,2.4],"hs-wpull":[19.7,27.1,2.4],"hyper":[13.3,17.8,2.4],"incl":[23.2,23.9,2.4],"legpress":[19.7,32.3,2.4],"legr":[11.4,17.6,2.4],"lever":[21.5,18.0,2.4],"m-abd":[11.6,21.6,2.4],"m-back":[11.6,22.7,2.4],"m-bic":[12.3,23.8,2.4],"m-bicd":[11.8,23.8,2.4],"m-calf":[9.4,22.8,2.4],"m-chest":[17.0,21.6,2.4],"m-ext":[20.0,17.0,2.4],"m-fly":[25.9,21.6,2.4],"m-glute":[11.6,24.8,2.4],"m-habd":[10.7,27.7,2.4],"m-had":[18.0,24.3,2.4],"m-lat":[22.0,21.1,2.4],"m-legp":[10.5,28.6,2.4],"m-pcurl":[11.6,27.0,2.4],"m-row":[13.1,23.8,2.4],"m-scurl":[20.0,26.7,2.4],"m-shp":[22.5,21.6,2.4],"m-torso":[12.2,23.2,2.4],"m-tpress":[12.4,21.6,2.4],"m-tri":[20.0,14.9,2.4],"mach":[11.6,21.6,2.4],"platform":[29.7,17.0,2.4],"rack":[23.8,19.0,2.0],"recumb":[22.3,9.2,2.4],"rig":[41.3,20.5,2.4],"row":[29.2,9.7,2.4],"smith":[29.7,17.4,2.4],"smith-v":[29.7,17.4,2.4],"stair":[10.9,15.1,2.4],"tread":[27.9,12.2,2.4],"turf":[89.9,14.0,2.4]};
 const KIND_ART = {bic:"m-bic",cablat:"cab-lat",cabrow:"cab-row"};
 const kindArt = k => KIND_ART[k]||k;
 /* exercise → picture; Hammer Strength and Life Fitness come from their models, the rest is listed */
@@ -2362,7 +2400,7 @@ const EX_ART = Object.assign(Object.fromEntries(GYM_MODELS.flatMap(md=>md.ex.map
   "s360-kbs":"i-kettlebell","s360-gob":"i-kettlebell","s360-trx":"i-trx","s360-slam":"i-slamball",sled:"turf",
   bench:"bench",incbb:"incl",incdb:"i-dumbbell",declbb:"decl",dead:"platform",row:"i-barbell",dbrow:"i-dumbbell",squat:"rack",smith:"smith",
   rdl:"i-barbell",hipthr:"i-barbell",lunge:"i-dumbbell",press:"legpress",ohp:"i-barbell",dbsp:"i-dumbbell","lat-r":"i-dumbbell",
-  curl:"i-ezbar",hammer:"i-dumbbell",french:"i-ezbar","plank-w":"i-plate",pull:"i-pullup",dips:"i-dip",hyper:"i-hyper",hang:"i-chair",
+  curl:"i-ezbar",hammer:"i-dumbbell",french:"i-ezbar","plank-w":"i-plate",pull:"i-pullup",dips:"i-dip",hyper:"hyper",hang:"legr",
   "as-pull":"chin","as-dip":"chin"});
 /* the side picture; decorative, the name always stands next to it. A picture that does not load is left out */
 const gear = (art,cls) => '<img class="gear'+(cls?' '+cls:'')+'" src="gear/side/'+art+'.webp" alt="" loading="lazy" decoding="async" width="440" height="440" onerror="this.style.visibility=\'hidden\'">';
@@ -2380,8 +2418,8 @@ const GYM_MAP = {
  walls:[[645,313,892,310],[645,313,645,435],[645,470,648,585]],
  screen:[198,415,343,387],
  fixtures:[["Ресепшен",365,26,79,48],["Автоматы",196,101,128,26],["Вода",266,32,62,26]],
- /* the owner's layout from the map editor (export of 2026-11-12, 19:15): positions, turns, sizes and models as he marked them in the gym;
-    the two leg presses, the crunch and the biceps machine were moved or scaled a little so the true-size pictures do not overlap */
+ /* the owner's layout from the map editor, taken over unchanged (export of 2026-12-25, 11:12 UTC, 86 machines).
+    cablat and cabrow are the stations on the end tower of each crossover: pulldown towards the wall, row bench on the other side */
  machines:[
   {id:"tread-1", k:"tread", x:62, y:60, r:0},
   {id:"tread-2", k:"tread", x:75, y:116, r:0},
@@ -2407,36 +2445,31 @@ const GYM_MAP = {
   {id:"row-3", k:"row", x:300, y:222, r:0},
   {id:"row-4", k:"row", x:300, y:286, r:0},
   {id:"row-5", k:"row", x:300, y:316, r:0},
-  {id:"row-6", k:"row", x:300, y:346, r:0},
-  {id:"decl-1", k:"decl", x:655, y:195, r:0},
-  {id:"bench-1", k:"bench", x:705, y:195, r:0},
-  {id:"bench-2", k:"bench", x:755, y:195, r:0},
-  {id:"bench-3", k:"bench", x:805, y:195, r:0},
-  {id:"incl-1", k:"incl", x:802, y:256, r:0},
+  {id:"row-6", k:"row", x:300, y:350, r:0},
+  {id:"decl-1", k:"decl", x:665, y:195, r:0, s:0.7},
+  {id:"bench-1", k:"bench", x:710, y:185, r:0, s:0.7},
+  {id:"bench-2", k:"bench", x:760, y:185, r:0, s:0.7},
+  {id:"bench-3", k:"bench", x:805, y:185, r:0, s:0.7},
+  {id:"incl-1", k:"incl", x:802, y:256, r:0, s:0.7},
   {id:"rack-1", k:"rack", x:864, y:191, r:90},
   {id:"rack-2", k:"rack", x:864, y:238, r:90},
   {id:"rack-3", k:"rack", x:864, y:285, r:90},
-  {id:"dbrack-1", k:"dbrack", x:733.5, y:289, r:0},
+  {id:"dbrack-1", k:"dbrack", x:735, y:285, r:0},
   {id:"cable-1", k:"cable", x:610, y:370, r:0, s:0.8},
   {id:"cable-2", k:"cable", x:610, y:540, r:0},
-  /* the end tower of each crossover on the aisle carries two more stations: pulldown towards the wall, row bench on the other side */
-  {id:"cablat-1", k:"cablat", x:628, y:404, r:270, s:0.8},
-  {id:"cabrow-1", k:"cabrow", x:583.5, y:404, r:90, s:0.8},
-  {id:"cablat-2", k:"cablat", x:629.5, y:497, r:270, s:0.8},
-  {id:"cabrow-2", k:"cabrow", x:582, y:497, r:90, s:0.8},
   {id:"chin-1", k:"chin", x:495, y:385, r:90, s:0.7},
-  {id:"chin-2", k:"chin", x:520, y:385, r:270, s:0.7},
-  {id:"bic-1", k:"bic", x:626, y:307, r:0, s:0.6},
-  {id:"mach-mvsau2rysvdwv", k:"bic", x:415, y:365, r:270, s:0.6, model:"ins-bic", n:"Insignia Biceps Curl", ex:["lf-bic"]},
-  {id:"mach-mvsawb7t7srxd", k:"mach", x:556, y:578, r:60, s:0.6, model:"ins-abd", n:"Insignia Abdominal", ex:["lf-abdc"]},
+  {id:"chin-2", k:"chin", x:530, y:385, r:270, s:0.7},
+  {id:"bic-1", k:"bic", x:630, y:315, r:0, s:0.7},
+  {id:"mach-mvsau2rysvdwv", k:"bic", x:410, y:365, r:270, s:0.6, model:"ins-bic", n:"Insignia Biceps Curl", ex:["lf-bic"]},
+  {id:"mach-mvsawb7t7srxd", k:"mach", x:550, y:570, r:60, s:0.6, model:"ins-abd", n:"Insignia Abdominal", ex:["lf-abdc"]},
   {id:"mach-mvsay9c0zaueb", k:"mach", x:555, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsaykn9yzmqq", k:"mach", x:520, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsayubaiwueo", k:"mach", x:485, y:335, r:0, s:0.6, model:"ins-fly", n:"Insignia Pectoral Fly / Rear Deltoid", ex:["lf-fly"]},
   {id:"mach-mvsazp2fudy5c", k:"mach", x:455, y:335, r:0, s:0.6, model:"ins-tpress", n:"Triceps Press", ex:["lf-tpress"]},
   {id:"mach-mvzbc7dvj8fqb", k:"mach", x:430, y:335, r:270, s:0.5, model:"ins-tri", n:"Insignia Triceps Extension", ex:["lf-tri"]},
   {id:"mach-mvzbddjfm2m61", k:"mach", x:410, y:335, r:270, s:0.5, model:"ins-tri", n:"Insignia Triceps Extension", ex:["lf-tri"]},
-  {id:"mach-mvzbgqoiraqlh", k:"mach", x:435, y:395, r:200, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
-  {id:"mach-mvzbijnfhrdf4", k:"mach", x:450, y:370, r:20, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
+  {id:"mach-mvzbgqoiraqlh", k:"mach", x:445, y:395, r:200, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
+  {id:"mach-mvzbijnfhrdf4", k:"mach", x:460, y:385, r:20, s:0.5, model:"ins-row", n:"Insignia Row", ex:["lf-row"]},
   {id:"mach-mw1z20f55so6k", k:"mach", x:495, y:560, r:0, s:0.5, model:"ins-pcurl", n:"Insignia Leg Curl", ex:["lf-pcurl"]},
   {id:"mach-mw1z3i73gise3", k:"mach", x:495, y:485, r:0, s:0.5, model:"ins-scurl", n:"Insignia Seated Leg Curl", ex:["lf-scurl"]},
   {id:"lever-mwb9q9fqq93vz", k:"lever", x:505, y:310, r:180, s:0.5, model:"hs-row-m", n:"Hammer Strength Iso-Lateral Row", ex:["hs-row"]},
@@ -2445,18 +2478,41 @@ const GYM_MAP = {
   {id:"lever-mwcf2bf4k5uai", k:"lever", x:470, y:310, r:180, s:0.5, model:"hs-bench-m", n:"Hammer Strength Iso-Lateral Bench Press", ex:["hs-bench"]},
   {id:"legpress-mwdvf15n64irz", k:"legpress", x:570, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
   {id:"legpress-mwdvftr01x6gb", k:"legpress", x:535, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
-  {id:"legpress-mwdvg9u92e1zh", k:"legpress", x:490, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
-  {id:"lever-mwdvgrpq015dq", k:"lever", x:445, y:240, r:180, s:0.5, model:"hs-gdrive-m", n:"Hammer Strength Glute Drive", ex:["hs-gdrive"]},
+  {id:"lever-mwdvgrpq015dq", k:"lever", x:435, y:305, r:180, s:0.5, model:"hs-gdrive-m", n:"Hammer Strength Glute Drive", ex:["hs-gdrive"]},
   {id:"mach-mwdvhsaqgjgvk", k:"mach", x:445, y:485, r:180, s:0.5, model:"ins-ext", n:"Insignia Leg Extension", ex:["lf-ext"]},
   {id:"mach-mwdviklwoluxn", k:"mach", x:469, y:485, r:180, s:0.5, model:"ins-ext", n:"Insignia Leg Extension", ex:["lf-ext"]},
-  {id:"mach-mwdwesjdnbt4d", k:"mach", x:485, y:520, r:180, s:0.5, model:"ins-glute", n:"Insignia Glute", ex:["lf-glute"]},
-  {id:"mach-mwdx4gggre74c", k:"mach", x:520, y:560, r:0, s:0.5, model:"ins-torso", n:"Insignia Torso Rotation", ex:["lf-torso"]},
-  {id:"mach-mwdx5b862gc5c", k:"mach", x:455, y:520, r:0, s:0.5, model:"ins-had", n:"Insignia Hip Adduction", ex:["lf-add"]},
-  {id:"mach-mwdxbwkbe7gfm", k:"mach", x:532, y:497, r:0, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
-  {id:"mach-mwdxce56eenz9", k:"mach", x:551, y:499, r:180, s:0.7, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]}
+  {id:"mach-mwdwesjdnbt4d", k:"mach", x:470, y:565, r:180, s:0.5, model:"ins-glute", n:"Insignia Glute", ex:["lf-glute"]},
+  {id:"mach-mwdx4gggre74c", k:"mach", x:520, y:555, r:0, s:0.5, model:"ins-torso", n:"Insignia Torso Rotation", ex:["lf-torso"]},
+  {id:"mach-mwdx5b862gc5c", k:"mach", x:455, y:520, r:180, s:0.5, model:"ins-had", n:"Insignia Hip Adduction", ex:["lf-add"]},
+  {id:"mach-mwdxbwkbe7gfm", k:"mach", x:525, y:490, r:0, s:0.5, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
+  {id:"mach-mwdxce56eenz9", k:"mach", x:540, y:500, r:180, s:0.5, model:"ins-legp", n:"Insignia Arc Leg Press", ex:["lf-legp"]},
+  {id:"lever-mwdxy36i2yder", k:"lever", x:625, y:250, r:270, s:0.5, model:"hs-calf-m", n:"Hammer Strength Seated Calf Raise", ex:["hs-calf"]},
+  {id:"mach-mwfb23pei9ms7", k:"mach", x:415, y:400, r:90, s:0.5, model:"ins-chest", n:"Insignia Chest Press", ex:["lf-chest"]},
+  {id:"mach-mwfb2t828nswf", k:"mach", x:430, y:425, r:0, s:0.5, model:"ins-chest", n:"Insignia Chest Press", ex:["lf-chest"]},
+  {id:"mach-mwfb4ksl1e1zu", k:"mach", x:475, y:425, r:0, s:0.5, model:"ins-shp", n:"Insignia Shoulder Press", ex:["lf-shp"]},
+  {id:"mach-mwfb5kjkff1so", k:"mach", x:545, y:425, r:0, s:0.5, model:"ins-shp", n:"Insignia Shoulder Press", ex:["lf-shp"]},
+  {id:"hack-mx0obzkryvfvt", k:"hack", x:615, y:190, r:0, s:0.7, model:"hs-vsquat-m", n:"Hammer Strength V-Squat", ex:["hs-vsquat"]},
+  {id:"cablat-mxzfguk3p3qlq", k:"cablat", x:625, y:405, r:270, s:0.5},
+  {id:"cabrow-mxzfhur2i4h9e", k:"cabrow", x:590, y:405, r:90, s:0.5},
+  {id:"cabrow-mxzfidea87c74", k:"cabrow", x:590, y:500, r:90, s:0.5},
+  {id:"cablat-mxzfio3u0vuke", k:"cablat", x:625, y:500, r:270, s:0.5},
+  {id:"mach-mxzfojc3ueu1q", k:"mach", x:490, y:520, r:180, s:0.5, model:"ins-habd", n:"Insignia Hip Abduction", ex:["lf-abd"]},
+  {id:"mach-mxzfz4cszyp7u", k:"mach", x:565, y:595, r:60, s:0.5, model:"ins-back", n:"Insignia Back Extension", ex:["lf-back"]},
+  {id:"mach-mxzfzqcx9m8pu", k:"mach", x:510, y:405, r:0, s:0.6, model:"ins-lat", n:"Insignia Pulldown", ex:["lf-lat"]},
+  {id:"mach-mxzg0dmgkiwsk", k:"mach", x:515, y:365, r:180, s:0.6, model:"ins-lat", n:"Insignia Pulldown", ex:["lf-lat"]},
+  {id:"platform-mxzxwce6c19si", k:"platform", x:340, y:590, r:350, s:0.8},
+  {id:"platform-mxzxxgeursgi7", k:"platform", x:395, y:580, r:350, s:0.8},
+  {id:"rig-mxzxy84fdjqi9", k:"rig", x:305, y:475, r:0, s:1.5},
+  {id:"lever-my2v3uhmhp407", k:"lever", x:405, y:240, r:0, s:0.6, model:"hs-shp-m", n:"Hammer Strength Iso-Lateral Shoulder Press", ex:["hs-shp"]},
+  {id:"lever-my2v5n6fyu1z7", k:"lever", x:440, y:240, r:0, s:0.5, model:"hs-hrow-m", n:"Hammer Strength Iso-Lateral High Row", ex:["hs-hrow"]},
+  {id:"hack-my2v6wvcv5l8k", k:"hack", x:475, y:235, r:0, s:0.5},
+  {id:"lever-my2w4hpvbgq1e", k:"lever", x:405, y:305, r:180, s:0.5, model:"hs-ab-m", n:"Hammer Strength Abdominal Oblique Crunch", ex:["hs-ab"]},
+  /* by the owner's photos: both stand along the slanted wall. Added after that layout, see MAP_ADDED */
+  {id:"legr-1", k:"legr", x:589, y:649, r:240, s:0.6},
+  {id:"hyper-1", k:"hyper", x:576, y:615, r:240, s:0.6}
  ],
  /* names of the parts of the floor, shown while the map is far out */
- labels:[["Кардио",235,492,0],["Тренажёры",520,283,0],["Свободные веса",770,146,0],["Зал справа",770,455,0]],
+ labels:[["Кардио",206,318,0],["Тренажёры",520,283,0],["Свободные веса",770,146,0],["Зал справа",770,455,0]],
  /* rubber floor under the free weights and the cardio rows: one flat step darker than the rest */
  mats:[[[645,164],[890,164],[890,309],[645,311]]]
 };
@@ -2487,7 +2543,7 @@ function gmNames(ms,upp,first){
   const boxes=ms.map(m=>{const [w,h]=mBox(m); return [m.x-w*.9,m.y-h*.9,m.x+w*.9,m.y+h*.9]}), put=[];
   const rank=m=>first?first(m):0;
   return ms.filter(canTap).slice().sort((a,b)=>rank(b)-rank(a)).map(m=>{
-    const md=mModel(m); let t=md?modelShort(md):mName(m); if(t.length>22) t=t.slice(0,21).trim()+"…";
+    const md=mModel(m); let t=md?modelShort(md):mName(m); if(t.length>25) t=t.slice(0,24).trim()+"…";
     const w=t.length*3.1*upp, up=11*upp, h=mBox(m)[1]+(rank(m)?4:0);
     for(const y of [m.y+h+up*1.15, m.y-h-up*.45]){
       const b=[m.x-w,y-up*.85,m.x+w,y+up*.25];
@@ -2564,12 +2620,26 @@ function gmFocus(){
 /* ---------- map layout: stored on this phone, saved to and loaded from a JSON file ---------- */
 const MAP_V=1;
 const GM_SIZE=[.4,3];
+/* longest machine name; it was 40 at first, which cut six model names ("… Shoulder Pre"), so parseMap() completes those */
+const GM_NAME=60;
+/* model names that were changed later: a stored machine that still carries the old one gets the new one */
+const GM_RENAMED={"hs-ab-m":"Hammer Strength Abdominal Crunch"};
+/* machines that joined the built-in map later, by the base number a layout is stored with (none = 1).
+   A layout stored on this phone before they came gets them once; removed there afterwards, they stay away */
+const MAP_BASE=2, MAP_ADDED={2:["legr-1","hyper-1"]};
+const sameMap = (a,b) => JSON.stringify(makeMapFile(a,"").machines)===JSON.stringify(makeMapFile(b,"").machines);
 const mapStore = {
-  get(){try{const r=localStorage.getItem(LS+".map");if(!r)return null;const p=parseMap(r);return p.ok?p.machines:null}catch(e){return null}},
+  /* a layout equal to the built-in one is not kept as this phone's own, so later changes to the built-in map arrive here */
+  get(){try{const r=localStorage.getItem(LS+".map");if(!r)return null;const p=parseMap(r);if(!p.ok)return null;
+    const ms=p.machines, late=Object.keys(MAP_ADDED).filter(b=>b>p.base).flatMap(b=>MAP_ADDED[b]);
+    ms.push(...GYM_MAP.machines.filter(m=>late.includes(m.id)&&!ms.some(x=>x.id===m.id)).map(m=>({...m})));
+    if(sameMap(ms,GYM_MAP.machines)){this.set(null);return null}
+    if(late.length) this.set(ms);
+    return ms}catch(e){return null}},
   set(ms){try{ms?localStorage.setItem(LS+".map",JSON.stringify(makeMapFile(ms,gymName()))):localStorage.removeItem(LS+".map")}catch(e){toast(T("Разметка не сохранилась: в браузере не хватило места"))}}
 };
 function makeMapFile(machines,gym){
-  return {app:"iron-level-map",version:MAP_V,exportedAt:new Date().toISOString(),gym,
+  return {app:"iron-level-map",version:MAP_V,base:MAP_BASE,exportedAt:new Date().toISOString(),gym,
     machines:machines.map(m=>{const o={id:m.id,k:m.k,x:m.x,y:m.y,r:m.r||0}; if(m.s&&m.s!==1)o.s=m.s; if(m.model)o.model=m.model; if(m.n)o.n=m.n; if(m.ex!==undefined)o.ex=m.ex; return o})};
 }
 function parseMap(text){
@@ -2587,11 +2657,14 @@ function parseMap(text){
     const out={id:m.id,k:m.k,x:+m.x.toFixed(1),y:+m.y.toFixed(1),r:num(m.r)?((Math.round(m.r)%360)+360)%360:0};
     if(num(m.s)&&m.s!==1) out.s=Math.min(GM_SIZE[1],Math.max(GM_SIZE[0],+m.s.toFixed(2)));
     if(safeId(m.model)) out.model=m.model;
-    if(typeof m.n==="string"&&m.n.trim()) out.n=m.n.trim().slice(0,40);
+    if(typeof m.n==="string"&&m.n.trim()){
+      out.n=m.n.trim().slice(0,GM_NAME);
+      const md=mModel(out); if(md&&(out.n===GM_RENAMED[md.id]||out.n.length===40&&md.n.startsWith(out.n))) out.n=md.n;
+    }
     if(m.ex==="cable") out.ex="cable"; else if(Array.isArray(m.ex)) out.ex=[...new Set(m.ex.filter(safeId))];
     machines.push(out);
   }
-  return {ok:true,machines,skipped};
+  return {ok:true,machines,skipped,base:num(o.base)?o.base:1};
 }
 async function downloadMap(){
   await saveJson("iron-level-map-"+today()+".json",JSON.stringify(makeMapFile(mapMachines(),gymName()),null,1));
@@ -2606,7 +2679,7 @@ async function readMapFile(el){
 }
 /* ---------- map editor: every machine is dragged, turned, renamed and linked to exercises on the phone ---------- */
 const GM_VB = [8,2,898,736];
-const GM_ADD = ["mach","lever","legpress","hack","cable","cablat","cabrow","rack","smith","platform","bench","incl","decl","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
+const GM_ADD = ["mach","lever","legpress","hack","cable","cablat","cabrow","rack","smith","platform","bench","incl","decl","legr","hyper","dbrack","chin","bic","rig","turf","bag","tread","ellip","bike","recumb","stair","row"];
 /* every change: snapshot for Отменить, store, redraw */
 function mapEdit(fn){
   if(!S.map) S.map=GYM_MAP.machines.map(m=>({...m}));
@@ -2650,7 +2723,7 @@ function viewMapEditor(){
       <div class="row">${gear(mArt(m),"lg")}<h3 id="m-title" class="grow">${esc(mName(m))}</h3>
         <button class="btn small" data-act="m-models">${S.sheet.modelPick?T("Свернуть"):mModel(m)?T("Другая модель"):T("Модель")}</button></div>
       ${S.sheet.modelPick?modelGrid("m-model",m.model||"")+(m.model?`<button class="link" data-act="m-model" data-id="" style="align-self:flex-start">${T("Без модели")}</button>`:""):""}
-      <div class="field"><label for="m-name">${T("Название, как на табличке")}</label><input id="m-name" maxlength="40" value="${esc(m.n||"")}" placeholder="${esc(GM_KIND[m.k].n)}…" autocomplete="off" spellcheck="false" style="background:var(--ground)"></div>
+      <div class="field"><label for="m-name">${T("Название, как на табличке")}</label><input id="m-name" maxlength="${GM_NAME}" value="${esc(m.n||"")}" placeholder="${esc(GM_KIND[m.k].n)}…" autocomplete="off" spellcheck="false" style="background:var(--ground)"></div>
       <div class="grid2">
         <div class="field"><label for="m-rot">${T("Поворот, °")}</label><div class="stepper"><button class="btn" data-act="m-rot" data-d="-15" aria-label="${T("Повернуть на 15° против часовой")}">−</button><input id="m-rot" class="num" inputmode="numeric" enterkeyhint="done" maxlength="4" value="${Math.round(m.r)}" autocomplete="off"><button class="btn" data-act="m-rot" data-d="15" aria-label="${T("Повернуть на 15° по часовой")}">+</button></div></div>
         <div class="field"><label for="m-size">${T("Размер, %")}</label><div class="stepper"><button class="btn" data-act="m-size" data-d="-0.1" aria-label="${T("Меньше на 10%")}" ${mSize(m)<=GM_SIZE[0]?"disabled":""}>−</button><input id="m-size" class="num" inputmode="numeric" enterkeyhint="done" maxlength="3" value="${Math.round(mSize(m)*100)}" autocomplete="off"><button class="btn" data-act="m-size" data-d="0.1" aria-label="${T("Больше на 10%")}" ${mSize(m)>=GM_SIZE[1]?"disabled":""}>+</button></div></div>
@@ -2999,7 +3072,7 @@ function viewProfile(){
         <div class="field"><label for="p-h">${T("Рост, см")}</label><input id="p-h" name="height" inputmode="numeric" value="${esc(p.height||"")}" autocomplete="off"></div>
         <div class="field"><label for="p-age">${T("Возраст")}</label><input id="p-age" name="age" inputmode="numeric" value="${esc(p.age||"")}" autocomplete="off"></div>
       </div>
-      <p class="meta">${T("По весу и росту меняется телосложение персонажа.")}</p>
+      <p class="meta">${T("Вес и рост задают комплекцию персонажа, а ранг силы — насколько тренированным он выглядит.")}</p>
       <div class="field"><label for="p-gym">${T("Зал")}</label><input id="p-gym" name="gym" maxlength="40" value="${esc(S.profile.gym||"")}" placeholder="${esc(T("Мой зал"))}" autocomplete="off" spellcheck="false"></div>
       <div class="seg" role="group" aria-label="${T("Фигура персонажа")}">${[["m",T("Мужской")],["f",T("Женский")]].map(([k,n])=>`<button data-psex="${k}" aria-pressed="${p.sex===k}">${n}</button>`).join("")}</div>
       <button class="btn primary" data-act="p-save" style="align-self:flex-end">${T("Сохранить")}</button>
@@ -3086,7 +3159,7 @@ ${recent}
 
 /* ---------- events ---------- */
 document.addEventListener("click",async ev=>{
-  const t=ev.target.closest("[data-act],[data-tab],[data-add-ex],[data-libg],[data-cg],[data-period],[data-onb-sex],[data-psex],[data-prog],[data-pday],[data-figview],[data-spot],[data-map-ex],[data-lang]");
+  const t=ev.target.closest("[data-act],[data-tab],[data-add-ex],[data-libg],[data-cg],[data-period],[data-onb-sex],[data-psex],[data-prog],[data-pday],[data-figview],[data-tier],[data-spot],[data-map-ex],[data-lang]");
   if(!t) return;
   if(t.dataset.act==="close-sheet" && t.classList.contains("sheet-bg") && ev.target.closest("[data-stop]")) return;
   if(t.dataset.tab){S.tab=t.dataset.tab;S.summary=null;S.confirm=null;S.sheet=null;render();window.scrollTo(0,0);return}
@@ -3094,6 +3167,7 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.onbSex){S.onb=Object.assign(readOnb(),{sex:t.dataset.onbSex});render();return}
   if(t.dataset.prog!==undefined){const id=t.dataset.prog||null;S.profile.program=id;S.pday=null;store.saveProfile(S.profile);render();toast(id?T("Программа: {0}",PRM[id].n):T("Без программы"));return}
   if(t.dataset.figview){S.figView=t.dataset.figview;render();return}
+  if(t.dataset.tier){S.sheet.t=+t.dataset.tier;render();return}
   if(t.dataset.pday){S.pday=t.dataset.pday;render();return}
   if(t.dataset.psex){Object.assign(S.profile,readProfileInputs(),{sex:t.dataset.psex});store.saveProfile(S.profile);render();return}
   if(t.dataset.period){S.period=t.dataset.period;render();return}
@@ -3215,6 +3289,8 @@ document.addEventListener("click",async ev=>{
     case "cal-sel":{const c=S.cal; if(!c) break; c.sel=t.dataset.id; const d=parseD(c.sel); c.y=d.getFullYear(); c.m=d.getMonth(); render(); break}
     case "cal-wd":{const n=+t.dataset.id; if(!(n>=1&&n<=7)) break; const cur=new Set(schedOf(S.profile)); cur.has(n)?cur.delete(n):cur.add(n);
       S.profile.schedule=[...cur].sort((x,y)=>x-y); await store.saveProfile(S.profile); render(); break}
+    case "open-body": S.sheet={mode:"body",t:groupRank(D.score).i}; render();
+      TIERS.forEach((_,i)=>figWarm(figWish(S.profile.sex,tierBody(i),{view:S.figView,bw:S.profile.bw,height:S.profile.height}))); break;
     case "open-gym": S.sheet={mode:"gym",cg:"chest"}; render(); break;
     case "pg-edit": if(PRM[S.profile.program]){S.sheet={mode:"prog",pid:S.profile.program,day:null,pick:null,confirm:null};render()} break;
     case "pg-new": case "pg-copy":{
@@ -3323,7 +3399,7 @@ document.addEventListener("input",ev=>{
   }
   if(el.id==="m-name"&&S.sheet&&S.sheet.edit){
     if(!S.map) S.map=GYM_MAP.machines.map(m=>({...m}));
-    const m=selM(), v=el.value.trim(); if(v) m.n=v.slice(0,40); else delete m.n; mapStore.set(S.map);
+    const m=selM(), v=el.value.trim(); if(v) m.n=v.slice(0,GM_NAME); else delete m.n; mapStore.set(S.map);
     const h=$("#m-title"); if(h) h.textContent=mName(m); return}
   if(el.id==="pg-q"&&S.sheet&&S.sheet.pick){S.sheet.pick.q=el.value;const q=el.value.toLowerCase();document.querySelectorAll('[data-act="pg-pick"]').forEach(b=>{b.hidden=!!q&&!b.dataset.name.includes(q)});document.querySelectorAll("[data-zone]").forEach(z=>{z.hidden=![...z.querySelectorAll('[data-act="pg-pick"]')].some(b=>!b.hidden)})}
   if(el.id==="lib-q"){S.sheet.q=el.value;const q=el.value.toLowerCase();document.querySelectorAll("[data-add-ex]").forEach(b=>{b.hidden=!!q&&!b.dataset.name.includes(q)});document.querySelectorAll("[data-zone]").forEach(z=>{z.hidden=![...z.querySelectorAll("[data-add-ex]")].some(b=>!b.hidden)})}
@@ -3334,8 +3410,8 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
   derive:(profile,workouts)=>{const keep=[S.profile,S.workouts];S.profile=profile;S.workouts=workouts;rebuildEx();try{return derive()}finally{S.profile=keep[0];S.workouts=keep[1];rebuildEx()}}};
 window.ironLevelBackup={makeBackup,parseBackup};
 window.ironLevelCloud={cloudMerge};
-window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,machines:GYM_MAP.machines};
-window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
+window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,mapStore,machines:GYM_MAP.machines};
+window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figLevels,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPlan={repRange,rangeFor,nextPlan,rowsAt,repsAt,stepFor,planSets,planText};
 window.ironLevelPrograms={PROGRAMS,nextDay,buildDay,cleanPrograms,progList,rebuildPrograms,MAX_PROGS,MAX_DAYS,MAX_SLOTS,EX_IDS:EX.map(e=>({id:e.id,g:e.g}))};
 

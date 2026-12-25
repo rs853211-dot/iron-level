@@ -19,50 +19,77 @@ POSE = {
 }
 
 
-# builds, light to heavy: the body mass index each is shaped for at the height of the model. None: the body as MakeHuman gives it.
-BUILDS = {"m": (18.2, None, 29.5, 38.0), "f": (None, 23.5, 29.5, 37.0)}
-BASE = {"m": 1, "f": 0}
+# What a body is made of. Two people of the same weight: one who has never trained and one at the top. Everybody else lies between them.
+# bmi: body mass index of the four builds at the height of the model, drawn: what the muscles add that render.py draws on top;
+# the rest are MakeHuman's sliders.
+AT = "armslegs/#-"
+SOFT = {
+ "m": dict(bmi=(18.2, 23.5, 29.5, 38.0), muscle=0., height=.05, sliders={
+    AT + "upperarm-muscle": -.35, AT + "lowerarm-muscle": -.2, AT + "upperarm-shoulder-muscle": -.4, AT + "upperleg-muscle": -.2, AT + "lowerleg-muscle": -.2,
+    "torso/torso-muscle-pectoral": -.3, "torso/torso-muscle-dorsi": -.4, "stomach/stomach-tone": -.3, "torso/torso-vshape": -.5, "neck/neck-scale-horiz": -.15}),
+ "f": dict(bmi=(18.2, 23.0, 29.0, 36.5), muscle=0., height=0., sliders={
+    AT + "upperarm-muscle": -.3, AT + "lowerarm-muscle": -.2, AT + "upperarm-shoulder-muscle": -.3, AT + "upperleg-muscle": -.2, AT + "lowerleg-muscle": -.2,
+    "torso/torso-muscle-dorsi": -.3, "stomach/stomach-tone": -.3, "buttocks/buttocks-volume": -.2}),
+}
+UP = {AT + "upperarm-muscle": 1, AT + "lowerarm-muscle": .8, AT + "upperarm-shoulder-muscle": 1, "torso/torso-muscle-pectoral": .9,
+      "torso/torso-muscle-dorsi": 1, "neck/neck-scale-horiz": .3}
+LEG = {AT + "upperleg-muscle": .8, AT + "lowerleg-muscle": .9}
+FUP = {AT + "upperarm-muscle": .35, AT + "lowerarm-muscle": .2, AT + "upperarm-shoulder-muscle": .5, "torso/torso-muscle-dorsi": .5}
+FLEG = {AT + "upperleg-muscle": .7, AT + "lowerleg-muscle": .6, "buttocks/buttocks-volume": .5}
 
 
-def raw(sex, v, dw=0.0, face=0.0):
-    """v 0..1: from someone who has just started to a strong athlete; dw moves the weight slider, face 0..1 fills cheeks and chin"""
-    lerp = lambda a, b: a + (b - a) * v
-    if sex == "m":
-        mu, we, h = lerp(.30, 1.0), lerp(.47, .52), .05
-        ex = [("armslegs/#-upperarm-muscle-incr", lerp(-.1, 1.0)), ("armslegs/#-lowerarm-muscle-incr", lerp(0, .8)),
-              ("armslegs/#-upperarm-shoulder-muscle-incr", lerp(0, .9)), ("armslegs/#-upperleg-muscle-incr", lerp(0, .7)),
-              ("armslegs/#-lowerleg-muscle-incr", lerp(.1, .8)), ("torso/torso-muscle-pectoral-incr", lerp(0, .9)),
-              ("torso/torso-muscle-dorsi-incr", lerp(0, 1.0)), ("stomach/stomach-tone-incr", lerp(.3, 1.0)), ("torso/torso-vshape-incr", lerp(-.25, .35)),
-              ("neck/neck-scale-horiz-incr", lerp(0, .25))]
-    else:
-        mu, we, h = lerp(.32, .86), lerp(.45, .46), 0
-        ex = [("armslegs/#-upperarm-muscle-incr", lerp(-.1, .7)), ("armslegs/#-lowerarm-muscle-incr", lerp(0, .5)),
-              ("armslegs/#-upperarm-shoulder-muscle-incr", lerp(0, .7)), ("armslegs/#-upperleg-muscle-incr", lerp(0, .7)),
-              ("armslegs/#-lowerleg-muscle-incr", lerp(0, .7)), ("torso/torso-muscle-dorsi-incr", lerp(0, .7)),
-              ("stomach/stomach-tone-incr", lerp(.3, 1.0)), ("buttocks/buttocks-volume-incr", lerp(0, .3))]
-    if face:
-        ex += [("head/head-fat-incr", .75 * face), ("neck/neck-double-incr", .55 * face)]
-    pos = [(n, k) for n, k in ex if k > 0] + [(n.replace("incr", "decr"), -k) for n, k in ex if k < 0]
-    return M.morph(sex, mu, we + dw, pos, h)
+def times(d, k):
+    return {n: x * k for n, x in d.items()}
 
 
-_ref, _fat, _slim, _done = {}, {}, {}, {}
+FIT = {
+ "m": dict(bmi=(19.7, 24.4, 29.8, 38.0), drawn=(1.4, 1.4, 1.0, .6), muscle=1., height=.05, builds=(
+    dict(weight=.40, sliders={**times(UP, .35), **times(LEG, .7), "torso/torso-muscle-pectoral": .1, "stomach/stomach-tone": 1, "torso/torso-vshape": .6, "measure/measure-shoulder-dist": .35}),
+    dict(weight=.50, sliders={**UP, **LEG, "torso/torso-muscle-pectoral": .6, "stomach/stomach-tone": 1, "torso/torso-vshape": .8, "measure/measure-shoulder-dist": .6}),
+    dict(weight=.74, sliders={**times(UP, 1.15), **times(LEG, 1.05), "stomach/stomach-tone": 1, "torso/torso-vshape": .7, "measure/measure-shoulder-dist": .8}),
+    dict(weight=.74, sliders={**times(UP, 1.3), **times(LEG, .8), "stomach/stomach-tone": .4, "torso/torso-vshape": .1, "measure/measure-shoulder-dist": 1.}))),
+ "f": dict(bmi=(19.4, 23.0, 28.2, 35.2), drawn=(.7, .6, .5, .3), muscle=.78, height=0., builds=(
+    dict(weight=.45, sliders={**times(FUP, .8), **times(FLEG, .9), "stomach/stomach-tone": 1}),
+    dict(weight=.52, sliders={**FUP, **FLEG, "stomach/stomach-tone": 1}),
+    dict(weight=.80, sliders={**FUP, **FLEG, "stomach/stomach-tone": 1}),
+    dict(weight=1.05, sliders={**times(FUP, .5), **times(FLEG, .8), "stomach/stomach-tone": .5}))),
+}
+LEVELS = 4         # pictures per build, evenly spaced between the two
+MID = (1, .5)      # build and level of the one body all pictures are bent from (flow.py)
+
+
+def raw(sex, muscle, weight, sliders, height):
+    return M.morph(sex, muscle, weight, [(n + ("-incr" if x > 0 else "-decr"), abs(x)) for n, x in sliders.items() if x], height)
+
+
+_ref, _done, _where, _mix = {}, {}, {}, {}
 
 
 def reference(sex):
+    """the body the muscles are drawn on; its skeleton is everybody's skeleton"""
     if sex not in _ref:
-        _ref[sex] = raw(sex, .5)
+        up = {AT + "upperarm-muscle": .45, AT + "lowerarm-muscle": .4, AT + "upperarm-shoulder-muscle": .45, AT + "upperleg-muscle": .35, AT + "lowerleg-muscle": .45,
+              "torso/torso-muscle-pectoral": .45, "torso/torso-muscle-dorsi": .5, "stomach/stomach-tone": .65, "torso/torso-vshape": .05, "neck/neck-scale-horiz": .125}
+        fe = {AT + "upperarm-muscle": .3, AT + "lowerarm-muscle": .25, AT + "upperarm-shoulder-muscle": .35, AT + "upperleg-muscle": .35, AT + "lowerleg-muscle": .35,
+              "torso/torso-muscle-dorsi": .35, "stomach/stomach-tone": .65, "buttocks/buttocks-volume": .15}
+        _ref[sex] = raw("m", .65, .495, up, .05) if sex == "m" else raw("f", .59, .455, fe, 0)
     return _ref[sex]
 
 
-def fat(sex):
-    """where fat sits: thickness per vertex, 1 = the belly of a man, the hips of a woman"""
-    if sex in _fat:
-        return _fat[sex]
-    r = M.pose(reference(sex), POSE[sex])
-    r[:, 1] -= r[:13380, 1].min()
+def drawn(sex):
+    """the reference, posed: muscles.py and the outlines in render.py are drawn on it"""
+    p = M.pose(reference(sex), POSE[sex])
+    p[:, 1] -= p[:13380, 1].min()
+    return p
+
+
+def where(sex):
+    """per vertex: where a trained body has flesh to lose, and where fat settles on a heavy one"""
+    if sex in _where:
+        return _where[sex]
+    r = drawn(sex)
     P, N = M.blender(r), M.blender(M.normals(r))
-    x, z = np.abs(P[:, 0]), P[:, 2] / (P[:13380, 2].max())        # height as a share of the body
+    z = P[:, 2] / P[:13380, 2].max()
     front, back, side = np.clip(-N[:, 1], 0, 1), np.clip(N[:, 1], 0, 1), np.abs(N[:, 0])
     G = lambda c, w: np.exp(-((z - c) / w) ** 2)
     _, names, W = M.rig()
@@ -71,37 +98,18 @@ def fat(sex):
     head = sel("head", "jaw", "neck03", "oculi", "orbicul", "oris", "levator", "risor", "special", "tempor", "tongue", "eye")
     neck, thigh, calf = sel("neck01", "neck02"), sel("upperleg"), sel("lowerleg")
     trunk = np.clip(1 - up - low - end - head - neck - thigh - calf, 0, 1)
+    k = np.clip((z - .62) / .12, 0, 1)                                      # 0 waist, 1 chest
+    lose = trunk * (.95 - .55 * k) + up * .42 + low * .25 + neck * .35 + thigh * .9 + calf * .5
     if sex == "m":
         T = .10 + 1.45 * front * G(.600, .080) + 1.05 * side * G(.605, .080) + .42 * back * G(.62, .09) + .40 * front * G(.735, .045) + .24 * back * G(.77, .09) + .40 * back * G(.515, .05)
         L = .15 + .20 * np.clip((z - .30) / .18, 0, 1)
-        t = trunk * T + up * .19 + low * .09 + neck * .24 + thigh * L + calf * .14
+        gain = trunk * T + up * .19 + low * .09 + neck * .24 + thigh * L + calf * .14
     else:
         T = .13 + 1.0 * front * G(.595, .080) + .80 * side * G(.545, .055) + .62 * side * G(.625, .065) + .42 * back * G(.62, .09) + .36 * front * G(.725, .045) + .28 * back * G(.77, .09) + .80 * back * G(.515, .06)
         L = .22 + .46 * np.clip((z - .30) / .18, 0, 1)
-        t = trunk * T + up * .27 + low * .10 + neck * .18 + thigh * L + calf * .18
-    t2 = trunk * .75 + up * .55 + low * .30 + neck * .30 + thigh * .80 + calf * .50      # what a light body has less of
-    _fat[sex], _slim[sex] = (M.smooth(np.stack([a] * 3, 1), 14)[:, 0] * (1 - end) for a in (t, t2))
-    return _fat[sex]
-
-
-FULL = {"m": .085, "f": .080}     # metres of fat at the thickest place where s = 1
-
-
-def shaped(sex, v, s):
-    """s: 0 as MakeHuman gives it, above it heavier: a little of the slider, more and more an own layer of fat"""
-    p = raw(sex, v, .32 * min(s, 1), min(s, 1.2) / 1.2)
-    n = M.smooth(M.normals(p), 6)
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-    return p + n * (fat(sex) * FULL[sex] * 10 * s ** 1.25)[:, None]
-
-
-def slimmed(sex, v, a):
-    """the slider down, then flesh taken off all over, a: metres where it is most"""
-    fat(sex)
-    p = raw(sex, v, -.44)
-    n = M.smooth(M.normals(p), 6)
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-    return p - n * (_slim[sex] * 10 * a)[:, None]
+        gain = trunk * T + up * .27 + low * .10 + neck * .18 + thigh * L + calf * .18
+    _where[sex] = [M.smooth(np.stack([a] * 3, 1), 14)[:, 0] * (1 - end) for a in (lose, gain)]
+    return _where[sex]
 
 
 def bmi(p):
@@ -109,43 +117,75 @@ def bmi(p):
     return M.volume(p) * M.DENSITY / h ** 2
 
 
-def build(sex, v, b):
-    """the unposed body of build b on the shared skeleton, and how far it is from the plain one"""
-    k = (sex, round(v, 3), b)
-    if k not in _done:
-        want, ref = BUILDS[sex][b], reference(sex)
-        f = lambda s: M.lock(shaped(sex, v, s), ref)
-        if want is None:
-            s = 0.
-        elif want < 21:
-            want += 2.4 * v                           # muscles keep some of their weight
-            lo, hi = 0., .016
-            for _ in range(12):
-                s = (lo + hi) / 2
-                lo, hi = (s, hi) if bmi(M.lock(slimmed(sex, v, s), ref)) > want else (lo, s)
-            _done[k] = M.lock(slimmed(sex, v, s), ref), -s
-            return _done[k]
-        else:
-            lo, hi = 0., 2.6
-            for _ in range(14):
-                s = (lo + hi) / 2
-                lo, hi = (s, hi) if bmi(f(s)) < want else (lo, s)
-        _done[k] = f(s), s
+def bisect(f, want, lo, hi, n=12):
+    for _ in range(n):
+        s = (lo + hi) / 2
+        lo, hi = (s, hi) if bmi(f(s)) < want else (lo, s)
+    return f(s), s
+
+
+def end(sex, fit, b):
+    """one of the eight corner bodies, unposed, on the shared skeleton; and what brought it to its weight"""
+    k = (sex, fit, b)
+    if k in _done:
+        return _done[k]
+    ref, c = reference(sex), (FIT if fit else SOFT)[sex]
+    want = c["bmi"][b]
+    if not fit:                                # the weight slider alone
+        full = max(0, (want - 27) / 11)
+        face = {"head/head-fat": .75 * full, "neck/neck-double": .55 * full}
+        p, s = bisect(lambda s: M.lock(raw(sex, c["muscle"], s, {**c["sliders"], **face}, c["height"]), ref), want, -.3, 1.6)
+        if b > 1:                              # MakeHuman folds the flanks of heavy people like paper
+            z = drawn(sex)[:, 1] / np.ptp(drawn(sex)[:13380, 1])
+            q = M.blender(drawn(sex))
+            navel = np.exp(-(q[:, 0] / .06) ** 4) * (q[:, 1] < 0)
+            p = M.smooth(p, 5 * b, np.exp(-((z - .635) / .07) ** 4) * (1 - navel))
+        _done[k] = p, s
+        return _done[k]
+    d = c["builds"][b]
+    full = max(0, (want - 27) / 11) * .6
+    want -= c["drawn"][b]
+    p = M.lock(raw(sex, c["muscle"], d["weight"], {**d["sliders"], "head/head-fat": .75 * full - .25 * (b < 2), "neck/neck-double": .4 * full}, c["height"]), ref)
+    n = M.smooth(M.normals(p), 6)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    lose, gain = where(sex)
+    _done[k] = bisect(lambda s: p + n * ((gain if s > 0 else lose) * s * 10)[:, None], want, -.03, .10)
     return _done[k]
 
 
-def pose_of(sex, b):
+def build(sex, v, b):
+    k = (sex, round(v, 3), b)
+    if k not in _mix:
+        _mix[k] = end(sex, 0, b)[0] * (1 - v) + end(sex, 1, b)[0] * v
+    return _mix[k]
+
+
+# how they stand: rounded shoulders and a head pushed forward, or chest out and shoulders back
+STAND = {"clavicle": (((Z, -4), (Y, -13)), ((Z, 1.5), (Y, 5))), "spine02": (((X, 5),), ((X, -2),)), "spine01": (((X, 7),), ((X, -2),)),
+         "neck01": (((X, 7),), ((X, 0),)), "neck02": (((X, 5),), ((X, 1),)), "head": (((X, -19),), ((X, 3),)),
+         "spine05": (((X, -4),), ((X, 0),))}
+
+
+def pose_of(sex, b, v):
     """heavier people carry the arms further out and stand a little wider"""
-    d = max(0, b - BASE[sex]) / 2 if sex == "m" else b / 3
+    d = b / 3
     q = dict(POSE[sex])
-    q["upperarm01"] = [(Z, q["upperarm01"][0][1] + 6 * d), q["upperarm01"][1]]
+    lat = (3, 4, 4, 0)[b] * v * (1 if sex == "m" else .5)                      # broad lats push them out
+    arm = q["upperarm01"][0][1] + q["clavicle"][0][1] + 7 * d ** 1.5 * (1 - .4 * v) + lat
     q["upperleg01"] = [(Z, q["upperleg01"][0][1] + 3 * d)]
+    slump = (1, 1, .8, .55)[b]
+    for k, (a, c) in STAND.items():
+        q[k] = [(ax, x * slump + (y - x * slump) * v) for (ax, x), (_, y) in zip(a, c)]
+    # the arms hang down whatever the chest and the shoulders do; a little of it stays
+    (_, cz), (_, cy) = q["clavicle"]
+    lean = sum(q[k][0][1] for k in ("spine05", "spine02", "spine01"))
+    q["upperarm01"] = [(Y, -.8 * cy), (Z, -cz), (X, -.85 * lean), (Z, arm), (X, 3)]
     return q
 
 
 def person(sex, v, b=None):
-    b = BASE[sex] if b is None else b
-    q = pose_of(sex, b)
-    p = M.pose(build(sex, v, b)[0], q)
+    b = MID[0] if b is None else b
+    q = pose_of(sex, b, v)
+    p = M.pose(build(sex, v, b), q)
     p[:, 1] -= M.pose(reference(sex), q)[:13380, 1].min()
     return p
