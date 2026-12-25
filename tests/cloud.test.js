@@ -89,5 +89,30 @@ export async function run() {
     const ids = S.workouts.map(x => x.id).join();
     return ids === "b,c" && sent.filter(r => r.id).map(r => r.id + r.deleted).join() === "cfalse,atrue" || JSON.stringify([ids, sent]);
   });
+  /* sign-in errors in words a stranger understands; deleting the account */
+  const answer = (status, body) => { window.fetch = async () => ({ok: status < 400, status, json: async () => body}) };
+  await live("an address the mail service refuses gets an explanation, not the server's text", async () => {
+    const msg = [];
+    for (const [st, code] of [[400, "email_address_not_authorized"], [429, "over_email_send_rate_limit"], [403, "otp_expired"], [400, "email_address_invalid"]]) {
+      answer(st, {error_code: code, msg: "server text"}); try { await cloud.sendCode("a@b.c") } catch (e) { msg.push(e.message + e.status) }
+    }
+    delete window.fetch;
+    return new Set(msg).size === 4 && msg.every(m => /[а-я]/.test(m) && !/server/.test(m)) || JSON.stringify(msg);
+  });
+  await live("delete account: the function in the database, or the rows if it is not there yet; the phone keeps its data", async () => {
+    const calls = [], me = cloud.st.auth; S.workouts = [w("a")]; answer(204, null);
+    cloud.api = async (m, p) => { calls.push(m + " " + p) }; const a = await cloud.wipe(), out1 = cloud.st.auth;
+    cloud.st = {...empty(), auth: me, last: 0};
+    cloud.api = async (m, p) => { calls.push(m + " " + p); if (m === "POST") throw Object.assign(new Error("x"), {status: 404}) }; const b = await cloud.wipe();
+    cloud.st = {...empty(), auth: me, last: 0}; let kept = false;
+    cloud.api = async () => { throw Object.assign(new Error("offline"), {status: 0}) }; try { await cloud.wipe() } catch (e) { kept = !!cloud.st.auth && !cloud.busy }
+    delete window.fetch;
+    return a === true && b === false && out1 === null && kept && S.workouts.length === 1 && calls.join() === "POST rpc/delete_my_account,POST rpc/delete_my_account,DELETE workouts?user_id=eq.u,DELETE profiles?user_id=eq.u" || JSON.stringify([a, b, kept, calls]);
+  });
+  await live("the step with the code survives a restart for an hour", async () => {
+    cloud.ask.set("a@b.c"); const a = cloud.ask.get();
+    L.setItem(K + ".cloud.ask", JSON.stringify({email: "a@b.c", t: Date.now() - 37e5})); const b = cloud.ask.get(); cloud.ask.set(null);
+    return a === "a@b.c" && b === null && L.getItem(K + ".cloud.ask") === null || JSON.stringify([a, b]);
+  });
   return out;
 }
