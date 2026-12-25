@@ -30,7 +30,7 @@ Die App meldet per **Code aus der E-Mail** an, nicht per Link (ein Link würde i
      ```
    Das Template «Confirm sign up» genauso ändern (gleicher Betreff, gleicher Text), denn der erste Login läuft darüber. (Im Projekt am 2026-11-11 so eingetragen.)
 3. «Authentication» → «URL Configuration»: Als «Site URL» `https://rs853211-dot.github.io/iron-level/` eintragen.
-4. Hinweis zum Versand: Der eingebaute Mailversand von Supabase ist stark begrenzt (wenige Mails pro Stunde) und liefert nur an Adressen im Projektteam. Für dich als Besitzer reicht das. Für Gym-Kunden (Version 2.0) braucht es einen eigenen SMTP-Dienst, zum Beispiel Resend (kostenloser Plan vorhanden).
+4. Hinweis zum Versand: Der eingebaute Mailversand von Supabase ist stark begrenzt (2 Mails pro Stunde, Stand Dezember 2026) und liefert nur an Adressen im Projektteam. Für dich als Besitzer reicht das. Damit sich auch andere anmelden können, Abschnitt 6 erledigen.
 
 ## 4. Schlüssel in die App eintragen
 
@@ -44,6 +44,24 @@ Die App meldet per **Code aus der E-Mail** an, nicht per Link (ein Link würde i
 2. Eine Trainingseinheit speichern. In Supabase unter «Table Editor» → `workouts` erscheint nach wenigen Sekunden eine Zeile.
 3. Auf einem zweiten Gerät (oder im Browser) anmelden: Die Daten erscheinen dort.
 4. Eine Einheit auf Gerät A löschen: Sie verschwindet auf Gerät B nach der nächsten Synchronisation.
+
+## 6. Login für alle öffnen (vor dem Verteilen, ca. 10 Minuten)
+
+Ohne diesen Schritt bekommt nur das Projektteam einen Code. Alle anderen sehen den Hinweis, dass der Login noch nicht offen ist, und nutzen die App ohne Cloud. Verloren geht dabei nichts.
+
+Der einfachste Weg ohne eigene Domain ist ein eigenes Gmail-Konto nur für die App (die Empfänger sehen diese Adresse als Absender, deshalb nicht das private Konto nehmen):
+
+1. Gmail-Konto anlegen, zum Beispiel mit «ironlevel» im Namen, und unter https://myaccount.google.com/security die Bestätigung in zwei Schritten einschalten.
+2. Auf https://myaccount.google.com/apppasswords ein App-Passwort «Supabase» erzeugen (16 Zeichen). Es kommt nur in Supabase hinein, nie ins Repo und nie in einen Chat.
+3. Supabase → «Authentication» → «Emails» → «SMTP Settings» → «Enable Custom SMTP»:
+   - Sender email: die neue Gmail-Adresse, Sender name: `Iron Level`
+   - Host: `smtp.gmail.com`, Port: `587` (für kostenlose Gmail-Konten zuverlässiger als 465)
+   - Username: die Gmail-Adresse, Password: das App-Passwort
+4. «Authentication» → «Rate Limits»: Mails pro Stunde auf `100` setzen.
+5. «SQL Editor»: `supabase/schema.sql` noch einmal ausführen. Neu darin ist `delete_my_account()`, damit «Konto löschen» in der App auch die Login-Adresse entfernt.
+6. Prüfen: In der App mit einer Adresse anmelden, die nicht im Projektteam ist (auch im Spam nachsehen), dann «Konto löschen».
+
+Wächst die Zahl der Nutzer, ist ein Maildienst mit eigener Domain (Resend, Brevo) zuverlässiger, weil Gmail die Zahl der Mails pro Tag begrenzt.
 
 ## Kosten
 

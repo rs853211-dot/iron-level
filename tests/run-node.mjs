@@ -18,7 +18,7 @@ const store = new Map();
 const ctx = {
   document: {querySelector: () => el(), getElementById: () => el(), querySelectorAll: () => [], addEventListener() {}, createElement: () => el(), body: el()},
   localStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k)},
-  navigator: {}, Intl, console, setTimeout, innerWidth: 400, innerHeight: 800,
+  navigator: {}, Intl, console, setTimeout, clearTimeout, innerWidth: 400, innerHeight: 800,
   addEventListener() {}, scrollTo() {}, matchMedia: () => ({matches: false}),
   File, URL, AbortController, Date, Math, JSON, Object, Array, Set, Map, String, Number, Promise, parseInt, parseFloat, isNaN, isFinite,
 };

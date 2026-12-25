@@ -13,6 +13,12 @@
 <title>Iron Level</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0d0d0c">
+<meta name="description" content="Dein Trainingstagebuch: Dein Charakter wächst mit deiner Kraft.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Iron Level">
+<meta property="og:description" content="Dein Trainingstagebuch: Dein Charakter wächst mit deiner Kraft.">
+<meta property="og:url" content="https://rs853211-dot.github.io/iron-level/">
+<meta property="og:image" content="https://rs853211-dot.github.io/iron-level/icons/icon-512.png">
 <link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Inter, variable 400-600, hosted here: works offline and sends nothing to Google (fonts/README.txt) */
@@ -99,6 +105,9 @@ p{margin:0}
 .field input::placeholder{color:var(--faint)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.notice .btn{flex:none;white-space:nowrap}
+.qr{width:min(100%,280px);height:auto;align-self:center;display:block}
+.i-share{vertical-align:-4px}
 .notice{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--pill-pos-bg);color:var(--pill-pos-ink);border-radius:var(--radius-inner);padding:10px 12px 10px 14px;font-size:13px}
 
 /* title row */
@@ -283,20 +292,26 @@ button.li:hover{background:var(--raised)}
 .chart text{fill:var(--faint);font-size:11px;font-family:var(--font);font-variant-numeric:tabular-nums}
 
 .big-xp{font-size:var(--fs-lead);font-weight:600;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--text);color:var(--on-primary);padding:10px 18px;border-radius:999px;font-weight:500;font-size:14px;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--text);color:var(--on-primary);padding:10px 18px;border-radius:22px;font-weight:500;font-size:14px;max-width:calc(100% - 32px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 </head>
 <body>
-<div class="app" id="app"><div class="stack" style="padding-top:32px"><h1>Iron Level</h1><p class="sub">Загружаю персонажа…</p></div></div>
+<div class="app" id="app"><div class="stack" style="padding-top:32px"><h1>Iron Level</h1><p class="sub" id="boot">…</p></div></div>
+<noscript><p style="padding:0 16px;color:#b4b4b4">Bitte JavaScript einschalten. Please turn on JavaScript.</p></noscript>
 <nav class="tabs" id="tabs" aria-label="Разделы" hidden></nav>
 <div class="sr" id="live" aria-live="polite"></div>
+<script id="too-old">
+/* plain old JavaScript on purpose: it must run where the app itself cannot (needs iOS 14 / Chrome 84 or newer) */
+setTimeout(function(){var e=document.getElementById("boot");if(e)e.innerHTML="Dein Browser ist zu alt. Aktualisiere dein Handy oder \u00f6ffne die Seite in einem anderen Browser.<br><br>This browser is too old. Update your phone or open the page in another browser.<br><br>\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u0443\u0441\u0442\u0430\u0440\u0435\u043b. \u041e\u0431\u043d\u043e\u0432\u0438 \u0442\u0435\u043b\u0435\u0444\u043e\u043d \u0438\u043b\u0438 \u043e\u0442\u043a\u0440\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u0432 \u0434\u0440\u0443\u0433\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435."},4000);
+</script>
 
 <script>
 (function(){
 "use strict";
+if(!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k); /* iOS before 15.4 */
 /* ---------- languages: Russian is the source text, TR maps it to [English, German] ----------
    T("русский текст", ...args) returns the text in the chosen language; {0}, {1} are filled from args, "@@note" after a key
    tells two meanings of one Russian word apart and is never shown. A string missing from TR stays Russian.
@@ -311,7 +326,10 @@ function guessLang(saved,hasData,nav){
   const n=String(nav||"ru").slice(0,2).toLowerCase();
   return n==="ru"?"ru":n==="de"?"de":"en";
 }
-let LANG=(()=>{let s=null,d=false; try{s=localStorage.getItem(LANG_LS); d=!!localStorage.getItem("ironlevel.v1")}catch(e){} return guessLang(s,d,navigator.language)})();
+let LANG=(()=>{let s=null,d=false; try{s=localStorage.getItem(LANG_LS); d=!!localStorage.getItem("ironlevel.v1")}catch(e){} const l=guessLang(s,d,navigator.language);
+  /* keep the first guess: on the next start there is data, and without a choice that would mean Russian */
+  if(s!==l) try{localStorage.setItem(LANG_LS,l)}catch(e){}
+  return l})();
 const TR={
  "Загружаю персонажа…":["Loading your character…","Lade deinen Charakter…"],
  "Разделы":["Sections","Bereiche"],
@@ -916,6 +934,67 @@ const TR={
  "Как считается":["How it is counted","So wird gerechnet"],
  "Как пользоваться":["How to use the app","So funktioniert die App"],
  "Данные":["Data","Daten"],
+ "Вход по почте пока открыт не для всех адресов. Без входа всё работает так же, данные остаются на телефоне.":["E-mail sign-in is not open to every address yet. Everything works the same without it, your data stays on the phone.","Die Anmeldung per E-Mail ist noch nicht für alle Adressen offen. Ohne Anmeldung funktioniert alles genauso, deine Daten bleiben auf dem Handy."],
+ "Сейчас отправлено слишком много писем. Попробуй через час.":["Too many e-mails were sent just now. Try again in an hour.","Gerade wurden zu viele E-Mails verschickt. Versuch es in einer Stunde noch einmal."],
+ "Код неверный или уже не действует. Проверь его или запроси новый.":["The code is wrong or has expired. Check it or ask for a new one.","Der Code ist falsch oder abgelaufen. Prüf ihn oder fordere einen neuen an."],
+ "Такой адрес почты не подходит. Проверь, нет ли опечатки.":["This e-mail address does not work. Check it for typos.","Diese E-Mail-Adresse geht nicht. Prüf sie auf Tippfehler."],
+ "Аккаунт удалён. Данные на телефоне остались":["Account deleted. The data on the phone is still there","Konto gelöscht. Die Daten auf dem Handy sind noch da"],
+ "Тренировки и профиль удалены с сервера. Адрес почты для входа там пока остался":["Workouts and profile deleted from the server. Your sign-in e-mail is still there for now","Trainings und Profil vom Server gelöscht. Deine Login-E-Mail ist dort noch gespeichert"],
+ "Iron Level: дневник тренировок, в котором персонаж растёт вместе с твоей силой.":["Iron Level: a workout log where your character grows with your strength.","Iron Level: ein Trainingstagebuch, in dem dein Charakter mit deiner Kraft wächst."],
+ "Ссылка скопирована":["Link copied","Link kopiert"],
+ "Готово. Теперь открой Iron Level значком на экране телефона, а эту страницу закрой.":["Done. Now open Iron Level with the icon on your phone and close this page.","Fertig. Öffne Iron Level jetzt über das Symbol auf deinem Handy und schließ diese Seite."],
+ "Открой страницу в Safari":["Open the page in Safari","Öffne die Seite in Safari"],
+ "Открой страницу в Chrome":["Open the page in Chrome","Öffne die Seite in Chrome"],
+ "Сейчас она открыта внутри другого приложения, отсюда её не установить. Нажми «•••» или «⋮» и выбери «Открыть в браузере».":["It is open inside another app now and cannot be installed from here. Tap “•••” or “⋮” and choose “Open in browser”.","Sie ist gerade in einer anderen App geöffnet, von hier lässt sie sich nicht installieren. Tipp auf „•••“ oder „⋮“ und wähle „Im Browser öffnen“."],
+ "Не нашёл?":["Cannot find it?","Nicht gefunden?"],
+ "Скопируй ссылку и вставь её в браузере.":["Copy the link and paste it in the browser.","Kopier den Link und füg ihn im Browser ein."],
+ "Скопировать ссылку":["Copy link","Link kopieren"],
+ "Нажми «Поделиться»":["Tap “Share”","Tipp auf „Teilen“"],
+ "Квадрат со стрелкой вверх. Не видно? Сначала нажми «•••» рядом с адресом.":["The square with the arrow up. Not there? Tap “•••” next to the address first.","Das Quadrat mit dem Pfeil nach oben. Nicht zu sehen? Tipp zuerst auf „•••“ neben der Adresse."],
+ "Выбери «На экран „Домой“»":["Choose “Add to Home Screen”","Wähl „Zum Home-Bildschirm“"],
+ "Если пункта нет, пролистай список вниз. Потом нажми «Добавить».":["If it is not there, scroll the list down. Then tap “Add”.","Falls der Punkt fehlt, scroll die Liste nach unten. Tipp dann auf „Hinzufügen“."],
+ "Открой Iron Level новым значком":["Open Iron Level with the new icon","Öffne Iron Level über das neue Symbol"],
+ "И создай персонажа уже там: из браузера он не перенесётся.":["And create your character there: it does not come along from the browser.","Und leg deinen Charakter erst dort an: Aus dem Browser kommt er nicht mit."],
+ "Установить приложение":["Install the app","App installieren"],
+ "Открой меню браузера":["Open the browser menu","Öffne das Browser-Menü"],
+ "Три точки «⋮» справа вверху, в Samsung Internet три линии внизу.":["Three dots “⋮” at the top right, three lines at the bottom in Samsung Internet.","Drei Punkte „⋮“ oben rechts, bei Samsung Internet drei Striche unten."],
+ "Выбери «Установить приложение»":["Choose “Install app”","Wähl „App installieren“"],
+ "Или «Добавить на главный экран», и подтверди.":["Or “Add to Home screen”, and confirm.","Oder „Zum Startbildschirm hinzufügen“, und bestätige."],
+ "Приложение работает и без интернета.":["The app works without internet too.","Die App läuft auch ohne Internet."],
+ "Записывай тренировки, и твой персонаж растёт вместе с твоей силой. Сначала поставь приложение на экран телефона, это займёт полминуты.":["Log your workouts and your character grows with your strength. First put the app on your phone, it takes half a minute.","Schreib deine Trainings auf, und dein Charakter wächst mit deiner Kraft. Leg die App zuerst auf dein Handy, das dauert eine halbe Minute."],
+ "Продолжить в браузере":["Continue in the browser","Im Browser weitermachen"],
+ "В браузере записи могут пропасть: Safari вправе стереть их, если неделю не открывать страницу.":["Records can get lost in the browser: Safari may delete them if you do not open the page for a week.","Im Browser können Einträge verloren gehen: Safari darf sie löschen, wenn du die Seite eine Woche nicht öffnest."],
+ "На экран телефона":["On your phone's screen","Auf den Startbildschirm"],
+ "У значка на экране своё хранилище. Войди там с той же почтой, и тренировки появятся.":["The app behind the icon has its own storage. Sign in there with the same e-mail and your workouts appear.","Die App hinter dem Symbol hat einen eigenen Speicher. Melde dich dort mit derselben E-Mail an, dann erscheinen deine Trainings."],
+ "У значка на экране своё хранилище. Сначала сохрани копию в файл, а в новом приложении нажми «Восстановить из файла».":["The app behind the icon has its own storage. Save a copy to a file first, then tap “Restore from file” in the new app.","Die App hinter dem Symbol hat einen eigenen Speicher. Sichere zuerst eine Kopie in eine Datei und tipp in der neuen App auf „Aus Datei wiederherstellen“."],
+ "Открывается как обычное приложение, на весь экран и без интернета. Записи останутся.":["Opens like any other app, full screen and without internet. Your records stay.","Öffnet sich wie eine normale App, im Vollbild und ohne Internet. Deine Einträge bleiben."],
+ "Остаться в браузере":["Stay in the browser","Im Browser bleiben"],
+ "Поделиться приложением":["Share the app","App weitergeben"],
+ "Пусть друг наведёт камеру телефона на код.":["Have a friend point their phone camera at the code.","Lass einen Freund die Handykamera auf den Code halten."],
+ "QR-код со ссылкой на Iron Level":["QR code with the link to Iron Level","QR-Code mit dem Link zu Iron Level"],
+ "Отправить ссылку":["Send the link","Link senden"],
+ "У каждого свой персонаж и свои записи: чужие никто не видит.":["Everybody has their own character and records: nobody sees another person's.","Jeder hat seinen eigenen Charakter und eigene Einträge: Fremde sieht niemand."],
+ "Данные и приватность":["Data and privacy","Daten und Datenschutz"],
+ "На твоём телефоне":["On your phone","Auf deinem Handy"],
+ "Имя персонажа, пол, вес, рост, возраст и тренировки. Без входа в облако они никуда не отправляются.":["Character name, sex, weight, height, age and workouts. Without signing in to the cloud they are not sent anywhere.","Name des Charakters, Geschlecht, Gewicht, Größe, Alter und Trainings. Ohne Anmeldung in der Cloud werden sie nirgendwohin geschickt."],
+ "Без рекламы и слежки":["No ads, no tracking","Keine Werbung, kein Tracking"],
+ "В приложении нет рекламы и счётчиков посещений.":["The app has no ads and no visitor statistics.","Die App enthält keine Werbung und keine Besucherstatistik."],
+ "Когда ты открываешь приложение":["When you open the app","Wenn du die App öffnest"],
+ "Файлы приложения отдаёт GitHub Pages. Как любой сервер, GitHub видит при этом твой IP-адрес.":["The app files come from GitHub Pages. Like any server, GitHub sees your IP address when they load.","Die Dateien der App kommen von GitHub Pages. Wie jeder Server sieht GitHub dabei deine IP-Adresse."],
+ "Облако, только если ты вошёл":["Cloud, only if you sign in","Cloud, nur wenn du dich anmeldest"],
+ "Тогда почта, профиль и тренировки хранятся на сервере Supabase, чтобы ты нашёл их на другом телефоне. Другие пользователи их не видят, у владельца приложения доступ к базе есть.":["Your e-mail, profile and workouts are then kept on a Supabase server, so you find them on another phone. Other users do not see them; the owner of the app has access to the database.","Dann liegen E-Mail, Profil und Trainings auf einem Server von Supabase, damit du sie auf einem anderen Handy wiederfindest. Andere Nutzer sehen sie nicht, der Betreiber der App hat Zugriff auf die Datenbank."],
+ "Удалить данные":["Delete your data","Daten löschen"],
+ "С сервера: «Профиль → Облако → Удалить аккаунт». С телефона: удали приложение, а в браузере данные сайта.":["From the server: “Profile → Cloud → Delete account”. From the phone: delete the app, or the site data in the browser.","Vom Server: „Profil → Cloud → Konto löschen“. Vom Handy: App löschen, im Browser die Websitedaten."],
+ "Кто отвечает":["Who is responsible","Verantwortlich"],
+ "Поставь приложение на экран телефона: в браузере записи могут пропасть.":["Put the app on your phone's screen: records can get lost in the browser.","Leg die App auf den Home-Bildschirm: Im Browser können Einträge verloren gehen."],
+ "Как":["How","So geht’s"],
+ "Открывается как обычное приложение, на весь экран и без интернета.":["Opens like any other app, full screen and without internet.","Öffnet sich wie eine normale App, im Vollbild und ohne Internet."],
+ "Как установить":["How to install","So installierst du sie"],
+ "Покажи QR-код другу в зале или отправь ссылку.":["Show the QR code to a friend at the gym or send the link.","Zeig den QR-Code einem Freund im Studio oder schick den Link."],
+ "Показать QR-код":["Show QR code","QR-Code zeigen"],
+ "Удалить с сервера почту, профиль и все тренировки? На этом телефоне они останутся.":["Delete your e-mail, profile and all workouts from the server? They stay on this phone.","E-Mail, Profil und alle Trainings vom Server löschen? Auf diesem Handy bleiben sie."],
+ "Удалить аккаунт":["Delete account","Konto löschen"],
+ "Запрашивая код, ты соглашаешься, что почта, профиль с весом и ростом и тренировки хранятся на сервере. Удалить их можно в любой момент.":["By asking for a code you agree that your e-mail, your profile with weight and height and your workouts are kept on the server. You can delete them at any time.","Mit „Code anfordern“ stimmst du zu, dass E-Mail, Profil mit Gewicht und Größe und Trainings auf dem Server gespeichert werden. Du kannst sie jederzeit löschen."],
  "Записи хранятся в твоём личном разделе этой страницы: видишь только ты, на любом устройстве под своим аккаунтом.":["Your records are kept in your private area of this page: only you see them, on any device under your account.","Deine Einträge liegen in deinem privaten Bereich dieser Seite: Nur du siehst sie, auf jedem Gerät mit deinem Konto."],
  "Записи хранятся только в этом браузере. Если очистить данные Safari, они пропадут. Сохраняй копию в файл время от времени.":["Your records are kept only in this browser. Clearing Safari data deletes them. Save a copy to a file from time to time.","Deine Einträge liegen nur in diesem Browser. Wenn du die Safari-Daten löschst, sind sie weg. Sichere ab und zu eine Kopie in eine Datei."],
  "В файле {0}{1}. Профиль и {2}, которые записаны сейчас, будут заменены данными из файла.":["The file has {0}{1}. The profile and the {2} stored now will be replaced with the data from the file.","Die Datei enthält {0}{1}. Das Profil und die {2}, die jetzt gespeichert sind, werden durch die Daten aus der Datei ersetzt."],
@@ -1184,6 +1263,23 @@ function announce(t){const el=$("#live");if(el){el.textContent="";setTimeout(()=
 
 /* ---------- storage: private db subtree, falls back to this browser ---------- */
 const LS="ironlevel.v1";
+/* ---------- handing the app out: address, who answers for it, how this phone opens it ---------- */
+const APP_URL="https://rs853211-dot.github.io/iron-level/";
+/* name and e-mail shown under "Данные и приватность"; empty = the line is left out. Only the owner fills this in */
+const APP_CONTACT="";
+/* On an iPhone the Home Screen app has a storage of its own: a character made in the Safari tab does not come along,
+   and Safari may clear the tab's storage after a week without a visit. So the first visit asks to install first. */
+const PLAT=(()=>{const ua=navigator.userAgent||"", ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
+  return {ios,android,inapp:/Instagram|FBA[NV]|FB_IAB|Snapchat|TikTok|musical_ly|BytedanceWebview|; wv\)/.test(ua)||(ios&&!/Safari\//.test(ua))}})();
+const installed=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const canInstall=()=>(PLAT.ios||PLAT.android)&&!window.claude&&!installed();
+const inst={ask:null,done:false,skip:false,
+  /* "stay in the browser" is remembered; the first screen comes back until there is a character */
+  stay(){try{return localStorage.getItem(LS+".web")==="1"}catch(e){return true}},
+  setStay(){try{localStorage.setItem(LS+".web","1")}catch(e){}}};
+/* Android offers its own install dialog; keep it for our button */
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault(); inst.ask=e; if(document.getElementById("inst")) render()});
+window.addEventListener("appinstalled",()=>{inst.ask=null; inst.done=true; if(document.getElementById("inst")) render()});
 const WEIGHT_MAX=1000, REPS_MAX=100;
 /* what comes out of storage is untrusted: one bad record must not stop the app from starting */
 function cleanLoaded(d){
@@ -1225,8 +1321,9 @@ const store = {
     }
     return {profile:null,workouts:[]};
   },
+  /* the example log is only shown: it never reaches the storage, a saved profile change included */
   local(){
-    try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,workouts:S.workouts}));return true}
+    try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,workouts:S.demo?[]:S.workouts}));return true}
     catch(e){toast(T("Не сохранилось: в браузере нет места или закрыт доступ. Сохрани резервную копию в «Профиль → Данные»"));return false}
   },
   async saveProfile(p){
@@ -1253,7 +1350,7 @@ const store = {
         return true;
       }catch(e){toast(T("Не получилось загрузить в хранилище. Проверь сеть"));return false}
     }
-    const gone=S.workouts.map(w=>w.id).filter(id=>!workouts.some(w=>w.id===id));
+    const gone=(S.demo?[]:S.workouts).map(w=>w.id).filter(id=>!workouts.some(w=>w.id===id));
     try{localStorage.setItem(LS,JSON.stringify({profile,workouts}))}
     catch(e){toast(T("В браузере не хватило места для этих данных"));return false}
     /* restoring a file replaces everything: all of it goes up, what is no longer there is deleted in the cloud */
@@ -1344,7 +1441,10 @@ const cloud={
     try{r=await fetch(CLOUD.url+"/auth/v1/"+path,{method:"POST",headers:{apikey:CLOUD.key,"Content-Type":"application/json"},body:JSON.stringify(body)})}
     catch(e){throw cerr(T("Нет сети. Попробуй ещё раз, когда появится интернет"),0)}
     try{j=await r.json()}catch(e){}
-    if(!r.ok) throw cerr(r.status===429?T("Слишком много попыток. Подожди минуту и попробуй снова"):r.status>=500?T("Сервер не смог отправить письмо. Попробуй позже ({0})",r.status):(j&&(j.msg||j.error_description||j.message))||T("Ошибка входа ({0})",r.status),r.status);
+    const known={email_address_not_authorized:T("Вход по почте пока открыт не для всех адресов. Без входа всё работает так же, данные остаются на телефоне."),
+      over_email_send_rate_limit:T("Сейчас отправлено слишком много писем. Попробуй через час."),otp_expired:T("Код неверный или уже не действует. Проверь его или запроси новый."),
+      email_address_invalid:T("Такой адрес почты не подходит. Проверь, нет ли опечатки."),validation_failed:T("Такой адрес почты не подходит. Проверь, нет ли опечатки.")}[j&&(j.error_code||j.code)];
+    if(!r.ok) throw cerr(known?known:r.status===429?T("Слишком много попыток. Подожди минуту и попробуй снова"):r.status>=500?T("Сервер не смог отправить письмо. Попробуй позже ({0})",r.status):(j&&(j.msg||j.error_description||j.message))||T("Ошибка входа ({0})",r.status),r.status);
     return j;
   },
   setAuth(j){
@@ -1384,8 +1484,10 @@ const cloud={
     return {workouts:[...rows.values()],profile:p[0]||null};
   },
   async once(){
-    const st=this.st, uid=st.auth.uid, before=JSON.stringify([S.profile,S.workouts]);
-    const res=cloudMerge({profile:S.profile,workouts:S.workouts},st,await this.pull());
+    /* read the local side only after the pull: the user may have saved or deleted something meanwhile */
+    const st=this.st, uid=st.auth.uid, remote=await this.pull();
+    if(S.demo) return false;
+    const before=JSON.stringify([S.profile,S.workouts]), res=cloudMerge({profile:S.profile,workouts:S.workouts},st,remote);
     S.profile=res.profile; S.workouts=res.workouts;
     st.since=res.meta.since; st.dw=res.meta.dw; st.del=res.meta.del; st.dp=res.meta.dp; this.save();
     if(S.profile) store.local();
@@ -1403,7 +1505,7 @@ const cloud={
     return changed;
   },
   async sync(){
-    if(!this.signedIn()) return;
+    if(!this.signedIn()||S.demo) return;   /* the example log must not go up as real workouts; "demo-clear" catches up */
     if(this.busy){this.again=true;return}
     this.busy=true; this.err=""; this.paint();
     let changed=false;
@@ -1412,6 +1514,21 @@ const cloud={
     this.busy=false;
     /* a workout in progress is left alone; the pulled data shows at the next screen change */
     if(changed&&!S.active&&S.profile) render(); else this.paint();
+  },
+  /* the e-mail with the code is read in another app, and the phone may restart this one meanwhile: remember the step for an hour */
+  ask:{get(){try{const o=JSON.parse(localStorage.getItem(CLOUD_LS+".ask")||"null");return isO(o)&&typeof o.email==="string"&&Date.now()-o.t<36e5&&Date.now()>=o.t?o.email:null}catch(e){return null}},
+    set(email){try{email?localStorage.setItem(CLOUD_LS+".ask",JSON.stringify({email,t:Date.now()})):localStorage.removeItem(CLOUD_LS+".ask")}catch(e){}}},
+  /* everything of this user on the server, the login included; what is on the phone stays. false = the login could not be
+     removed because the database does not have delete_my_account() yet (supabase/schema.sql) */
+  async wipe(){
+    clearTimeout(this.timer); while(this.busy) await new Promise(r=>setTimeout(r,100));
+    const uid=this.st.auth&&this.st.auth.uid; if(!uid) throw cerr(T("Не выполнен вход"),401);
+    let all=true; this.busy=true;
+    try{
+      try{await this.api("POST","rpc/delete_my_account",{})}
+      catch(e){if(e.status!==404) throw e; all=false; for(const t of ["workouts","profiles"]) await this.api("DELETE",t+"?user_id=eq."+encodeURIComponent(uid))}
+    }finally{this.busy=false}
+    this.signOut(); return all;
   },
   signOut(){
     const a=this.st.auth;
@@ -1833,7 +1950,7 @@ function render(){
   rebuildEx();
   D=derive();
   const app=$("#app");
-  if(!S.profile){app.innerHTML=viewOnboard();paintFigs();renderTabs();return}
+  if(!S.profile){app.innerHTML=canInstall()&&!inst.skip&&!cloud.signedIn()?viewInstall():viewOnboard()+(S.sheet?viewSheet():"");paintFigs();renderTabs();return}
   if(S.intro!=null){app.innerHTML=viewIntro();paintFigs();renderTabs();return}
   const html = S.summary ? viewSummary() : S.tab==="home"?viewHome():S.tab==="workout"?viewWorkout():S.tab==="calendar"?viewCalendar():S.tab==="progress"?viewProgress():viewProfile();
   const layer=$("#gm-mach"), strip=$("#gm-strip"), sx=strip?strip.scrollLeft:0;
@@ -1879,6 +1996,63 @@ function viewIntro(){
       <button class="btn primary" data-act="${last?"intro-done":"intro-next"}">${last?T("Начать"):T("Дальше")}</button></div>
   </div>`;
 }
+/* how to put the app on the Home Screen, in the words of the phone that is looking at it */
+const I_SHARE=`<svg class="i-share" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5V21h13V10.5H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function installSteps(){
+  const li=(a,b)=>`<div class="li" style="align-items:flex-start"><span class="grow"><span style="font-weight:500;display:block">${a}</span><span class="meta">${b}</span></span></div>`;
+  if(inst.done) return `<div class="card"><p>${T("Готово. Теперь открой Iron Level значком на экране телефона, а эту страницу закрой.")}</p></div>`;
+  if(PLAT.inapp) return `<div class="card"><div class="list">${
+    li(PLAT.ios?T("Открой страницу в Safari"):T("Открой страницу в Chrome"),T("Сейчас она открыта внутри другого приложения, отсюда её не установить. Нажми «•••» или «⋮» и выбери «Открыть в браузере»."))}${
+    li(T("Не нашёл?"),T("Скопируй ссылку и вставь её в браузере."))}</div><button class="btn" data-act="share-copy">${T("Скопировать ссылку")}</button></div>`;
+  if(PLAT.ios) return `<div class="card"><div class="list">${
+    li(T("Нажми «Поделиться»")+" "+I_SHARE,T("Квадрат со стрелкой вверх. Не видно? Сначала нажми «•••» рядом с адресом."))}${
+    li(T("Выбери «На экран „Домой“»"),T("Если пункта нет, пролистай список вниз. Потом нажми «Добавить»."))}${
+    li(T("Открой Iron Level новым значком"),T("И создай персонажа уже там: из браузера он не перенесётся."))}</div></div>`;
+  if(inst.ask) return `<button class="btn primary block" data-act="inst-go">${T("Установить приложение")}</button>`;
+  return `<div class="card"><div class="list">${
+    li(T("Открой меню браузера"),T("Три точки «⋮» справа вверху, в Samsung Internet три линии внизу."))}${
+    li(T("Выбери «Установить приложение»"),T("Или «Добавить на главный экран», и подтверди."))}${
+    li(T("Открой Iron Level новым значком"),T("Приложение работает и без интернета."))}</div></div>`;
+}
+/* first visit on a phone, before the character: install, then start inside the installed app */
+function viewInstall(){
+  return `<div class="stack" id="inst" style="padding-top:20px">
+    ${langSeg()}
+    <div class="intro-fig" aria-hidden="true">${figure("m",{chest:.7,back:.7,legs:.7,shoulders:.7,arms:.7,core:.7},{worked:new Set(["chest","arms"]),bw:82,height:182,label:T("Пример персонажа")})}</div>
+    <div class="tight"><h1>Iron Level</h1><p class="sub">${T("Записывай тренировки, и твой персонаж растёт вместе с твоей силой. Сначала поставь приложение на экран телефона, это займёт полминуты.")}</p></div>
+    ${installSteps()}
+    ${inst.done?"":`<button class="btn ghost block" data-act="inst-skip">${T("Продолжить в браузере")}</button>${PLAT.ios?`<p class="meta">${T("В браузере записи могут пропасть: Safari вправе стереть их, если неделю не открывать страницу.")}</p>`:""}`}
+  </div>`;
+}
+const sheetHead=(h,sub)=>`<div class="row between"><div><h2 id="sheet-h">${h}</h2>${sub?`<p class="meta">${sub}</p>`:""}</div><button class="btn small" data-act="close-sheet">${T("Готово")}</button></div>`;
+const sheetBox=html=>`<div class="sheet-bg" data-act="close-sheet"><div class="sheet stack" role="dialog" aria-modal="true" aria-labelledby="sheet-h" data-stop>${html}</div></div>`;
+/* the same steps for somebody who already has a character in the browser */
+function viewInstSheet(){
+  return sheetBox(`<div class="stack" id="inst">${sheetHead(T("На экран телефона"))}
+    ${PLAT.ios?`<p class="sub" style="font-size:13px">${cloud.signedIn()?T("У значка на экране своё хранилище. Войди там с той же почтой, и тренировки появятся."):T("У значка на экране своё хранилище. Сначала сохрани копию в файл, а в новом приложении нажми «Восстановить из файла».")}</p>
+      ${cloud.signedIn()||S.demo?"":`<button class="btn" data-act="exp" style="align-self:flex-start">${T("Сохранить в файл")}</button>`}`:`<p class="sub" style="font-size:13px">${T("Открывается как обычное приложение, на весь экран и без интернета. Записи останутся.")}</p>`}
+    ${installSteps()}
+    ${inst.done||inst.stay()?"":`<button class="btn ghost block" data-act="inst-skip">${T("Остаться в браузере")}</button>`}</div>`);
+}
+const QR_PATH="M0 0h7v1h-7zM8 0h4v1h-4zM13 0h1v1h-1zM16 0h5v1h-5zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h1v1h-1zM16 1h2v1h-2zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h5v1h-5zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h2v1h-2zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM14 4h2v1h-2zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h2v1h-2zM16 5h1v1h-1zM18 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM15 7h3v1h-3zM19 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h5v1h-5zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h1v1h-1zM3 9h2v1h-2zM7 9h2v1h-2zM11 9h2v1h-2zM14 9h1v1h-1zM16 9h4v1h-4zM22 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM0 10h2v1h-2zM4 10h4v1h-4zM9 10h2v1h-2zM12 10h2v1h-2zM16 10h2v1h-2zM20 10h1v1h-1zM26 10h2v1h-2zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h2v1h-2zM7 11h7v1h-7zM15 11h1v1h-1zM19 11h3v1h-3zM23 11h1v1h-1zM28 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h3v1h-3zM8 12h1v1h-1zM10 12h5v1h-5zM17 12h1v1h-1zM20 12h2v1h-2zM23 12h1v1h-1zM25 12h2v1h-2zM1 13h1v1h-1zM7 13h1v1h-1zM10 13h3v1h-3zM14 13h6v1h-6zM21 13h3v1h-3zM26 13h3v1h-3zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h3v1h-3zM12 14h3v1h-3zM16 14h1v1h-1zM18 14h3v1h-3zM22 14h1v1h-1zM26 14h3v1h-3zM0 15h3v1h-3zM4 15h1v1h-1zM9 15h2v1h-2zM12 15h1v1h-1zM14 15h1v1h-1zM19 15h4v1h-4zM27 15h1v1h-1zM1 16h1v1h-1zM3 16h2v1h-2zM6 16h1v1h-1zM10 16h4v1h-4zM16 16h1v1h-1zM18 16h3v1h-3zM24 16h2v1h-2zM27 16h1v1h-1zM3 17h2v1h-2zM8 17h1v1h-1zM11 17h1v1h-1zM15 17h1v1h-1zM20 17h2v1h-2zM25 17h3v1h-3zM0 18h1v1h-1zM4 18h1v1h-1zM6 18h3v1h-3zM10 18h1v1h-1zM14 18h5v1h-5zM21 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM8 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM26 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM6 20h3v1h-3zM11 20h2v1h-2zM15 20h3v1h-3zM19 20h8v1h-8zM8 21h3v1h-3zM12 21h2v1h-2zM16 21h3v1h-3zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h6v1h-6zM16 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h3v1h-3zM13 23h3v1h-3zM20 23h1v1h-1zM24 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h4v1h-4zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h3v1h-3zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h3v1h-3zM14 25h2v1h-2zM19 25h2v1h-2zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h3v1h-3zM20 26h2v1h-2zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h4v1h-4zM16 27h1v1h-1zM20 27h2v1h-2zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h3v1h-3zM13 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h2v1h-2zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z";
+function viewShareSheet(){
+  return sheetBox(`${sheetHead(T("Поделиться приложением"),T("Пусть друг наведёт камеру телефона на код."))}
+    <svg class="qr" viewBox="-4 -4 37 37" role="img" aria-label="${T("QR-код со ссылкой на Iron Level")}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="37" height="37" rx="2" fill="#fff"/><path d="${QR_PATH}" fill="#000"/></svg>
+    <p class="meta" style="text-align:center;overflow-wrap:anywhere">${APP_URL.replace("https://","")}</p>
+    <button class="btn primary block" data-act="share-link">${T("Отправить ссылку")}</button>
+    <p class="meta">${T("У каждого свой персонаж и свои записи: чужие никто не видит.")}</p>`);
+}
+function viewPrivSheet(){
+  const li=(a,b)=>`<div class="li" style="align-items:flex-start"><span class="grow"><span style="font-weight:500;display:block">${a}</span><span class="meta">${b}</span></span></div>`;
+  return sheetBox(`${sheetHead(T("Данные и приватность"))}
+    <div class="list">${
+    li(T("На твоём телефоне"),T("Имя персонажа, пол, вес, рост, возраст и тренировки. Без входа в облако они никуда не отправляются."))}${
+    li(T("Без рекламы и слежки"),T("В приложении нет рекламы и счётчиков посещений."))}${
+    li(T("Когда ты открываешь приложение"),T("Файлы приложения отдаёт GitHub Pages. Как любой сервер, GitHub видит при этом твой IP-адрес."))}${
+    cloudOn()?li(T("Облако, только если ты вошёл"),T("Тогда почта, профиль и тренировки хранятся на сервере Supabase, чтобы ты нашёл их на другом телефоне. Другие пользователи их не видят, у владельца приложения доступ к базе есть."))
+      +li(T("Удалить данные"),T("С сервера: «Профиль → Облако → Удалить аккаунт». С телефона: удали приложение, а в браузере данные сайта.")):""}${
+    APP_CONTACT?li(T("Кто отвечает"),esc(APP_CONTACT)):""}</div>`);
+}
 function viewOnboard(){
   const p=S.onb||{sex:"m"};
   return `<div class="stack" style="padding-top:20px">
@@ -1898,6 +2072,7 @@ function viewOnboard(){
     <button class="btn primary block" data-act="onb-save">${T("Создать персонажа")}</button>
     <button class="btn ghost block" data-act="imp-open">${T("Восстановить из файла")}</button>${IMP_INPUT}
     ${viewCloud()}
+    <button class="link" data-act="open-priv" style="align-self:flex-start">${T("Данные и приватность")}</button>
     <p class="meta">${store.mode==="db"?T("Записи хранятся в твоём личном разделе: их видишь только ты, на любом устройстве."):T("Записи хранятся в этом браузере.")}</p>
   </div>`;
 }
@@ -2021,6 +2196,7 @@ function viewHome(){
   const rec = recovery(d.ws,today(),id=>EXM[id]&&EXM[id].g);
   return `<div class="stack">
     ${S.demo?`<div class="notice"><span>${T("Пример за 8 недель. Он не сохраняется.")}</span><button class="btn small" data-act="demo-clear">${T("Убрать")}</button></div>`:""}
+    ${PLAT.ios&&canInstall()&&!inst.stay()&&!cloud.signedIn()&&!S.demo?`<div class="notice"><span>${T("Поставь приложение на экран телефона: в браузере записи могут пропасть.")}</span><button class="btn small" data-act="open-inst">${T("Как")}</button></div>`:""}
     <div class="titlerow">
       <div class="grow"><h1>${esc(p.name)}</h1><p class="sub" style="font-size:13px">${finding(d)}</p></div>
       <span class="pill" title="${T("Недели подряд с двумя и больше тренировками")}">${T("{0} подряд",d.curStreak+" "+plural(d.curStreak,"неделя","недели","недель"))}</span>
@@ -2052,7 +2228,7 @@ function viewHome(){
       <span class="meta num">${T("{0} из 3 рабочих подходов сегодня",Math.min(qSets,3))}</span>
     </div>
     <button class="btn primary block" data-act="${S.active?"go-workout":"start"}">${S.active?T("Продолжить тренировку"):T("Начать тренировку")}</button>
-    ${viewCoachCard()}
+    ${window.claude?viewCoachCard():""}
   </div>`;
 }
 
@@ -2287,6 +2463,9 @@ function exCard(ex,i){
   </div>`;
 }
 function viewSheet(){
+  if(S.sheet.mode==="inst") return viewInstSheet();
+  if(S.sheet.mode==="share") return viewShareSheet();
+  if(S.sheet.mode==="priv") return viewPrivSheet();
   if(S.sheet.mode==="gym") return viewGymSheet();
   if(S.sheet.mode==="map") return viewMapSheet();
   if(S.sheet.mode==="prog") return viewProgSheet();
@@ -3051,13 +3230,16 @@ function viewCloud(){
   if(cloud.signedIn()) return `<div class="card"><h2>${T("Облако")}</h2>
     <p class="sub" style="font-size:13px">${T("Тренировки и профиль копируются на сервер и подтягиваются на других устройствах. Вход: {0}.",esc(a.email))}</p>
     <p class="meta" id="cloud-status" role="status">${esc(cloud.status())}</p>
-    <div class="row"><button class="btn" data-act="cloud-sync">${T("Синхронизировать")}</button><button class="btn ghost" data-act="cloud-out">${T("Выйти")}</button></div></div>`;
+    <div class="row"><button class="btn" data-act="cloud-sync">${T("Синхронизировать")}</button><button class="btn ghost" data-act="cloud-out">${T("Выйти")}</button></div>
+    ${S.confirm==="wipe"?`<p class="meta">${T("Удалить с сервера почту, профиль и все тренировки? На этом телефоне они останутся.")}</p><div class="row"><button class="btn danger" data-act="cloud-del-yes">${T("Удалить аккаунт")}</button><button class="btn ghost" data-act="cloud-keep">${T("Отмена")}</button></div>`
+      :`<button class="link" data-act="cloud-del" style="align-self:flex-start">${T("Удалить аккаунт")}</button>`}</div>`;
   return `<div class="card"><h2>${T("Облако")}</h2>
-    <p class="sub" style="font-size:13px">${T("Войди по почте, и данные не потеряются при смене телефона. Пароль не нужен: придёт код.")}${cloud.err?" "+esc(cloud.err):""}</p>
+    <p class="sub" style="font-size:13px">${T("Войди по почте, и данные не потеряются при смене телефона. Пароль не нужен: придёт код.")}</p>${cloud.err?`<p role="alert" style="color:var(--negative);font-size:13px">${esc(cloud.err)}</p>`:""}
     ${c.step==="code"?`<div class="field"><label for="cl-code">${T("Код из письма на {0}",esc(c.email))}</label><input id="cl-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" spellcheck="false"></div>
       <div class="row"><button class="btn primary" data-act="cloud-verify">${T("Войти")}</button><button class="btn ghost" data-act="cloud-back">${T("Другая почта")}</button></div>`
     :`<div class="field"><label for="cl-email">${T("Почта")}</label><input id="cl-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(c.email||"")}"></div>
-      <div class="row"><button class="btn primary" data-act="cloud-send">${T("Получить код")}</button></div>`}</div>`;
+      <div class="row"><button class="btn primary" data-act="cloud-send">${T("Получить код")}</button></div>
+      <p class="meta">${T("Запрашивая код, ты соглашаешься, что почта, профиль с весом и ростом и тренировки хранятся на сервере. Удалить их можно в любой момент.")}</p>`}</div>`;
 }
 function viewProfile(){
   const p=S.profile, d=D; const on=Object.keys(d.unlocked).length;
@@ -3098,14 +3280,17 @@ function viewProfile(){
       <p class="sub" style="font-size:13px">${T("Всё пересчитывается из записей: если удалить тренировку, очки тоже уменьшатся.")}</p>
       <button class="btn" data-act="intro-open" style="align-self:flex-start">${T("Как пользоваться")}</button></div>
     ${viewCloud()}
+    ${canInstall()?`<div class="card"><h2>${T("На экран телефона")}</h2><p class="sub" style="font-size:13px">${T("Открывается как обычное приложение, на весь экран и без интернета.")}</p><button class="btn" data-act="open-inst" style="align-self:flex-start">${T("Как установить")}</button></div>`:""}
+    ${window.claude?"":`<div class="card"><h2>${T("Поделиться приложением")}</h2><p class="sub" style="font-size:13px">${T("Покажи QR-код другу в зале или отправь ссылку.")}</p><button class="btn" data-act="open-share" style="align-self:flex-start">${T("Показать QR-код")}</button></div>`}
     <div class="card"><h2>${T("Язык")}</h2>${langSeg()}</div><div class="card"><h2>${T("Данные")}</h2>
       <p class="sub" style="font-size:13px">${store.mode==="db"?T("Записи хранятся в твоём личном разделе этой страницы: видишь только ты, на любом устройстве под своим аккаунтом."):T("Записи хранятся только в этом браузере. Если очистить данные Safari, они пропадут. Сохраняй копию в файл время от времени.")}</p>
-      <div class="row"><button class="btn" data-act="exp">${T("Сохранить в файл")}</button><button class="btn" data-act="imp-open">${T("Загрузить из файла")}</button></div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn" data-act="exp">${T("Сохранить в файл")}</button><button class="btn" data-act="imp-open">${T("Загрузить из файла")}</button></div>
       ${S.confirm==="import"&&S.pendingImport?(()=>{const pi=S.pendingImport;return `<p class="meta">${T("В файле {0}{1}. Профиль и {2}, которые записаны сейчас, будут заменены данными из файла.",nWorkouts(pi.workouts.length),pi.skipped?T(", пропущено {0}",pi.skipped):"",nWorkouts(S.demo?0:S.workouts.length))}</p>
       <div class="row"><button class="btn danger" data-act="imp-yes">${T("Заменить")}</button><button class="btn ghost" data-act="imp-no">${T("Отмена")}</button></div>`})():""}
       ${S.workouts.length||S.demo?"":`<button class="btn" data-act="demo" style="align-self:flex-start">${T("Показать пример за 8 недель")}</button>`}
       ${S.demo?`<button class="btn" data-act="demo-clear" style="align-self:flex-start">${T("Убрать пример")}</button>`:""}
       ${IMP_INPUT}
+      ${window.claude?"":`<button class="link" data-act="open-priv" style="align-self:flex-start">${T("Данные и приватность")}</button>`}
     </div>
   </div>`;
 }
@@ -3206,7 +3391,7 @@ document.addEventListener("click",async ev=>{
     case "map-today": S.sheet.vb=gmFocus(); render(); break;
     case "map-go":{const m=mapMachines().find(x=>x.id===t.dataset.id); if(!m) break; S.sheet.spot=m.id; gmGo(m); render(); break}
     case "map-unpick": S.sheet.spot=null; render(); break;
-    case "close-sheet": S.sheet=null; render(); break;
+    case "close-sheet": keepOnb(); S.sheet=null; render(); break;
     case "map-edit": S.sheet={mode:"map",edit:true,vb:GM_VB.slice(),sel:null,undo:[]}; render(); break;
     case "map-edit-done": S.sheet={mode:"map",spot:null,vb:gmFocus()}; render(); break;
     case "map-vb": S.sheet.vb=GM_VB.slice(); render(); break;
@@ -3259,23 +3444,38 @@ document.addEventListener("click",async ev=>{
       if(!(v.bw>25&&v.bw<300)){toast(T("Введи вес тела от 25 до 300 кг"));$("#p-bw").focus();return}
       Object.assign(S.profile,v); await store.saveProfile(S.profile); render(); toast(T("Профиль сохранён")); break}
     case "demo": S.demo=true; S.workouts=makeDemo(); S.tab="home"; render(); window.scrollTo(0,0); break;
-    case "demo-clear": S.demo=false; S.workouts=[]; S.coach=null; render(); break;
+    case "demo-clear": S.demo=false; S.workouts=[]; S.coach=null; render(); cloud.sync(); break;
     case "cloud-send":{
       keepOnb();
       const email=($("#cl-email").value||"").trim().toLowerCase();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast(T("Введи почту целиком, например name@mail.com"));$("#cl-email").focus();return}
       cloud.err=""; S.cloud={step:"email",email};
-      try{await cloud.sendCode(email); S.cloud={step:"code",email}; toast(T("Код отправлен на {0}",email))}catch(e){cloud.err=e.message; toast(e.message)}
+      try{await cloud.sendCode(email); cloud.ask.set(email); S.cloud={step:"code",email}; toast(T("Код отправлен на {0}",email))}catch(e){cloud.err=e.message}
       render(); break}
     case "cloud-verify":{
       keepOnb();
       const code=($("#cl-code").value||"").replace(/\D/g,""), email=(S.cloud||{}).email;
       if(code.length<6){toast(T("Введи код из письма: 6 цифр или больше"));$("#cl-code").focus();return}
       cloud.err="";
-      try{await cloud.verify(email,code); S.cloud=null; toast(T("Вход выполнен")); await cloud.sync()}catch(e){cloud.err=e.message; toast(e.message)}
+      try{await cloud.verify(email,code); cloud.ask.set(null); S.cloud=null; if(S.demo){S.demo=false;S.workouts=[]} toast(T("Вход выполнен")); await cloud.sync()}catch(e){cloud.err=e.message}
       render(); break}
-    case "cloud-back": keepOnb(); S.cloud={step:"email",email:(S.cloud||{}).email}; render(); break;
+    case "cloud-back": keepOnb(); cloud.ask.set(null); cloud.err=""; S.cloud={step:"email",email:(S.cloud||{}).email}; render(); break;
     case "cloud-sync": cloud.sync(); break;
+    case "cloud-del": keepOnb(); S.confirm="wipe"; render(); break;
+    case "cloud-keep": keepOnb(); render(); break;
+    case "cloud-del-yes":{
+      keepOnb(); t.disabled=true;
+      try{const all=await cloud.wipe(); S.cloud=null; toast(all?T("Аккаунт удалён. Данные на телефоне остались"):T("Тренировки и профиль удалены с сервера. Адрес почты для входа там пока остался"))}catch(e){toast(e.message)}
+      S.confirm=null; render(); break}
+    case "inst-go":{const e=inst.ask; if(!e) break; inst.ask=null; try{await e.prompt(); await e.userChoice}catch(x){} render(); break}
+    case "inst-skip": inst.skip=true; if(S.profile) inst.setStay(); S.sheet=null; render(); window.scrollTo(0,0); break;
+    case "open-inst": S.sheet={mode:"inst"}; render(); break;
+    case "open-share": S.sheet={mode:"share"}; render(); break;
+    case "open-priv": keepOnb(); S.sheet={mode:"priv"}; render(); break;
+    case "share-copy": try{await navigator.clipboard.writeText(APP_URL);toast(T("Ссылка скопирована"))}catch(e){toast(APP_URL)} break;
+    case "share-link":
+      try{if(navigator.share){await navigator.share({title:"Iron Level",text:T("Iron Level: дневник тренировок, в котором персонаж растёт вместе с твоей силой."),url:APP_URL});break}}catch(e){if(e&&e.name==="AbortError") break}
+      try{await navigator.clipboard.writeText(APP_URL);toast(T("Ссылка скопирована"))}catch(e){toast(APP_URL)} break;
     case "cloud-out": keepOnb(); cloud.signOut(); S.cloud=null; render(); toast(T("Вышел. Данные на телефоне остались")); break;
     case "exp": downloadBackup(); render(); break;
     case "imp-open": S.pendingImport=null; render(); $("#imp-file").click(); break;
@@ -3409,7 +3609,8 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
   /* derive() on given data, without touching the live state */
   derive:(profile,workouts)=>{const keep=[S.profile,S.workouts];S.profile=profile;S.workouts=workouts;rebuildEx();try{return derive()}finally{S.profile=keep[0];S.workouts=keep[1];rebuildEx()}}};
 window.ironLevelBackup={makeBackup,parseBackup};
-window.ironLevelCloud={cloudMerge};
+window.ironLevelCloud={cloudMerge,cloud,store,S};
+window.ironLevelShare={url:APP_URL,qr:QR_PATH};
 window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,mapStore,machines:GYM_MAP.machines};
 window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figLevels,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPlan={repRange,rangeFor,nextPlan,rowsAt,repsAt,stepFor,planSets,planText};
@@ -3465,6 +3666,7 @@ window.ironLevelLang={
   if(S.profile&&!introSeen.get()) S.intro=0;
   S.map=mapStore.get();
   cloud.load();
+  if(cloudOn()&&!cloud.signedIn()&&cloud.ask.get()) S.cloud={step:"code",email:cloud.ask.get()};
   render();
   /* back from the background or the network: catch up (sync() does nothing when signed out) */
   cloud.sync();

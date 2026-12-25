@@ -60,3 +60,12 @@ revoke all on public.profiles from anon;
 revoke all on public.workouts from anon;
 grant select, insert, update, delete on public.profiles to authenticated;
 grant select, insert, update, delete on public.workouts to authenticated;
+
+-- "Delete account" in the app: removes the signed-in user, and with it (on delete cascade) their profile and workouts.
+-- It runs with the owner's rights, so it takes no argument: nobody can name another user.
+create or replace function public.delete_my_account() returns void
+language sql security definer set search_path = '' as $$
+  delete from auth.users where id = (select auth.uid());
+$$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

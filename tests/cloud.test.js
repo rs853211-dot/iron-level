@@ -63,5 +63,56 @@ export async function run() {
     cloudMerge(local, meta, {workouts: [rw("a", T2)], profile: null});
     return JSON.stringify([meta, local]) === before || "inputs were mutated";
   });
+  /* the running sync() with a fake server: only pull() and api() are replaced */
+  const {cloud, store, S} = window.ironLevelCloud, L = window.localStorage, K = "ironlevel.v1";
+  const live = async (name, fn) => {
+    const keep = [S.profile, S.workouts, S.demo, S.active, cloud.st, cloud.pull, cloud.api, L.getItem(K), L.getItem(K + ".cloud")], sent = [];
+    try {
+      cloud.st = {...empty(), auth: {access: "a", refresh: "r", exp: Date.now() + 1e7, uid: "u", email: ""}, last: 0};
+      cloud.pull = async () => ({workouts: [], profile: null}); cloud.api = async (m, p, b) => { sent.push(...b); return null };
+      S.profile = {...prof}; S.workouts = []; S.demo = false; S.active = {id: "x", exercises: []};   // active: sync() leaves the screen alone
+      const r = await fn(sent); out.push({name, pass: r === true, detail: r === true ? "" : String(r)});
+    } catch (e) { out.push({name, pass: false, detail: e.stack || e}) }
+    clearTimeout(cloud.timer);
+    [S.profile, S.workouts, S.demo, S.active, cloud.st, cloud.pull, cloud.api] = keep;
+    keep[7] === null ? L.removeItem(K) : L.setItem(K, keep[7]); keep[8] === null ? L.removeItem(K + ".cloud") : L.setItem(K + ".cloud", keep[8]);
+  };
+  await live("the example log is neither sent nor stored", async sent => {
+    S.demo = true; S.workouts = [w("demo1")]; await cloud.sync(); await store.saveProfile(S.profile);
+    const kept = JSON.parse(L.getItem(K)).workouts.length;
+    return sent.length === 0 && kept === 0 && S.workouts.length === 1 || JSON.stringify([sent, kept]);
+  });
+  await live("deleted and saved while the pull was running: both survive the merge", async sent => {
+    S.workouts = [w("a"), w("b")]; cloud.st.since = T1;
+    cloud.pull = async () => { S.workouts = S.workouts.filter(x => x.id !== "a").concat(w("c")); cloud.st.del.a = cloud.st.dw.c = Date.now(); return {workouts: [], profile: null} };
+    await cloud.once();
+    const ids = S.workouts.map(x => x.id).join();
+    return ids === "b,c" && sent.filter(r => r.id).map(r => r.id + r.deleted).join() === "cfalse,atrue" || JSON.stringify([ids, sent]);
+  });
+  /* sign-in errors in words a stranger understands; deleting the account */
+  const answer = (status, body) => { window.fetch = async () => ({ok: status < 400, status, json: async () => body}) };
+  await live("an address the mail service refuses gets an explanation, not the server's text", async () => {
+    const msg = [];
+    for (const [st, code] of [[400, "email_address_not_authorized"], [429, "over_email_send_rate_limit"], [403, "otp_expired"], [400, "email_address_invalid"]]) {
+      answer(st, {error_code: code, msg: "server text"}); try { await cloud.sendCode("a@b.c") } catch (e) { msg.push(e.message + e.status) }
+    }
+    delete window.fetch;
+    return new Set(msg).size === 4 && msg.every(m => /[а-я]/.test(m) && !/server/.test(m)) || JSON.stringify(msg);
+  });
+  await live("delete account: the function in the database, or the rows if it is not there yet; the phone keeps its data", async () => {
+    const calls = [], me = cloud.st.auth; S.workouts = [w("a")]; answer(204, null);
+    cloud.api = async (m, p) => { calls.push(m + " " + p) }; const a = await cloud.wipe(), out1 = cloud.st.auth;
+    cloud.st = {...empty(), auth: me, last: 0};
+    cloud.api = async (m, p) => { calls.push(m + " " + p); if (m === "POST") throw Object.assign(new Error("x"), {status: 404}) }; const b = await cloud.wipe();
+    cloud.st = {...empty(), auth: me, last: 0}; let kept = false;
+    cloud.api = async () => { throw Object.assign(new Error("offline"), {status: 0}) }; try { await cloud.wipe() } catch (e) { kept = !!cloud.st.auth && !cloud.busy }
+    delete window.fetch;
+    return a === true && b === false && out1 === null && kept && S.workouts.length === 1 && calls.join() === "POST rpc/delete_my_account,POST rpc/delete_my_account,DELETE workouts?user_id=eq.u,DELETE profiles?user_id=eq.u" || JSON.stringify([a, b, kept, calls]);
+  });
+  await live("the step with the code survives a restart for an hour", async () => {
+    cloud.ask.set("a@b.c"); const a = cloud.ask.get();
+    L.setItem(K + ".cloud.ask", JSON.stringify({email: "a@b.c", t: Date.now() - 37e5})); const b = cloud.ask.get(); cloud.ask.set(null);
+    return a === "a@b.c" && b === null && L.getItem(K + ".cloud.ask") === null || JSON.stringify([a, b]);
+  });
   return out;
 }
