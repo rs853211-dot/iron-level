@@ -108,6 +108,7 @@ p{margin:0}
 .notice .btn{flex:none;white-space:nowrap}
 .qr{width:min(100%,280px);height:auto;align-self:center;display:block}
 .i-share{vertical-align:-4px}
+.mail{display:inline-flex;align-items:center;min-height:44px;color:var(--text);overflow-wrap:anywhere}
 .notice{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--pill-pos-bg);color:var(--pill-pos-ink);border-radius:var(--radius-inner);padding:10px 12px 10px 14px;font-size:13px}
 
 /* title row */
@@ -1265,8 +1266,8 @@ function announce(t){const el=$("#live");if(el){el.textContent="";setTimeout(()=
 const LS="ironlevel.v1";
 /* ---------- handing the app out: address, who answers for it, how this phone opens it ---------- */
 const APP_URL="https://rs853211-dot.github.io/iron-level/";
-/* name and e-mail shown under "Данные и приватность"; empty = the line is left out. Only the owner fills this in */
-const APP_CONTACT="";
+/* who answers for the app, shown under "Данные и приватность" (given by the owner, December 2026); null = the line is left out */
+const APP_CONTACT={name:"Robert Shikk",mail:"robertshikk2710@gmail.com"};
 /* On an iPhone the Home Screen app has a storage of its own: a character made in the Safari tab does not come along,
    and Safari may clear the tab's storage after a week without a visit. So the first visit asks to install first. */
 const PLAT=(()=>{const ua=navigator.userAgent||"", ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
@@ -2051,7 +2052,7 @@ function viewPrivSheet(){
     li(T("Когда ты открываешь приложение"),T("Файлы приложения отдаёт GitHub Pages. Как любой сервер, GitHub видит при этом твой IP-адрес."))}${
     cloudOn()?li(T("Облако, только если ты вошёл"),T("Тогда почта, профиль и тренировки хранятся на сервере Supabase, чтобы ты нашёл их на другом телефоне. Другие пользователи их не видят, у владельца приложения доступ к базе есть."))
       +li(T("Удалить данные"),T("С сервера: «Профиль → Облако → Удалить аккаунт». С телефона: удали приложение, а в браузере данные сайта.")):""}${
-    APP_CONTACT?li(T("Кто отвечает"),esc(APP_CONTACT)):""}</div>`);
+    APP_CONTACT?li(T("Кто отвечает"),`${esc(APP_CONTACT.name)}<br><a class="mail" href="mailto:${esc(APP_CONTACT.mail)}">${esc(APP_CONTACT.mail)}</a>`):""}</div>`);
 }
 function viewOnboard(){
   const p=S.onb||{sex:"m"};
