@@ -108,6 +108,8 @@ p{margin:0}
 .notice .btn{flex:none;white-space:nowrap}
 .qr{width:min(100%,280px);height:auto;align-self:center;display:block}
 .i-share{vertical-align:-4px}
+.cmp{display:flex;flex-direction:column;gap:3px}
+.cmp .track{height:5px}
 .mail{display:inline-flex;align-items:center;min-height:44px;color:var(--text);overflow-wrap:anywhere}
 .notice{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--pill-pos-bg);color:var(--pill-pos-ink);border-radius:var(--radius-inner);padding:10px 12px 10px 14px;font-size:13px}
 
@@ -935,6 +937,66 @@ const TR={
  "Как считается":["How it is counted","So wird gerechnet"],
  "Как пользоваться":["How to use the app","So funktioniert die App"],
  "Данные":["Data","Daten"],
+ "Без почты вступить пока нельзя. Войди по почте: «Профиль → Облако».":["Joining without an e-mail is not possible yet. Sign in with your e-mail: “Profile → Cloud”.","Ohne E-Mail kannst du noch nicht beitreten. Melde dich mit deiner E-Mail an: „Profil → Cloud“."],
+ "Такого кода нет. Проверь буквы и цифры.":["There is no such code. Check the letters and digits.","Diesen Code gibt es nicht. Prüf Buchstaben und Ziffern."],
+ "В этой группе уже 30 человек, больше нельзя.":["This group already has 30 people, that is the limit.","Diese Gruppe hat schon 30 Leute, mehr gehen nicht."],
+ "Ты уже в группе. Сначала выйди из неё.":["You are already in a group. Leave it first.","Du bist schon in einer Gruppe. Tritt zuerst aus."],
+ "Группы на сервере пока не включены.":["Groups are not switched on on the server yet.","Gruppen sind auf dem Server noch nicht eingeschaltet."],
+ "Без имени":["No name","Ohne Namen"],
+ "Чей прогресс":["Whose progress","Wessen Fortschritt"],
+ "Ты":["You","Du"],
+ "Группа":["Group","Gruppe"],
+ "ты {0}, {1} {2}":["you {0}, {1} {2}","du {0}, {1} {2}"],
+ "В неделю: {0}, {1}":["Per week: {0}, {1}","Pro Woche: {0}, {1}"],
+ "Загружаю…":["Loading…","Lade…"],
+ "Повторить":["Try again","Nochmal versuchen"],
+ "Смотрите друг у друга, кто как тренируется, и сравнивайте со своим планом.":["See how the others train and compare it with your own plan.","Seht euch an, wie die anderen trainieren, und vergleicht es mit dem eigenen Plan."],
+ "Вступить":["Join","Beitreten"],
+ "Код даёт тот, кто собрал группу. Почта не нужна.":["You get the code from the person who set up the group. No e-mail needed.","Den Code bekommst du von dem, der die Gruppe gegründet hat. Eine E-Mail brauchst du nicht."],
+ "Код группы":["Group code","Gruppencode"],
+ "Группа увидит твоё имя, программу и тренировки за последние 8 недель: дни, упражнения, веса и повторы. Вес тела, рост, возраст и почту она не увидит. Для этого профиль и тренировки хранятся на сервере. Выйти можно в любой момент, и доступ сразу закроется.":["The group will see your name, program and the workouts of the last 8 weeks: days, exercises, weights and reps. It will not see your body weight, height, age or e-mail. For this your profile and workouts are kept on the server. You can leave at any time and access ends at once.","Die Gruppe sieht deinen Namen, dein Programm und deine Trainings der letzten 8 Wochen: Tage, Übungen, Gewichte und Wiederholungen. Körpergewicht, Größe, Alter und E-Mail sieht sie nicht. Dafür werden dein Profil und deine Trainings auf dem Server gespeichert. Du kannst jederzeit austreten, dann endet der Zugriff sofort."],
+ "Согласен, вступить":["I agree, join","Einverstanden, beitreten"],
+ "Собрать свою":["Set up your own","Eigene Gruppe"],
+ "Ты получишь код и отправишь его тем, кого хочешь позвать. Участники видят тренировки друг друга, и твои тоже.":["You get a code and send it to the people you want to invite. Members see each other's workouts, yours too.","Du bekommst einen Code und schickst ihn denen, die du einladen willst. Mitglieder sehen die Trainings der anderen, auch deine."],
+ "Создать группу":["Create group","Gruppe gründen"],
+ "Чтобы собрать группу, войди по почте: «Профиль → Облако». Тогда она не пропадёт при смене телефона.":["To set up a group, sign in with your e-mail: “Profile → Cloud”. Then it survives a new phone.","Um eine Gruppe zu gründen, melde dich mit deiner E-Mail an: „Profil → Cloud“. Dann bleibt sie auch bei einem neuen Handy erhalten."],
+ "Пригласить":["Invite","Einladen"],
+ "Кто знает код, может вступить. Давай его только тем, кого хочешь видеть в группе.":["Anyone who knows the code can join. Give it only to people you want in the group.","Wer den Code kennt, kann beitreten. Gib ihn nur Leuten, die du in der Gruppe haben willst."],
+ "Рабочие подходы в неделю":["Working sets per week","Arbeitssätze pro Woche"],
+ "Среднее за последние 4 недели":["Average of the last 4 weeks","Durchschnitt der letzten 4 Wochen"],
+ "Самая большая разница: {0}. У тебя {1}, у группы {2}.":["Biggest difference: {0}. You do {1}, the group {2}.","Größter Unterschied: {0}. Du machst {1}, die Gruppe {2}."],
+ "По подходам ты не отстаёшь от группы ни в одной группе мышц.":["You do about as many sets as the group or more for every muscle group.","Du machst für jede Muskelgruppe etwa so viele Sätze wie die Gruppe oder mehr."],
+ "Участники":["Members","Mitglieder"],
+ "За 4 недели тренировок нет":["No workouts in the last 4 weeks","Kein Training in den letzten 4 Wochen"],
+ "Пока здесь только ты. Отправь код тем, с кем тренируешься.":["You are the only one here so far. Send the code to the people you train with.","Bisher bist nur du hier. Schick den Code den Leuten, mit denen du trainierst."],
+ "Что делает группа":["What the group does","Was die Gruppe macht"],
+ "Упражнения за последние 4 недели":["Exercises of the last 4 weeks","Übungen der letzten 4 Wochen"],
+ "{0} из {1} · {2}":["{0} of {1} · {2}","{0} von {1} · {2}"],
+ "Сколько человек и сколько подходов в неделю":["How many people and how many sets a week","Wie viele Leute und wie viele Sätze pro Woche"],
+ "ты не делаешь":["not in yours","machst du nicht"],
+ "Группа распустится для всех. Твои тренировки останутся у тебя.":["The group is dissolved for everybody. Your workouts stay with you.","Die Gruppe wird für alle aufgelöst. Deine Trainings bleiben bei dir."],
+ "Группа больше не увидит твои тренировки, и копия на сервере удалится. На телефоне всё останется.":["The group no longer sees your workouts and the copy on the server is deleted. Everything stays on your phone.","Die Gruppe sieht deine Trainings nicht mehr, und die Kopie auf dem Server wird gelöscht. Auf deinem Handy bleibt alles."],
+ "Группа больше не увидит твои тренировки. У тебя всё останется.":["The group no longer sees your workouts. You keep everything.","Die Gruppe sieht deine Trainings nicht mehr. Bei dir bleibt alles."],
+ "Распустить":["Dissolve","Auflösen"],
+ "Выйти@@группа":["Leave","Austreten"],
+ "Распустить группу":["Dissolve group","Gruppe auflösen"],
+ "Выйти из группы":["Leave group","Aus der Gruppe austreten"],
+ "В неделю {0}, повторы {1}":["{0} a week, {1} reps","Pro Woche {0}, {1} Wdh."],
+ "ты {0}":["you {0}","du {0}"],
+ "Справа лучший подход за 8 недель: вес в кг × повторы.":["On the right the best set of the last 8 weeks: weight in kg × reps.","Rechts der beste Satz der letzten 8 Wochen: Gewicht in kg × Wiederholungen."],
+ "Последние тренировки":["Recent workouts","Letzte Trainings"],
+ "Убрать {0} из группы? Код группы при этом сменится.":["Remove {0} from the group? The group code changes too.","{0} aus der Gruppe entfernen? Der Gruppencode ändert sich dabei."],
+ "Убрать из группы":["Remove from group","Aus der Gruppe entfernen"],
+ "Тренировки и профиль копируются на сервер для твоей группы. Вход без почты: на другой телефон они не перейдут, для этого сохрани копию в файл.":["Workouts and profile are copied to the server for your group. Without an e-mail they do not move to another phone; save a copy to a file for that.","Trainings und Profil werden für deine Gruppe auf den Server kopiert. Ohne E-Mail kommen sie nicht auf ein anderes Handy, sichere dafür eine Kopie in eine Datei."],
+ "Группа, только если ты вступил":["Group, only if you joined","Gruppe, nur wenn du beigetreten bist"],
+ "Участники видят твоё имя, программу и тренировки за последние 8 недель. Вес тела, рост, возраст и почту они не видят. Когда ты выходишь, доступ сразу закрывается.":["Members see your name, program and the workouts of the last 8 weeks. They do not see your body weight, height, age or e-mail. When you leave, access ends at once.","Mitglieder sehen deinen Namen, dein Programm und deine Trainings der letzten 8 Wochen. Körpergewicht, Größe, Alter und E-Mail sehen sie nicht. Wenn du austrittst, endet der Zugriff sofort."],
+ "«Прогресс → Группа»: вступи по коду и сравни свои тренировки с другими":["“Progress → Group”: join with a code and compare your workouts with others","„Fortschritt → Gruppe“: mit einem Code beitreten und deine Trainings mit anderen vergleichen"],
+ "В коде 8 букв и цифр, например ABCD-2345.":["The code has 8 letters and digits, for example ABCD-2345.","Der Code hat 8 Buchstaben und Ziffern, zum Beispiel ABCD-2345."],
+ "Ты в группе":["You are in the group","Du bist in der Gruppe"],
+ "Группа создана":["Group created","Gruppe gegründet"],
+ "Тренируйся вместе со мной в Iron Level. Открой {0}, поставь приложение на экран телефона, создай персонажа и введи код {1} на вкладке «Прогресс → Группа».":["Train with me in Iron Level. Open {0}, put the app on your phone's screen, create your character and enter the code {1} under “Progress → Group”.","Trainier mit mir in Iron Level. Öffne {0}, leg die App auf den Home-Bildschirm, erstell deinen Charakter und gib unter „Fortschritt → Gruppe“ den Code {1} ein."],
+ "Приглашение скопировано":["Invitation copied","Einladung kopiert"],
+ "Ты вышел из группы":["You left the group","Du bist ausgetreten"],
  "Вход по почте пока открыт не для всех адресов. Без входа всё работает так же, данные остаются на телефоне.":["E-mail sign-in is not open to every address yet. Everything works the same without it, your data stays on the phone.","Die Anmeldung per E-Mail ist noch nicht für alle Adressen offen. Ohne Anmeldung funktioniert alles genauso, deine Daten bleiben auf dem Handy."],
  "Сейчас отправлено слишком много писем. Попробуй через час.":["Too many e-mails were sent just now. Try again in an hour.","Gerade wurden zu viele E-Mails verschickt. Versuch es in einer Stunde noch einmal."],
  "Код неверный или уже не действует. Проверь его или запроси новый.":["The code is wrong or has expired. Check it or ask for a new one.","Der Code ist falsch oder abgelaufen. Prüf ihn oder fordere einen neuen an."],
@@ -974,16 +1036,16 @@ const TR={
  "Пусть друг наведёт камеру телефона на код.":["Have a friend point their phone camera at the code.","Lass einen Freund die Handykamera auf den Code halten."],
  "QR-код со ссылкой на Iron Level":["QR code with the link to Iron Level","QR-Code mit dem Link zu Iron Level"],
  "Отправить ссылку":["Send the link","Link senden"],
- "У каждого свой персонаж и свои записи: чужие никто не видит.":["Everybody has their own character and records: nobody sees another person's.","Jeder hat seinen eigenen Charakter und eigene Einträge: Fremde sieht niemand."],
+ "У каждого свой персонаж и свои записи. Чужие видны только внутри группы, в которую человек вступил сам.":["Everybody has their own character and records. Others see them only inside a group the person joined.","Jeder hat seinen eigenen Charakter und eigene Einträge. Andere sehen sie nur in einer Gruppe, der man selbst beigetreten ist."],
  "Данные и приватность":["Data and privacy","Daten und Datenschutz"],
  "На твоём телефоне":["On your phone","Auf deinem Handy"],
- "Имя персонажа, пол, вес, рост, возраст и тренировки. Без входа в облако они никуда не отправляются.":["Character name, sex, weight, height, age and workouts. Without signing in to the cloud they are not sent anywhere.","Name des Charakters, Geschlecht, Gewicht, Größe, Alter und Trainings. Ohne Anmeldung in der Cloud werden sie nirgendwohin geschickt."],
+ "Имя персонажа, пол, вес, рост, возраст и тренировки. Без облака и группы они никуда не отправляются.":["Character name, sex, weight, height, age and workouts. Without the cloud or a group they are not sent anywhere.","Name des Charakters, Geschlecht, Gewicht, Größe, Alter und Trainings. Ohne Cloud und Gruppe werden sie nirgendwohin geschickt."],
  "Без рекламы и слежки":["No ads, no tracking","Keine Werbung, kein Tracking"],
  "В приложении нет рекламы и счётчиков посещений.":["The app has no ads and no visitor statistics.","Die App enthält keine Werbung und keine Besucherstatistik."],
  "Когда ты открываешь приложение":["When you open the app","Wenn du die App öffnest"],
  "Файлы приложения отдаёт GitHub Pages. Как любой сервер, GitHub видит при этом твой IP-адрес.":["The app files come from GitHub Pages. Like any server, GitHub sees your IP address when they load.","Die Dateien der App kommen von GitHub Pages. Wie jeder Server sieht GitHub dabei deine IP-Adresse."],
  "Облако, только если ты вошёл":["Cloud, only if you sign in","Cloud, nur wenn du dich anmeldest"],
- "Тогда почта, профиль и тренировки хранятся на сервере Supabase, чтобы ты нашёл их на другом телефоне. Другие пользователи их не видят, у владельца приложения доступ к базе есть.":["Your e-mail, profile and workouts are then kept on a Supabase server, so you find them on another phone. Other users do not see them; the owner of the app has access to the database.","Dann liegen E-Mail, Profil und Trainings auf einem Server von Supabase, damit du sie auf einem anderen Handy wiederfindest. Andere Nutzer sehen sie nicht, der Betreiber der App hat Zugriff auf die Datenbank."],
+ "Тогда почта, профиль и тренировки хранятся на сервере Supabase, чтобы ты нашёл их на другом телефоне. Другие пользователи видят из них только то, что ты показываешь группе, у владельца приложения доступ к базе есть.":["Your e-mail, profile and workouts are then kept on a Supabase server, so you find them on another phone. Other users see only what you show your group; the owner of the app has access to the database.","Dann liegen E-Mail, Profil und Trainings auf einem Server von Supabase, damit du sie auf einem anderen Handy wiederfindest. Andere Nutzer sehen davon nur, was du deiner Gruppe zeigst, der Betreiber der App hat Zugriff auf die Datenbank."],
  "Удалить данные":["Delete your data","Daten löschen"],
  "С сервера: «Профиль → Облако → Удалить аккаунт». С телефона: удали приложение, а в браузере данные сайта.":["From the server: “Profile → Cloud → Delete account”. From the phone: delete the app, or the site data in the browser.","Vom Server: „Profil → Cloud → Konto löschen“. Vom Handy: App löschen, im Browser die Websitedaten."],
  "Кто отвечает":["Who is responsible","Verantwortlich"],
@@ -1037,7 +1099,7 @@ const TR={
  "Данные в браузере повреждены. Копия сохранена. Загрузи резервную копию: «Восстановить из файла»":["The data in the browser is damaged. A copy was kept. Load a backup: “Restore from file”","Die Daten im Browser sind beschädigt. Eine Kopie wurde gesichert. Lade ein Backup: „Aus Datei wiederherstellen“"],
  "Браузер не даёт хранить данные. Приложение не сможет сохранять тренировки":["The browser does not allow storing data. The app cannot save workouts","Der Browser erlaubt kein Speichern. Die App kann keine Trainings sichern"]
 };
-const PL={"подход":[["set","sets"],["Satz","Sätze"]],"тренировка":[["workout","workouts"],["Training","Trainings"]],"неделя":[["week","weeks"],["Woche","Wochen"]],"день":[["day","days"],["Tag","Tage"]],"тренажёр":[["machine","machines"],["Gerät","Geräte"]],"упражнение":[["exercise","exercises"],["Übung","Übungen"]],"рабочий подход":[["working set","working sets"],["Arbeitssatz","Arbeitssätze"]],"свой":[["of your own","of your own"],["eigenes","eigene"]]};
+const PL={"человек":[["person","people"],["Person","Personen"]],"подход":[["set","sets"],["Satz","Sätze"]],"тренировка":[["workout","workouts"],["Training","Trainings"]],"неделя":[["week","weeks"],["Woche","Wochen"]],"день":[["day","days"],["Tag","Tage"]],"тренажёр":[["machine","machines"],["Gerät","Geräte"]],"упражнение":[["exercise","exercises"],["Übung","Übungen"]],"рабочий подход":[["working set","working sets"],["Arbeitssatz","Arbeitssätze"]],"свой":[["of your own","of your own"],["eigenes","eigene"]]};
 function T(s,...a){
   let o=s;
   if(LANG!=="ru"){const r=TR[s]; if(r) o=r[LANG==="en"?0:1]||s}
@@ -1444,6 +1506,7 @@ const cloud={
     try{j=await r.json()}catch(e){}
     const known={email_address_not_authorized:T("Вход по почте пока открыт не для всех адресов. Без входа всё работает так же, данные остаются на телефоне."),
       over_email_send_rate_limit:T("Сейчас отправлено слишком много писем. Попробуй через час."),otp_expired:T("Код неверный или уже не действует. Проверь его или запроси новый."),
+      anonymous_provider_disabled:T("Без почты вступить пока нельзя. Войди по почте: «Профиль → Облако»."),
       email_address_invalid:T("Такой адрес почты не подходит. Проверь, нет ли опечатки."),validation_failed:T("Такой адрес почты не подходит. Проверь, нет ли опечатки.")}[j&&(j.error_code||j.code)];
     if(!r.ok) throw cerr(known?known:r.status===429?T("Слишком много попыток. Подожди минуту и попробуй снова"):r.status>=500?T("Сервер не смог отправить письмо. Попробуй позже ({0})",r.status):(j&&(j.msg||j.error_description||j.message))||T("Ошибка входа ({0})",r.status),r.status);
     return j;
@@ -1454,6 +1517,9 @@ const cloud={
     this.save();
   },
   async sendCode(email){await this.authCall("otp",{email,create_user:true})},
+  /* a member of a group needs no e-mail: the server makes a nameless account that lives on this phone only */
+  async guest(){this.setAuth(await this.authCall("signup",{data:{}}))},
+  isGuest(){return this.signedIn()&&!this.st.auth.email},
   async verify(email,code){this.setAuth(await this.authCall("verify",{type:"email",email,token:code}))},
   async token(force){
     const a=this.st.auth; if(!a) throw cerr(T("Не выполнен вход"),401);
@@ -1535,9 +1601,75 @@ const cloud={
     const a=this.st.auth;
     if(a) fetch(CLOUD.url+"/auth/v1/logout",{method:"POST",headers:{apikey:CLOUD.key,Authorization:"Bearer "+a.access}}).catch(()=>{});
     /* local data stays; the next login merges from scratch */
-    this.st={auth:null,since:null,dw:{},del:{},dp:0,last:0}; this.err=""; this.save();
+    this.st={auth:null,since:null,dw:{},del:{},dp:0,last:0}; this.err=""; this.save(); group.reset();
   }
 };
+
+/* ---------- group: people who agreed to show each other how they train ----------
+   Everything goes through the functions in supabase/schema.sql: my_group() hands out name, program and the workouts of the
+   last 8 weeks, never body weight, height, age or e-mail. Other people's data stays in memory and is not written to the phone. */
+const group={
+  d:undefined, at:0, busy:false, joining:false, err:"", code:"",      /* d: undefined = not asked yet, null = in no group */
+  reset(){this.d=undefined; this.at=0; this.err=""},
+  shown(){return S.tab==="progress"&&S.view==="group"&&!!S.profile},
+  async load(force){
+    if(!cloud.signedIn()){this.reset(); return}
+    if(this.busy||(!force&&this.d!==undefined&&Date.now()-this.at<60000)) return;
+    const uid=cloud.st.auth.uid; this.busy=true; this.err="";
+    try{const raw=await cloud.api("GET","rpc/my_group"), d=parseGroup(raw); if(cloud.st.auth&&cloud.st.auth.uid===uid){this.d=d; this.at=Date.now()}
+      /* no e-mail and no group any more (removed or dissolved): nobody needs the copy on the server */
+      if(raw===null&&cloud.isGuest()&&!this.joining) await cloud.wipe()}
+    catch(e){this.err=this.say(e)}
+    this.busy=false; if(this.shown()) render();
+  },
+  say(e){
+    return {group_not_found:T("Такого кода нет. Проверь буквы и цифры."),group_full:T("В этой группе уже 30 человек, больше нельзя."),already_in_group:T("Ты уже в группе. Сначала выйди из неё.")}[e.message]
+      ||(e.status===404?T("Группы на сервере пока не включены."):e.message);
+  },
+  async join(code){
+    let fresh=false; this.joining=true;
+    try{
+      if(!cloud.signedIn()){await cloud.guest(); fresh=true}
+      await cloud.api("POST","rpc/join_group",{group_code:code}); fresh=false;
+    }catch(e){
+      if(fresh) try{await cloud.wipe()}catch(x){cloud.signOut()}   /* a wrong code leaves nothing behind */
+      throw e;
+    }finally{this.joining=false}
+    if(S.demo){S.demo=false;S.workouts=[]}
+    await cloud.sync(); await this.load(true);
+  },
+  /* somebody without an e-mail was on the server only for the group, so leaving deletes the copy there */
+  async leave(){if(cloud.isGuest()) await cloud.wipe(); else await cloud.api("POST","rpc/leave_group",{}); this.reset(); if(cloud.signedIn()) this.d=null}
+};
+/* rows from the server are untrusted: the same checks as for a backup file */
+function parseGroup(o){
+  if(!isO(o)||!Array.isArray(o.members)) return null;
+  const members=o.members.filter(m=>isO(m)&&typeof m.id==="string"&&/^[\w-]{1,64}$/.test(m.id)).map(m=>{
+    const name=typeof m.name==="string"&&m.name.trim()?m.name:T("Без имени");
+    const p=parseBackup(JSON.stringify({app:"iron-level",version:BACKUP_V,profile:{name,bw:75,custom:m.custom,program:m.program},workouts:Array.isArray(m.workouts)?m.workouts:[]}));
+    return {id:m.id,owner:m.owner===true,name:p.profile.name,program:p.profile.program,custom:p.profile.custom,workouts:p.workouts};
+  });
+  return {name:String(o.name||"").slice(0,40),owner:o.owner===true,code:typeof o.code==="string"&&/^[A-Z0-9]{8}$/.test(o.code)?o.code:"",members};
+}
+/* how somebody trained in the last 4 weeks. Bodyweight is not known for others, so 75 kg stands in for it:
+   it only decides which sets were work, not what is shown */
+const GRP_DAYS=28;
+function trainStats(workouts,exOf,now){
+  const from=addDays(now,-GRP_DAYS), ws=workouts.filter(w=>w.date<=now).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const val=(e,s)=>e1rm(e.bw?75+(+s.w||0):e.assist?Math.max(0,75-(+s.w||0)):+s.w||0,+s.r), best={}, ex={}, sets={}, days=new Set();
+  for(const w of ws) for(const x of w.exercises||[]){const e=exOf(x.ex); if(e) for(const s of x.sets||[]) if(+s.r>0){const v=val(e,s); if(!best[x.ex]||v>best[x.ex].v) best[x.ex]={v,w:+s.w||0,r:+s.r}}}
+  let total=0; const span=ws.length?Math.min(GRP_DAYS,Math.round((parseD(now)-parseD(ws[ws.length-1].date))/864e5)+1):0, weeks=Math.max(1,span/7);
+  for(const w of ws) if(w.date>from) for(const x of w.exercises||[]){
+    const e=exOf(x.ex); if(!e) continue;
+    for(const s of x.sets||[]) if(+s.r>0&&val(e,s)>=best[x.ex].v*WORK){
+      const o=ex[x.ex]||(ex[x.ex]={id:x.ex,n:e.n,g:e.g,sets:0,lo:1e9,hi:0,best:best[x.ex]});
+      o.sets++; o.lo=Math.min(o.lo,+s.r); o.hi=Math.max(o.hi,+s.r); sets[e.g]=(sets[e.g]||0)+1; total++; days.add(w.date);
+    }
+  }
+  return {days:days.size/weeks, total:total/weeks, sets:Object.fromEntries(GROUP_KEYS.map(g=>[g,(sets[g]||0)/weeks])),
+    ex:Object.values(ex).map(o=>({...o,sets:o.sets/weeks})).sort((a,b)=>b.sets-a.sets), last:ws.length?ws[0].date:null};
+}
+const exFor=m=>{const own=Object.fromEntries(m.custom.map(c=>[c.id,c])); const base=Object.fromEntries(EX.map(e=>[e.id,e])); return id=>base[id]||own[id]};
 
 /* ---------- backup: profile + log as one JSON file; everything derived is recomputed on load ---------- */
 const BACKUP_V=3;
@@ -1980,7 +2112,7 @@ const INTRO = [
  {t:"Опыт и уровни",p:"Уровень показывает, сколько ты тренировался. Он считается по журналу: удалишь тренировку, и опыт честно уменьшится.",
   rows:[["Рабочий подход","+"+XP.set+" XP"],["Рекорд в упражнении","+"+XP.pr+" XP"],["Тренировка завершена","+"+XP.done+" XP"],["Задание на сегодня","+"+XP.quest+" XP"],["2-й и 3-й день за неделю","+"+XP.week[2]+" / +"+XP.week[3]+" XP"],["Серия","недели подряд с двумя и больше тренировками"]]},
  {t:"Твой зал и данные",p:"Записи хранятся только на этом телефоне. Время от времени сохраняй копию в файл.",
-  rows:[["Карта зала","на вкладке «Тренировка», на весь экран: двигай и приближай пальцами, нажми на тренажёр и начни упражнение"],["Разметить зал","на карте: перетащи и поверни тренажёры, как они стоят в твоём зале, и сохрани в файл"],["Мой зал","убери тренажёры, которых нет, и добавь свои"],["Сохранить в файл","резервная копия в «Файлы» или iCloud"],["Загрузить из файла","перенос на новый телефон"],["ИИ-тренер","разбор тренировок, когда приложение открыто в Claude"]]}
+  rows:[["Карта зала","на вкладке «Тренировка», на весь экран: двигай и приближай пальцами, нажми на тренажёр и начни упражнение"],["Разметить зал","на карте: перетащи и поверни тренажёры, как они стоят в твоём зале, и сохрани в файл"],["Мой зал","убери тренажёры, которых нет, и добавь свои"],["Сохранить в файл","резервная копия в «Файлы» или iCloud"],["Загрузить из файла","перенос на новый телефон"],window.claude?["ИИ-тренер","разбор тренировок, когда приложение открыто в Claude"]:["Группа","«Прогресс → Группа»: вступи по коду и сравни свои тренировки с другими"]]}
 ];
 function viewIntro(){
   const i=S.intro, sl=INTRO[i], last=i===INTRO.length-1;
@@ -2041,16 +2173,17 @@ function viewShareSheet(){
     <svg class="qr" viewBox="-4 -4 37 37" role="img" aria-label="${T("QR-код со ссылкой на Iron Level")}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="37" height="37" rx="2" fill="#fff"/><path d="${QR_PATH}" fill="#000"/></svg>
     <p class="meta" style="text-align:center;overflow-wrap:anywhere">${APP_URL.replace("https://","")}</p>
     <button class="btn primary block" data-act="share-link">${T("Отправить ссылку")}</button>
-    <p class="meta">${T("У каждого свой персонаж и свои записи: чужие никто не видит.")}</p>`);
+    <p class="meta">${T("У каждого свой персонаж и свои записи. Чужие видны только внутри группы, в которую человек вступил сам.")}</p>`);
 }
 function viewPrivSheet(){
   const li=(a,b)=>`<div class="li" style="align-items:flex-start"><span class="grow"><span style="font-weight:500;display:block">${a}</span><span class="meta">${b}</span></span></div>`;
   return sheetBox(`${sheetHead(T("Данные и приватность"))}
     <div class="list">${
-    li(T("На твоём телефоне"),T("Имя персонажа, пол, вес, рост, возраст и тренировки. Без входа в облако они никуда не отправляются."))}${
+    li(T("На твоём телефоне"),T("Имя персонажа, пол, вес, рост, возраст и тренировки. Без облака и группы они никуда не отправляются."))}${
     li(T("Без рекламы и слежки"),T("В приложении нет рекламы и счётчиков посещений."))}${
     li(T("Когда ты открываешь приложение"),T("Файлы приложения отдаёт GitHub Pages. Как любой сервер, GitHub видит при этом твой IP-адрес."))}${
-    cloudOn()?li(T("Облако, только если ты вошёл"),T("Тогда почта, профиль и тренировки хранятся на сервере Supabase, чтобы ты нашёл их на другом телефоне. Другие пользователи их не видят, у владельца приложения доступ к базе есть."))
+    cloudOn()?li(T("Облако, только если ты вошёл"),T("Тогда почта, профиль и тренировки хранятся на сервере Supabase, чтобы ты нашёл их на другом телефоне. Другие пользователи видят из них только то, что ты показываешь группе, у владельца приложения доступ к базе есть."))
+      +li(T("Группа, только если ты вступил"),T("Участники видят твоё имя, программу и тренировки за последние 8 недель. Вес тела, рост, возраст и почту они не видят. Когда ты выходишь, доступ сразу закрывается."))
       +li(T("Удалить данные"),T("С сервера: «Профиль → Облако → Удалить аккаунт». С телефона: удали приложение, а в браузере данные сайта.")):""}${
     APP_CONTACT?li(T("Кто отвечает"),`${esc(APP_CONTACT.name)}<br><a class="mail" href="mailto:${esc(APP_CONTACT.mail)}">${esc(APP_CONTACT.mail)}</a>`):""}</div>`);
 }
@@ -2467,6 +2600,7 @@ function viewSheet(){
   if(S.sheet.mode==="inst") return viewInstSheet();
   if(S.sheet.mode==="share") return viewShareSheet();
   if(S.sheet.mode==="priv") return viewPrivSheet();
+  if(S.sheet.mode==="member") return viewMemberSheet();
   if(S.sheet.mode==="gym") return viewGymSheet();
   if(S.sheet.mode==="map") return viewMapSheet();
   if(S.sheet.mode==="prog") return viewProgSheet();
@@ -3170,7 +3304,67 @@ function histRow(w,canDelete=true){
   </div>`;
 }
 
+/* my own numbers or the group's */
+const progSeg=()=>cloudOn()&&!window.claude?`<div class="seg" role="group" aria-label="${T("Чей прогресс")}">${[["me",T("Ты")],["group",T("Группа")]].map(([k,n])=>`<button data-act="prog-view" data-v="${k}" aria-pressed="${(S.view||"me")===k}">${n}</button>`).join("")}</div>`:"";
+/* two bars per muscle group: me white, the others grey */
+function cmpRows(me,other,name){
+  const max=Math.max(1,...GROUP_KEYS.flatMap(g=>[me[g],other[g]])), w=v=>Math.round(100*v/max);
+  return `<div class="groups-list">${GROUP_KEYS.map(g=>`<div class="g-row" style="grid-template-columns:68px minmax(0,1fr) 56px"><span>${GROUPS[g]}</span><div class="cmp" aria-hidden="true"><div class="track white"><i style="width:${w(me[g])}%"></i></div><div class="track"><i style="width:${w(other[g])}%;background:#8a8a87"></i></div></div><span aria-label="${T("ты {0}, {1} {2}",Math.round(me[g]),name,Math.round(other[g]))}">${Math.round(me[g])} · ${Math.round(other[g])}</span></div>`).join("")}</div>
+    <div class="key"><span><i style="background:var(--text)"></i>${T("Ты")}</span><span><i style="background:#8a8a87"></i>${name}</span></div>`;
+}
+const setTxt=(e,w,r)=>e.bw?(w?"+"+fmtW(w)+" × ":"")+r:fmtW(w)+" × "+r;
+const perWeek=t=>T("В неделю: {0}, {1}",fmt(t.days,t.days%1?1:0)+" "+plural(Math.round(t.days*10)/10,"день","дня","дней"),Math.round(t.total)+" "+plural(Math.round(t.total),"подход","подхода","подходов"));
+function viewGroup(){
+  const g=group.d, err=group.err?`<p role="alert" style="color:var(--negative);font-size:13px">${esc(group.err)}</p>`:"";
+  const head=(h,sub)=>`<div class="titlerow"><div class="grow"><h1>${h}</h1><p class="sub" style="font-size:13px">${sub}</p></div></div>${progSeg()}`;
+  if(cloud.signedIn()&&g===undefined) return `<div class="stack">${head(T("Группа"),"")}<div class="card">${err||`<p class="sub">${T("Загружаю…")}</p>`}${err?`<button class="btn" data-act="grp-load" style="align-self:flex-start">${T("Повторить")}</button>`:""}</div></div>`;
+  if(!g) return `<div class="stack">${head(T("Группа"),T("Смотрите друг у друга, кто как тренируется, и сравнивайте со своим планом."))}
+    <div class="card"><h2>${T("Вступить")}</h2>
+      <p class="sub" style="font-size:13px">${T("Код даёт тот, кто собрал группу. Почта не нужна.")}</p>${err}
+      <div class="field"><label for="g-code">${T("Код группы")}</label><input id="g-code" name="group-code" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD-2345" value="${esc(group.code)}"></div>
+      <p class="meta">${T("Группа увидит твоё имя, программу и тренировки за последние 8 недель: дни, упражнения, веса и повторы. Вес тела, рост, возраст и почту она не увидит. Для этого профиль и тренировки хранятся на сервере. Выйти можно в любой момент, и доступ сразу закроется.")}</p>
+      <button class="btn primary block" data-act="grp-join">${T("Согласен, вступить")}</button></div>
+    <div class="card"><h2>${T("Собрать свою")}</h2>
+      ${cloud.signedIn()&&!cloud.isGuest()?`<p class="sub" style="font-size:13px">${T("Ты получишь код и отправишь его тем, кого хочешь позвать. Участники видят тренировки друг друга, и твои тоже.")}</p>
+      <div class="field"><label for="g-name">${T("Название")}</label><input id="g-name" name="group-name" maxlength="40" autocomplete="off" spellcheck="false" value="Iron Level"></div>
+      <button class="btn" data-act="grp-new" style="align-self:flex-start">${T("Создать группу")}</button>`
+      :`<p class="sub" style="font-size:13px">${T("Чтобы собрать группу, войди по почте: «Профиль → Облако». Тогда она не пропадёт при смене телефона.")}</p>`}</div></div>`;
+  const now=today(), mine=trainStats(S.workouts,id=>EXM[id],now), all=g.members.map(m=>({m,t:trainStats(m.workouts,exFor(m),now)})), act=all.filter(x=>x.t.total>0);
+  const avg=Object.fromEntries(GROUP_KEYS.map(k=>[k,act.length?act.reduce((a,x)=>a+x.t.sets[k],0)/act.length:0]));
+  const gap=GROUP_KEYS.filter(k=>Math.round(avg[k])-Math.round(mine.sets[k])>=2).sort((a,b)=>(avg[b]-mine.sets[b])-(avg[a]-mine.sets[a]))[0];
+  const by=new Map(); for(const x of act) for(const e of x.t.ex) if(EXM[e.id]&&EXM[e.id].z!=="custom"){const o=by.get(e.id)||{id:e.id,who:0,sets:0}; o.who++; o.sets+=e.sets; by.set(e.id,o)}
+  const pop=[...by.values()].sort((a,b)=>b.who-a.who||b.sets-a.sets).slice(0,10), have=new Set(mine.ex.map(e=>e.id));
+  const n=g.members.length+1, link=g.code.slice(0,4)+"-"+g.code.slice(4);
+  const invite=g.code?`<div class="card"><div class="row between"><h2>${T("Код группы")}</h2><span class="num" style="font-weight:600;letter-spacing:.04em">${link}</span></div>
+      <button class="btn block" data-act="grp-invite">${T("Пригласить")}</button><p class="meta">${T("Кто знает код, может вступить. Давай его только тем, кого хочешь видеть в группе.")}</p></div>`:"";
+  return `<div class="stack">${head(esc(g.name),n+" "+plural(n,"человек","человека","человек"))}${err}
+    ${all.length?"":invite}
+    ${act.length?`<div class="card"><div class="tight" style="gap:2px"><h2>${T("Рабочие подходы в неделю")}</h2><span class="meta">${T("Среднее за последние 4 недели")}</span></div>
+      ${cmpRows(mine.sets,avg,T("Группа"))}
+      <p class="sub" style="font-size:13px">${gap?T("Самая большая разница: {0}. У тебя {1}, у группы {2}.",low(GROUPS[gap]),Math.round(mine.sets[gap]),Math.round(avg[gap])):T("По подходам ты не отстаёшь от группы ни в одной группе мышц.")}</p></div>`:""}
+    <div class="card"><h2>${T("Участники")}</h2>${all.length?`<div class="list">${all.map(({m,t})=>`<button class="li" data-act="grp-m" data-id="${esc(m.id)}" style="width:100%;text-align:left"><span class="grow"><span class="t">${esc(m.name)}</span><span class="s num">${t.total?perWeek(t):T("За 4 недели тренировок нет")}</span></span><span class="meta num">${t.last?relDate(t.last):""}</span></button>`).join("")}</div>`:`<p class="sub">${T("Пока здесь только ты. Отправь код тем, с кем тренируешься.")}</p>`}</div>
+    ${pop.length?`<div class="card"><div class="tight" style="gap:2px"><h2>${T("Что делает группа")}</h2><span class="meta">${T("Сколько человек и сколько подходов в неделю")}</span></div><div class="list">${pop.map(o=>`<div class="li">${exGear(o.id)}<span class="grow"><span class="t">${esc(EXM[o.id].n)}</span><span class="s num">${T("{0} из {1} · {2}",o.who,act.length,Math.max(1,Math.round(o.sets/o.who))+" "+plural(Math.max(1,Math.round(o.sets/o.who)),"подход","подхода","подходов"))}</span></span>${have.has(o.id)?"":`<span class="pill">${T("ты не делаешь")}</span>`}</div>`).join("")}</div></div>`:""}
+    ${all.length?invite:""}
+    ${S.confirm==="grp-leave"?`<div class="card"><p class="sub">${g.owner?T("Группа распустится для всех. Твои тренировки останутся у тебя."):cloud.isGuest()?T("Группа больше не увидит твои тренировки, и копия на сервере удалится. На телефоне всё останется."):T("Группа больше не увидит твои тренировки. У тебя всё останется.")}</p><div class="row"><button class="btn danger" data-act="grp-leave-yes">${g.owner?T("Распустить"):T("Выйти@@группа")}</button><button class="btn ghost" data-act="grp-keep">${T("Отмена")}</button></div></div>`
+      :`<button class="btn ghost" data-act="grp-leave">${g.owner?T("Распустить группу"):T("Выйти из группы")}</button>`}</div>`;
+}
+/* one member: the same four weeks next to mine, then the last workouts set by set */
+function viewMemberSheet(){
+  const m=group.d&&group.d.members.find(x=>x.id===S.sheet.id); if(!m) return "";
+  const now=today(), of=exFor(m), t=trainStats(m.workouts,of,now), mine=trainStats(S.workouts,id=>EXM[id],now), my=new Map(mine.ex.map(e=>[e.id,e])), pr=PRM[m.program];
+  const logs=[...m.workouts].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,8);
+  return sheetBox(`${sheetHead(esc(m.name),pr&&!pr.own?esc(pr.n):"")}
+    ${t.total?`<p class="sub num">${perWeek(t)}</p>
+    <h3>${T("Рабочие подходы в неделю")}</h3>${cmpRows(mine.sets,t.sets,esc(m.name))}
+    <h3>${T("Упражнения за последние 4 недели")}</h3>
+    <div class="list">${t.ex.slice(0,15).map(e=>{const x=of(e.id), o=my.get(e.id), n=Math.max(1,Math.round(e.sets));return `<div class="li"><span class="grow"><span class="t">${esc(x.n)}</span><span class="s num">${T("В неделю {0}, повторы {1}",n+" "+plural(n,"подход","подхода","подходов"),e.lo===e.hi?e.lo:e.lo+"–"+e.hi)}</span></span><span class="fig"><span style="font-weight:500;display:block">${setTxt(x,e.best.w,e.best.r)}</span><span class="meta">${o?T("ты {0}",setTxt(EXM[e.id],o.best.w,o.best.r)):T("ты не делаешь")}</span></span></div>`}).join("")}</div>
+    <p class="meta">${T("Справа лучший подход за 8 недель: вес в кг × повторы.")}</p>`:`<p class="sub">${T("За 4 недели тренировок нет")}</p>`}
+    ${logs.length?`<h3>${T("Последние тренировки")}</h3><div class="list">${logs.map(w=>`<div class="li" style="align-items:flex-start"><span class="grow"><span style="font-weight:500;display:block">${relDate(w.date)}</span>${w.exercises.map(x=>{const e=of(x.ex), ss=x.sets.filter(s=>+s.r>0);return e&&ss.length?`<span class="meta num" style="display:block">${esc(e.n)}: ${ss.map(s=>setTxt(e,+s.w||0,+s.r)).join(", ")}</span>`:""}).join("")}</span></div>`).join("")}</div>`:""}
+    ${group.d.owner?(S.confirm==="grp-rm"?`<p class="meta">${T("Убрать {0} из группы? Код группы при этом сменится.",esc(m.name))}</p><div class="row"><button class="btn danger" data-act="grp-rm-yes" data-id="${esc(m.id)}">${T("Убрать")}</button><button class="btn ghost" data-act="grp-keep">${T("Отмена")}</button></div>`
+      :`<button class="link" data-act="grp-rm" style="align-self:flex-start">${T("Убрать из группы")}</button>`):""}`);
+}
 function viewProgress(){
+  if(S.view==="group"&&progSeg()) return viewGroup();
   const d=D; const now=today();
   const days = S.period==="4w"?28:S.period==="3m"?91:100000;
   const from = addDays(now,-days);
@@ -3192,6 +3386,7 @@ function viewProgress(){
   const lowG = GROUP_KEYS.reduce((m,k)=>(load[k]||0)<(load[m]||0)?k:m,GROUP_KEYS[0]);
   return `<div class="stack">
     <div class="titlerow"><div class="grow"><h1>${T("Прогресс")}</h1><p class="sub" style="font-size:13px">${rows.length&&rows[0].delta!=null?T("Быстрее всего растёт {0}: {1} кг к расчётному максимуму за период.",esc(low(rows[0].e.n)),sign(rows[0].delta,1)):rows.length?T("Первые записи есть. Сравнение появится, когда пройдёт период."):T("Здесь появятся твои веса и объём.")}</p></div></div>
+    ${progSeg()}
     <div class="seg" role="group" aria-label="${T("Период")}">${[["4w",T("4 недели")],["3m",T("3 месяца")],["all",T("Всё время")]].map(([k,n])=>`<button data-period="${k}" aria-pressed="${S.period===k}">${n}</button>`).join("")}</div>
     <div class="kpis three">
       <div><div class="kpi-l">${T("Тренировок")}</div><div class="kpi-v">${ws.length}</div></div>
@@ -3229,9 +3424,9 @@ function viewCloud(){
   if(!cloudOn()) return "";
   const c=S.cloud||{step:"email"}, a=cloud.st.auth;
   if(cloud.signedIn()) return `<div class="card"><h2>${T("Облако")}</h2>
-    <p class="sub" style="font-size:13px">${T("Тренировки и профиль копируются на сервер и подтягиваются на других устройствах. Вход: {0}.",esc(a.email))}</p>
+    <p class="sub" style="font-size:13px">${cloud.isGuest()?T("Тренировки и профиль копируются на сервер для твоей группы. Вход без почты: на другой телефон они не перейдут, для этого сохрани копию в файл."):T("Тренировки и профиль копируются на сервер и подтягиваются на других устройствах. Вход: {0}.",esc(a.email))}</p>
     <p class="meta" id="cloud-status" role="status">${esc(cloud.status())}</p>
-    <div class="row"><button class="btn" data-act="cloud-sync">${T("Синхронизировать")}</button><button class="btn ghost" data-act="cloud-out">${T("Выйти")}</button></div>
+    <div class="row"><button class="btn" data-act="cloud-sync">${T("Синхронизировать")}</button>${cloud.isGuest()?"":`<button class="btn ghost" data-act="cloud-out">${T("Выйти")}</button>`}</div>
     ${S.confirm==="wipe"?`<p class="meta">${T("Удалить с сервера почту, профиль и все тренировки? На этом телефоне они останутся.")}</p><div class="row"><button class="btn danger" data-act="cloud-del-yes">${T("Удалить аккаунт")}</button><button class="btn ghost" data-act="cloud-keep">${T("Отмена")}</button></div>`
       :`<button class="link" data-act="cloud-del" style="align-self:flex-start">${T("Удалить аккаунт")}</button>`}</div>`;
   return `<div class="card"><h2>${T("Облако")}</h2>
@@ -3348,7 +3543,7 @@ document.addEventListener("click",async ev=>{
   const t=ev.target.closest("[data-act],[data-tab],[data-add-ex],[data-libg],[data-cg],[data-period],[data-onb-sex],[data-psex],[data-prog],[data-pday],[data-figview],[data-tier],[data-spot],[data-map-ex],[data-lang]");
   if(!t) return;
   if(t.dataset.act==="close-sheet" && t.classList.contains("sheet-bg") && ev.target.closest("[data-stop]")) return;
-  if(t.dataset.tab){S.tab=t.dataset.tab;S.summary=null;S.confirm=null;S.sheet=null;render();window.scrollTo(0,0);return}
+  if(t.dataset.tab){S.tab=t.dataset.tab;S.summary=null;S.confirm=null;S.sheet=null;render();window.scrollTo(0,0);if(group.shown()) group.load();return}
   if(t.dataset.lang){keepOnb();setLang(t.dataset.lang);return}
   if(t.dataset.onbSex){S.onb=Object.assign(readOnb(),{sex:t.dataset.onbSex});render();return}
   if(t.dataset.prog!==undefined){const id=t.dataset.prog||null;S.profile.program=id;S.pday=null;store.saveProfile(S.profile);render();toast(id?T("Программа: {0}",PRM[id].n):T("Без программы"));return}
@@ -3464,6 +3659,28 @@ document.addEventListener("click",async ev=>{
     case "cloud-sync": cloud.sync(); break;
     case "cloud-del": keepOnb(); S.confirm="wipe"; render(); break;
     case "cloud-keep": keepOnb(); render(); break;
+    case "prog-view": S.view=t.dataset.v; group.err=""; render(); window.scrollTo(0,0); if(group.shown()) group.load(); break;
+    case "grp-load": group.err=""; render(); group.load(true); break;
+    case "grp-keep": render(); break;
+    case "grp-m": S.sheet={mode:"member",id:t.dataset.id}; render(); break;
+    case "grp-join":{
+      group.code=$("#g-code").value; const code=group.code.toUpperCase().replace(/[^A-Z0-9]/g,"");
+      if(code.length!==8){group.err=T("В коде 8 букв и цифр, например ABCD-2345."); render(); break}
+      t.disabled=true; group.err="";
+      try{await group.join(code); group.code=""; toast(T("Ты в группе"))}catch(e){group.err=group.say(e)}
+      render(); window.scrollTo(0,0); break}
+    case "grp-new":{
+      const n=$("#g-name").value; t.disabled=true; group.err="";
+      try{await cloud.api("POST","rpc/create_group",{group_name:n}); cloud.sync(); await group.load(true); toast(T("Группа создана"))}catch(e){group.err=group.say(e)}
+      render(); window.scrollTo(0,0); break}
+    case "grp-invite":{
+      const c=group.d.code, text=T("Тренируйся вместе со мной в Iron Level. Открой {0}, поставь приложение на экран телефона, создай персонажа и введи код {1} на вкладке «Прогресс → Группа».",APP_URL,c.slice(0,4)+"-"+c.slice(4));
+      try{if(navigator.share){await navigator.share({text});break}}catch(e){if(e&&e.name==="AbortError") break}
+      try{await navigator.clipboard.writeText(text);toast(T("Приглашение скопировано"))}catch(e){toast(c)} break}
+    case "grp-leave": S.confirm="grp-leave"; render(); break;
+    case "grp-leave-yes": t.disabled=true; try{await group.leave(); toast(T("Ты вышел из группы"))}catch(e){group.err=group.say(e)} render(); window.scrollTo(0,0); break;
+    case "grp-rm": S.confirm="grp-rm"; render(); break;
+    case "grp-rm-yes": t.disabled=true; try{await cloud.api("POST","rpc/remove_member",{member:t.dataset.id}); S.sheet=null; await group.load(true)}catch(e){toast(group.say(e))} render(); break;
     case "cloud-del-yes":{
       keepOnb(); t.disabled=true;
       try{const all=await cloud.wipe(); S.cloud=null; toast(all?T("Аккаунт удалён. Данные на телефоне остались"):T("Тренировки и профиль удалены с сервера. Адрес почты для входа там пока остался"))}catch(e){toast(e.message)}
@@ -3612,6 +3829,7 @@ window.ironLevelCore={cleanLoaded,GROUP_KEYS,XP,levelNeed,cleanSchedule,schedOf,
 window.ironLevelBackup={makeBackup,parseBackup};
 window.ironLevelCloud={cloudMerge,cloud,store,S};
 window.ironLevelShare={url:APP_URL,qr:QR_PATH};
+window.ironLevelGroup={group,parseGroup,trainStats,exFor};
 window.ironLevelMap={spots:GYM_MAP.machines.filter(canTap).map(m=>({id:m.id,ex:mEx(m)})),kinds:Object.keys(GM_KIND),art:GM_ART,kindArt,exArt:id=>EX_ART[id],add:GM_ADD,models:GYM_MODELS,kindEx:Object.fromEntries(Object.entries(GM_KIND).map(([k,v])=>[k,v.ex||[]])),parseMap,makeMapFile,mapStore,machines:GYM_MAP.machines};
 window.ironLevelInsights={groupRank,strengthRank,strengthOf:(id,max,bw,sex)=>strengthOf(EXM[id],max,bw,sex),overall,e1rm,recovery,figMix,figBuild,figLevels,figure,paintFigs,loadW,catalog:EX.map(e=>({id:e.id,g:e.g,z:e.z}))};
 window.ironLevelPlan={repRange,rangeFor,nextPlan,rowsAt,repsAt,stepFor,planSets,planText};
@@ -3667,11 +3885,12 @@ window.ironLevelLang={
   if(S.profile&&!introSeen.get()) S.intro=0;
   S.map=mapStore.get();
   cloud.load();
+  if(cloud.isGuest()) group.load();
   if(cloudOn()&&!cloud.signedIn()&&cloud.ask.get()) S.cloud={step:"code",email:cloud.ask.get()};
   render();
   /* back from the background or the network: catch up (sync() does nothing when signed out) */
   cloud.sync();
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible") cloud.sync()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){cloud.sync(); if(S.profile&&group.shown()) group.load()}});
   window.addEventListener("online",()=>cloud.sync());
   if(store.broken) toast(T("Данные в браузере повреждены. Копия сохранена. Загрузи резервную копию: «Восстановить из файла»"));
   else if(store.blocked) toast(T("Браузер не даёт хранить данные. Приложение не сможет сохранять тренировки"));

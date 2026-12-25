@@ -30,7 +30,7 @@ Die App meldet per **Code aus der E-Mail** an, nicht per Link (ein Link würde i
      ```
    Das Template «Confirm sign up» genauso ändern (gleicher Betreff, gleicher Text), denn der erste Login läuft darüber. (Im Projekt am 2026-11-11 so eingetragen.)
 3. «Authentication» → «URL Configuration»: Als «Site URL» `https://rs853211-dot.github.io/iron-level/` eintragen.
-4. Hinweis zum Versand: Der eingebaute Mailversand von Supabase ist stark begrenzt (2 Mails pro Stunde, Stand Dezember 2026) und liefert nur an Adressen im Projektteam. Für dich als Besitzer reicht das. Damit sich auch andere anmelden können, Abschnitt 6 erledigen.
+4. Hinweis zum Versand: Der eingebaute Mailversand von Supabase ist stark begrenzt (2 Mails pro Stunde, Stand Dezember 2026) und liefert nur an Adressen im Projektteam. Für dich als Besitzer reicht das. Damit sich auch andere per E-Mail anmelden können, Abschnitt 7 erledigen.
 
 ## 4. Schlüssel in die App eintragen
 
@@ -45,7 +45,19 @@ Die App meldet per **Code aus der E-Mail** an, nicht per Link (ein Link würde i
 3. Auf einem zweiten Gerät (oder im Browser) anmelden: Die Daten erscheinen dort.
 4. Eine Einheit auf Gerät A löschen: Sie verschwindet auf Gerät B nach der nächsten Synchronisation.
 
-## 6. Login für alle öffnen (vor dem Verteilen, ca. 10 Minuten)
+## 6. Gruppe einschalten (ca. 3 Minuten)
+
+In der App unter «Fortschritt → Gruppe» sehen die Mitglieder einer Gruppe, wie die anderen trainieren. Wer beitritt, braucht nur den Gruppencode und keine E-Mail. Dafür im Supabase-Projekt einmal:
+
+1. «SQL Editor» → «New query»: den ganzen Inhalt von `supabase/schema.sql` einfügen und «Run» drücken. Das Skript darf mehrfach laufen, vorhandene Daten bleiben. Neu darin sind die Gruppen und `delete_my_account()` für «Konto löschen».
+2. «Authentication» → «Sign In / Providers» → «Allow anonymous sign-ins» einschalten und speichern. Damit bekommt ein Mitglied ohne E-Mail ein namenloses Konto, das nur auf seinem Handy gilt.
+3. In der App mit der eigenen E-Mail anmelden, «Fortschritt → Gruppe → Gruppe gründen», dann «Einladen».
+
+Was die Gruppe sieht: Name, Programm, Trainings der letzten 8 Wochen. Nicht: Körpergewicht, Größe, Alter, E-Mail. Der Gründer kann Mitglieder entfernen, der Code ändert sich dabei. Tritt er aus, löst sich die Gruppe auf. Höchstens 30 Personen.
+
+## 7. E-Mail-Login für andere öffnen (nur bei Bedarf, ca. 10 Minuten)
+
+Für die Gruppe ist das nicht nötig. Es lohnt sich, wenn auch andere ihre Daten in der Cloud sichern oder eine eigene Gruppe gründen sollen.
 
 Ohne diesen Schritt bekommt nur das Projektteam einen Code. Alle anderen sehen den Hinweis, dass der Login noch nicht offen ist, und nutzen die App ohne Cloud. Verloren geht dabei nichts.
 
@@ -58,8 +70,7 @@ Der einfachste Weg ohne eigene Domain ist ein eigenes Gmail-Konto nur für die A
    - Host: `smtp.gmail.com`, Port: `587` (für kostenlose Gmail-Konten zuverlässiger als 465)
    - Username: die Gmail-Adresse, Password: das App-Passwort
 4. «Authentication» → «Rate Limits»: Mails pro Stunde auf `100` setzen.
-5. «SQL Editor»: `supabase/schema.sql` noch einmal ausführen. Neu darin ist `delete_my_account()`, damit «Konto löschen» in der App auch die Login-Adresse entfernt.
-6. Prüfen: In der App mit einer Adresse anmelden, die nicht im Projektteam ist (auch im Spam nachsehen), dann «Konto löschen».
+5. Prüfen: In der App mit einer Adresse anmelden, die nicht im Projektteam ist (auch im Spam nachsehen), dann «Konto löschen».
 
 Wächst die Zahl der Nutzer, ist ein Maildienst mit eigener Domain (Resend, Brevo) zuverlässiger, weil Gmail die Zahl der Mails pro Tag begrenzt.
 

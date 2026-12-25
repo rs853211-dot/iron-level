@@ -114,5 +114,25 @@ export async function run() {
     L.setItem(K + ".cloud.ask", JSON.stringify({email: "a@b.c", t: Date.now() - 37e5})); const b = cloud.ask.get(); cloud.ask.set(null);
     return a === "a@b.c" && b === null && L.getItem(K + ".cloud.ask") === null || JSON.stringify([a, b]);
   });
+  /* group: the numbers next to mine, and rows from the server are not trusted */
+  const {trainStats, parseGroup, exFor} = window.ironLevelGroup;
+  const of = id => ({bench: {n: "B", g: "chest"}, pull: {n: "P", g: "back", bw: true}}[id]);
+  const set = (w, r, n = 1) => Array.from({length: n}, () => ({w: String(w), r: String(r)}));
+  await live("group: working sets, days and reps per week; warm-up and old workouts left out", async () => {
+    const t = trainStats([{id: "1", date: "2026-12-20", exercises: [{ex: "bench", sets: [...set(40, 10, 2), ...set(80, 8, 3), {w: "80", r: ""}]}]},
+      {id: "2", date: "2026-12-10", exercises: [{ex: "bench", sets: set(80, 6, 1)}, {ex: "pull", sets: set(0, 8, 4)}, {ex: "gone", sets: set(1, 1)}]},
+      {id: "3", date: "2026-11-01", exercises: [{ex: "bench", sets: set(90, 5, 5)}]}], of, "2026-12-25");
+    return t.days === .5 && t.total === 2 && t.sets.chest === 1 && t.sets.back === 1 && t.ex[0].lo === 6 && t.ex[0].hi === 8 && t.ex[0].best.w === 90 && t.last === "2026-12-20" || JSON.stringify(t);
+  });
+  await live("group: somebody new is measured by the days they have been here", async () => {
+    const t = trainStats([{id: "1", date: "2026-12-25", exercises: [{ex: "bench", sets: set(80, 8, 3)}]}, {id: "2", date: "2026-12-12", exercises: [{ex: "bench", sets: set(80, 8, 3)}]}], of, "2026-12-25");
+    return t.total === 3 && t.days === 1 && trainStats([], of, "2026-12-25").total === 0 || JSON.stringify(t);
+  });
+  await live("group: broken or hostile rows are dropped, names cut, own machines kept", async () => {
+    const g = parseGroup({name: "G".repeat(99), owner: true, code: "<img>", members: [null, {id: "a b", name: "x"}, {id: "u1", name: 5, custom: "no", workouts: "no"},
+      {id: "u2", name: "N".repeat(60), custom: [{id: "c-1", n: "Mine", g: "back"}, {id: "\"><b", n: "x", g: "back"}], workouts: [{id: "w", date: "2026-12-20", exercises: [{ex: "c-1", sets: set(10, 10)}]}, {id: "w2", date: "bad", exercises: []}]}]});
+    const [a, b] = g.members;
+    return g.members.length === 2 && g.name.length === 40 && g.code === "" && a.name.length > 0 && a.workouts.length === 0 && b.name.length === 24 && b.custom.length === 1 && b.workouts.length === 1 && exFor(b)("c-1").n === "Mine" && parseGroup(null) === null || JSON.stringify(g);
+  });
   return out;
 }
