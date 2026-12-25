@@ -2418,7 +2418,7 @@ const GYM_MAP = {
  walls:[[645,313,892,310],[645,313,645,435],[645,470,648,585]],
  screen:[198,415,343,387],
  fixtures:[["Ресепшен",365,26,79,48],["Автоматы",196,101,128,26],["Вода",266,32,62,26]],
- /* the owner's layout from the map editor, taken over unchanged (export of 2026-12-24, 13:22 UTC, 82 machines).
+ /* the owner's layout from the map editor, taken over unchanged (export of 2026-12-25, 11:12 UTC, 86 machines).
     cablat and cabrow are the stations on the end tower of each crossover: pulldown towards the wall, row bench on the other side */
  machines:[
   {id:"tread-1", k:"tread", x:62, y:60, r:0},
@@ -2478,7 +2478,7 @@ const GYM_MAP = {
   {id:"lever-mwcf2bf4k5uai", k:"lever", x:470, y:310, r:180, s:0.5, model:"hs-bench-m", n:"Hammer Strength Iso-Lateral Bench Press", ex:["hs-bench"]},
   {id:"legpress-mwdvf15n64irz", k:"legpress", x:570, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
   {id:"legpress-mwdvftr01x6gb", k:"legpress", x:535, y:235, r:0, s:0.5, model:"hs-llegp-m", n:"Hammer Strength Linear Leg Press", ex:["hs-llegp"]},
-  {id:"lever-mwdvgrpq015dq", k:"lever", x:470, y:240, r:180, s:0.5, model:"hs-gdrive-m", n:"Hammer Strength Glute Drive", ex:["hs-gdrive"]},
+  {id:"lever-mwdvgrpq015dq", k:"lever", x:435, y:305, r:180, s:0.5, model:"hs-gdrive-m", n:"Hammer Strength Glute Drive", ex:["hs-gdrive"]},
   {id:"mach-mwdvhsaqgjgvk", k:"mach", x:445, y:485, r:180, s:0.5, model:"ins-ext", n:"Insignia Leg Extension", ex:["lf-ext"]},
   {id:"mach-mwdviklwoluxn", k:"mach", x:469, y:485, r:180, s:0.5, model:"ins-ext", n:"Insignia Leg Extension", ex:["lf-ext"]},
   {id:"mach-mwdwesjdnbt4d", k:"mach", x:470, y:565, r:180, s:0.5, model:"ins-glute", n:"Insignia Glute", ex:["lf-glute"]},
@@ -2503,6 +2503,10 @@ const GYM_MAP = {
   {id:"platform-mxzxwce6c19si", k:"platform", x:340, y:590, r:350, s:0.8},
   {id:"platform-mxzxxgeursgi7", k:"platform", x:395, y:580, r:350, s:0.8},
   {id:"rig-mxzxy84fdjqi9", k:"rig", x:305, y:475, r:0, s:1.5},
+  {id:"lever-my2v3uhmhp407", k:"lever", x:405, y:240, r:0, s:0.6, model:"hs-shp-m", n:"Hammer Strength Iso-Lateral Shoulder Press", ex:["hs-shp"]},
+  {id:"lever-my2v5n6fyu1z7", k:"lever", x:440, y:240, r:0, s:0.5, model:"hs-hrow-m", n:"Hammer Strength Iso-Lateral High Row", ex:["hs-hrow"]},
+  {id:"hack-my2v6wvcv5l8k", k:"hack", x:475, y:235, r:0, s:0.5},
+  {id:"lever-my2w4hpvbgq1e", k:"lever", x:405, y:305, r:180, s:0.5, model:"hs-ab-m", n:"Hammer Strength Abdominal Oblique Crunch", ex:["hs-ab"]},
   /* by the owner's photos: both stand along the slanted wall. Added after that layout, see MAP_ADDED */
   {id:"legr-1", k:"legr", x:589, y:649, r:240, s:0.6},
   {id:"hyper-1", k:"hyper", x:576, y:615, r:240, s:0.6}
@@ -2618,6 +2622,8 @@ const MAP_V=1;
 const GM_SIZE=[.4,3];
 /* longest machine name; it was 40 at first, which cut six model names ("… Shoulder Pre"), so parseMap() completes those */
 const GM_NAME=60;
+/* model names that were changed later: a stored machine that still carries the old one gets the new one */
+const GM_RENAMED={"hs-ab-m":"Hammer Strength Abdominal Crunch"};
 /* machines that joined the built-in map later, by the base number a layout is stored with (none = 1).
    A layout stored on this phone before they came gets them once; removed there afterwards, they stay away */
 const MAP_BASE=2, MAP_ADDED={2:["legr-1","hyper-1"]};
@@ -2653,7 +2659,7 @@ function parseMap(text){
     if(safeId(m.model)) out.model=m.model;
     if(typeof m.n==="string"&&m.n.trim()){
       out.n=m.n.trim().slice(0,GM_NAME);
-      const md=mModel(out); if(md&&out.n.length===40&&md.n.startsWith(out.n)) out.n=md.n;
+      const md=mModel(out); if(md&&(out.n===GM_RENAMED[md.id]||out.n.length===40&&md.n.startsWith(out.n))) out.n=md.n;
     }
     if(m.ex==="cable") out.ex="cable"; else if(Array.isArray(m.ex)) out.ex=[...new Set(m.ex.filter(safeId))];
     machines.push(out);

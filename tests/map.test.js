@@ -57,6 +57,7 @@ const cases = {
   "name-trimmed": () => { const r = pm(file([{id:"a",k:"mach",x:1,y:1,n:"  " + "x".repeat(80)}])); return r.machines[0].n.length === 60 || r; },
   "model-names-fit": () => { const ms = models.map((m, i) => ({id:"m" + i,k:m.k,x:1,y:1,r:0,model:m.id,n:m.n})); const r = pm(S(mk(ms, "X"))); return S(r.machines.map(m => m.n)) === S(models.map(m => m.n)) || r.machines.map(m => m.n); },
   "cut-model-name-completed": () => { const full = "Hammer Strength Iso-Lateral Shoulder Press"; const r = pm(file([{id:"a",k:"lever",x:1,y:1,model:"hs-shp-m",n:full.slice(0, 40)},{id:"b",k:"lever",x:1,y:1,model:"hs-shp-m",n:"y".repeat(40)},{id:"c",k:"lever",x:1,y:1,model:"hs-shp-m",n:"Hammer Strength"},{id:"d",k:"lever",x:1,y:1,n:full.slice(0, 40)}])); return S(r.machines.map(m => m.n)) === S([full, "y".repeat(40), "Hammer Strength", full.slice(0, 40)]) || r; },
+  "renamed-model-name-updated": () => { const was = "Hammer Strength Abdominal Crunch"; const r = pm(file([{id:"a",k:"lever",x:1,y:1,model:"hs-ab-m",n:was},{id:"b",k:"lever",x:1,y:1,model:"hs-ab-m",n:"Bauch"},{id:"c",k:"lever",x:1,y:1,n:was}])).machines.map(m => m.n); return S(r) === S(["Hammer Strength Abdominal Oblique Crunch", "Bauch", was]) || r; },
   "ex-sanitized": () => { const r = pm(file([{id:"a",k:"mach",x:1,y:1,ex:["hs-bench",'a"b',"hs-bench",5]}])); return S(r.machines[0].ex) === S(["hs-bench"]) || r; },
   "ex-absent-stays-default": () => { const r = pm(file([{id:"a",k:"rack",x:1,y:1}])); return !("ex" in r.machines[0]) && !("n" in r.machines[0]) || r; },
 };
