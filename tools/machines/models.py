@@ -786,25 +786,81 @@ def calf():
     tread((0, 0.12, 0.16), (0.60, 0.13, 0.03), rot(x=-14))
 
 
-@model("hs-ab")
-def hs_ab():
-    """ab/oblique crunch: seat, chest rollers on a bent lever, plates behind"""
+@model("hs-ab", az=-42, el=17)
+def hs_ab(swivel=0):
+    """Abdominal Oblique Crunch (PL-AB), sizes measured on the owner's product photo: two A-frames joined by a bail; between
+    them hangs a cradle with the back pads and the tall handles; the seat with the shin rollers turns (swivel, degrees)
+    for the obliques; the lever behind the cradle carries the plates (the photo does not show its horns)"""
     f = FRAMEH()
-    hs_frame(0.80, 0.60, -0.62, 1.20)
-    seat(0, -0.12, 0.52, 0.42, 0.38, 6, f)
-    back(0, 0.12, 0.82, 0.32, 0.40, 2)
-    pivot((0, 0.34, 1.20), w=0.40, mat=STEEL(), r=0.06)
+    bolt = lambda s, x, y, z: cyl((s * x, y, z), (s * (x + 0.008), y, z), 0.011, CHROME(), 0.003, 16)
+    bar = lambda x, y, z, d=0.05, h=0.05: beam([(-x, y, z), (x, y, z)], d, h, f, 0)
 
+    def frame(s):
+        x = s * 0.496
+        bent([(x, -0.50, 0.0375), (x, 0.385, 0.0375)], 0.04, 0.075, f, 0)
+        bent([(x, 0.357, 0.03), (x, 0.357, 0.264), (x, -0.105, 0.947)], 0.037, 0.056, f, 0.12)
+        bent([(x, -0.19, 0.04), (x, 0.162, 0.55)], 0.036, 0.056, f, 0)
+        x = s * 0.536
+        bent([(x, -0.087, 0.868), (x, -0.035, 1.125), (x, 0.297, 1.181)], 0.04, 0.075, f, 0.2)
+        for y, z in ((-0.07, 0.90), (-0.05, 0.99)):
+            bolt(s, 0.556, y, z)
+        for y, z in ((0.13, 0.50), (0.19, 0.51), (-0.025, 0.27), (0.02, 0.34)):
+            bolt(s, 0.516, y, z)
+    sides(frame)
+    bar(0.53, 0.272, 1.16, 0.045, 0.076)
+    bar(0.48, -0.01, 0.31)
+    bar(0.48, 0.15, 0.54, 0.05, 0.045)
+    bar(0.48, 0.07, 0.46, 0.05, 0.045)
+
+    # lever and cradle turn around the pivots at the top of the A-frames
     def arm(s):
-        beam([(s * 0.26, 0.34, 1.20), (s * 0.28, 0.26, 1.50), (s * 0.24, -0.10, 1.40)], 0.055, 0.065, f, 0.14)
-        roller((s * 0.13, -0.12, 1.26), 0.30, 0.062, "z")
-        tube([(s * 0.24, -0.10, 1.40), (s * 0.24, -0.26, 1.36), (s * 0.24, -0.26, 1.18)], 0.017, RUBBER(), 0.05)
-        beam([(s * 0.26, 0.34, 1.20), (s * 0.30, 0.62, 1.10)], 0.06, 0.06, f, 0)
-        horn((s * 0.33, 0.60, 1.10), (s, 0, 0), 1, 0.18)
-        roller((s * 0.15, -0.44, 0.26), 0.20, 0.06)
+        pivot((s * 0.43, -0.075, 0.93), w=0.15, mat=f, r=0.042)
+        bent([(s * 0.444, -0.03, 0.885), (s * 0.444, 0.258, 1.05)], 0.036, 0.063, f, 0)
+        o = bent([(0, s * 0.358, 1.0), (0, s * 0.358, 0.585), (0, s * 0.02, 0.365)], 0.054, 0.036, f, 0.09)     # hanging arm, bent in the plane across
+        for v in o.data.vertices:
+            x, y, z = v.co
+            v.co = (y, x + 0.075 - 0.155 * (z - 0.365) / 0.635, z)
+        horn((s * 0.21, 0.27, 1.04), (0, 1, 0), 1, 0.17, 0.26, 0.04)
     sides(arm)
-    beam([(-0.24, -0.10, 1.41), (0.24, -0.10, 1.41)], 0.05, 0.05, f, 0)
-    beam([(0, -0.44, 0.06), (0, -0.44, 0.26)], 0.05, 0.05, f, 0)
+    bar(0.43, 0.25, 1.04)
+    beam([(-0.40, -0.01, 0.745), (-0.27, 0.11, 0.745), (0.27, 0.11, 0.745), (0.40, -0.01, 0.745)], 0.04, 0.054, f, 0.12)
+    beam([(0, 0.096, 0.345), (0, 0.096, 0.90)], 0.06, 0.056, f, 0)
+    box((0, 0.085, 0.362), (0.12, 0.09, 0.045), f, 0.01)
+    for s in (-1, 1):
+        slab([(-0.04, 0.545), (0.16, 0.54), (0.235, 0.60), (0.235, 0.645), (0.02, 0.665)], s * 0.044, 0.012, f, 0.015, 0.003)
+        bolt(s, 0.05, 0.03, 0.62); bolt(s, 0.05, 0.19, 0.61)
+    cyl((-0.06, 0.235, 0.61), (0.06, 0.235, 0.61), 0.016, RUBBER())
+    bent([(0, 0.16, 0.60), (0, 0.16, 0.95), (0, 0.225, 1.12)], 0.036, 0.044, f, 0.1)
+    tube([(0.018 * math.cos(t * 0.5), 0.212 + 0.028 * t / 220 + 0.018 * math.sin(t * 0.5), 0.63 + 0.30 * t / 220) for t in range(221)], 0.0032, CHROME(), 0)
+    back(0, 0.036, 0.823, 0.255, 0.175, 5, 0.06)
+    back(0, 0.146, 1.092, 0.245, 0.33, 22, 0.06)
+
+    def handle(s):
+        tube([(s * 0.05, 0.225, 1.02), (s * 0.088, 0.282, 1.275), (s * 0.177, 0.063, 1.527)], 0.0155, RUBBER(), 0.05)
+    sides(handle)
+
+    # the seat is wide in front and narrow behind; it sits on a turntable that carries the shin rollers along
+    old = set(bpy.data.objects)
+    pad((0, 0, 0), (0.56, 0.40, 0.072))
+    for o in set(bpy.data.objects) - old:
+        for v in o.data.vertices if o.type == "MESH" else o.data.splines[0].points:
+            v.co.x *= 0.76 - 0.55 * v.co.y
+        o.matrix_world = Matrix.Translation((0, -0.29, 0.69)) @ rot(x=-3) @ o.matrix_world
+    box((0, -0.29, 0.652), (0.24, 0.24, 0.02), DARK(), 0.006, rot(x=-3))
+    box((0, -0.34, 0.59), (0.15, 0.21, 0.12), DARK(), 0.015)
+    beam([(0, -0.30, 0.575), (0, 0.10, 0.575)], 0.06, 0.055, f, 0)
+    beam([(0, -0.50, 0.645), (0, -0.50, 0.345)], 0.05, 0.05, f, 0)
+    beam([(0, -0.42, 0.60), (0, -0.51, 0.60)], 0.05, 0.05, f, 0)
+    tube([(0.06, -0.40, 0.555), (0.16, -0.455, 0.55), (0.20, -0.455, 0.55)], 0.008, CHROME(), 0.03)
+    grip((0.19, -0.455, 0.55), (0.265, -0.455, 0.55), 0.013, False)
+    sides(lambda s: roller((s * 0.172, -0.515, 0.39), 0.25, 0.063))
+    if swivel:
+        M = Matrix.Translation((0, -0.128, 0)) @ rot(z=swivel) @ Matrix.Translation((0, 0.128, 0))
+        for o in set(bpy.data.objects) - old:
+            o.matrix_world = M @ o.matrix_world
+    for o in list(bpy.data.objects):        # heights above are measured from the underside of the base, the feet lift it
+        o.matrix_world = Matrix.Translation((0, 0, 0.018)) @ o.matrix_world
+    sides(lambda s: [foot((s * 0.496, y), 0.14, 0.08) for y in (-0.47, 0.37)])
 
 
 @model("lever")
